@@ -714,6 +714,7 @@ if(page==='requests'&&me.role==='worker'){
  const workerSkills=[me.mainSkill,me.secondSkill,...(Array.isArray(me.skills)?me.skills:[])].map(normalizeSkill).filter(Boolean);
  const mergedRows=[...(d.openBookings||[]).filter(b=>{
   if(myAcceptedIds.has(String(b.id)))return false;
+  if(b.selectedWorkerId&&String(b.selectedWorkerId)!==String(me.id))return false;
   const requiredSkill=normalizeSkill(b.category||b.skill);
   return me.availability==='available'&&requiredSkill&&workerSkills.includes(requiredSkill);
  }),...pendingMine];
@@ -1088,7 +1089,7 @@ function hireHubDistanceKm(a,b){const r=x=>x*Math.PI/180,dLat=r(b.lat-a.lat),dLn
    const skillMatch=workerSkills.includes(requiredSkill);
    return stateMatch&&skillMatch&&w.availability==='available'&&seen>0&&now-seen<180000;
   });
-  const recipients=[...new Set(activeKarnatakaWorkers.map(w=>w.id))].slice(0,500);
+  const recipients=[...new Set(activeKarnatakaWorkers.filter(w=>!booking.selectedWorkerId||String(w.id)===String(booking.selectedWorkerId)).map(w=>w.id))].slice(0,500);
   const results=await Promise.all(recipients.map(async recipientId=>{
    try{
     await fbDb.collection('notifications').add({
