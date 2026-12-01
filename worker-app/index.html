@@ -1236,7 +1236,7 @@ function stopCompanyLocation(){
 let nearbyCompanyUnsub=null;
 function renderNearbyCompanies(el){
  if(nearbyCompanyUnsub){nearbyCompanyUnsub();nearbyCompanyUnsub=null}
- el.innerHTML='<h3>Nearby HR / Companies – Live Map</h3><p class="muted">Distance is calculated in KM using your GPS location and the company's live GPS location.</p><button class="primary" onclick="refreshNearbyCompanyDistance()">Use My Location to Show Distance</button><div id="companyMap" class="mapcanvas"></div><div id="companyMapList"></div>';
+ el.innerHTML='<h3>Nearby HR / Companies – Live Map</h3><p class="muted">Distance is calculated in KM using your GPS location and the company&apos;s live GPS location.</p><button class="primary" onclick="refreshNearbyCompanyDistance()">Use My Location to Show Distance</button><div id="companyMap" class="mapcanvas"></div><div id="companyMapList"></div>';
  window.nearbyCompanyCoords=null;
  window.refreshNearbyCompanyDistance=()=>currentDevicePosition().then(p=>{window.nearbyCompanyCoords=p;if(window.lastNearbyCompanyRows)drawNearbyCompanyRows(window.lastNearbyCompanyRows)});
  window.drawNearbyCompanyRows=drawNearbyCompanyRows;
