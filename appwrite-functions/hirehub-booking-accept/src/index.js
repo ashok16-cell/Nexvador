@@ -30,6 +30,7 @@ module.exports = async ({ req, res, log, error }) => {
 
     const db = getFirestore(app);
     const userRef = db.collection("users").doc(uid);
+    const publicProfileRef = db.collection("workerPublicProfiles").doc(uid);
     const bookingRef = db.collection("workerBookings").doc(bookingId);
     const lockRef = db.collection("workerActiveBookings").doc(uid);
 
@@ -38,12 +39,24 @@ module.exports = async ({ req, res, log, error }) => {
       const userSnap = await tx.get(userRef);
       const bookingSnap = await tx.get(bookingRef);
       const lockSnap = await tx.get(lockRef);
+      const publicProfileSnap = await tx.get(publicProfileRef);
       const user = userSnap.data() || {};
+      const publicProfile = publicProfileSnap.data() || {};
       if (!userSnap.exists || String(user.role || "").toLowerCase() !== "worker" || user.active === false) {
         const e = new Error("ಸಕ್ರಿಯ Worker account ಮಾತ್ರ ಕೆಲಸ ಸ್ವೀಕರಿಸಬಹುದು."); e.status = 403; e.code = "permission-denied"; throw e;
       }
       if (!bookingSnap.exists) { const e = new Error("ಕೆಲಸದ Booking ಲಭ್ಯವಿಲ್ಲ."); e.status = 404; e.code = "not-found"; throw e; }
       const b = bookingSnap.data() || {};
+      const normalizeSkill = (value) => String(value || "").trim().toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, " ").trim().replace(/\\s+/g, " ");
+      const requiredSkill = normalizeSkill(b.category || b.skill);
+      const workerSkills = [user.mainSkill, user.secondSkill, ...(Array.isArray(user.skills) ? user.skills : []), publicProfile.mainSkill, publicProfile.secondSkill, ...(Array.isArray(publicProfile.skills) ? publicProfile.skills : [])].map(normalizeSkill).filter(Boolean);
+      const lastSeenMs = publicProfile.lastSeen && typeof publicProfile.lastSeen.toDate === "function" ? publicProfile.lastSeen.toDate().getTime() : 0;
+      if (!requiredSkill || !workerSkills.includes(requiredSkill)) {
+        const e = new Error("ನಿಮ್ಮ Worker Profile Skill ಈ ಕೆಲಸಕ್ಕೆ ಹೊಂದಿಕೆಯಾಗುವುದಿಲ್ಲ."); e.status = 403; e.code = "permission-denied"; throw e;
+      }
+      if (String(user.availability || "").toLowerCase() !== "available" || String(publicProfile.availability || "").toLowerCase() !== "available" || !lastSeenMs || Date.now() - lastSeenMs > 180000) {
+        const e = new Error("ಈ ಕೆಲಸವನ್ನು ಸ್ವೀಕರಿಸಲು Online ಆಗಿರಬೇಕು. GPS/Online ಸ್ಥಿತಿಯನ್ನು ಮತ್ತೆ ಸಕ್ರಿಯಗೊಳಿಸಿ."); e.status = 403; e.code = "permission-denied"; throw e;
+      }
       const currentStatus = String(b.status || "Pending");
       if (!["Pending", "Partially Filled"].includes(currentStatus)) {
         const e = new Error("ಈ ಕೆಲಸದ ಎಲ್ಲಾ ಸ್ಥಾನಗಳು ಈಗಾಗಲೇ ತುಂಬಿವೆ ಅಥವಾ Booking ಮುಚ್ಚಲಾಗಿದೆ."); e.status = 409; e.code = "failed-precondition"; throw e;
