@@ -710,14 +710,7 @@ if(page==='requests'&&me.role==='worker'){
  const myAcceptedIds=new Set(mine.map(b=>String(b.id)));
  const pendingMine=mine.filter(b=>['Pending','Partially Filled'].includes(String(b.status||'')));
  // A worker must not see their own accepted booking again in the public Nearby Work list.
- const normalizeSkill=value=>String(value||'').trim().toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,' ').trim().replace(/\\s+/g,' ');
- const workerSkills=[me.mainSkill,me.secondSkill,...(Array.isArray(me.skills)?me.skills:[])].map(normalizeSkill).filter(Boolean);
- const mergedRows=[...(d.openBookings||[]).filter(b=>{
-  if(myAcceptedIds.has(String(b.id)))return false;
-  if(b.selectedWorkerId&&String(b.selectedWorkerId)!==String(me.id))return false;
-  const requiredSkill=normalizeSkill(b.category||b.skill);
-  return me.availability==='available'&&requiredSkill&&workerSkills.includes(requiredSkill);
- }),...pendingMine];
+ const mergedRows=[...(d.openBookings||[]).filter(b=>!myAcceptedIds.has(String(b.id))),...pendingMine];
  const seenBookingIds=new Set();const baseRows=mergedRows.filter(b=>{const id=String(b.id||'');if(!id||seenBookingIds.has(id))return false;seenBookingIds.add(id);return true}).map(b=>({...b,_distance:null}));
  const online=me.availability==='available';
  el.innerHTML='<div class="row"><div><h3>Captain Home • Nearby Work</h3><span id="captainAvailabilityBadge" class="pill">'+(online?'ONLINE':'OFFLINE')+'</span></div><div class="row" style="gap:8px;flex-wrap:wrap"><button id="captainOnlineButton" class="primary" type="button" onclick="setCaptainAvailability(true)" '+(online?'disabled':'')+'>ONLINE</button><button id="captainOfflineButton" class="danger" type="button" onclick="setCaptainAvailability(false)" '+(!online?'disabled':'')+'>OFFLINE</button></div></div><p class="muted">In HireHub, GPS sharing starts only when you go Online. View requests, accept work, and travel to the work location. For privacy, GPS sharing stops when you go Offline.</p><p class="muted">Pending bookings from all districts, taluks, cities, towns, and villages across Karnataka appear here. When your GPS is ON, the distance to each work location is also shown in kilometres.</p><div class="field"><label>Search radius</label><select id="requestRadius" onchange="drawNearbyWorkRequests()"><option value="5">5 km</option><option value="10">10 km</option><option value="25">25 km</option><option value="50">50 km</option><option value="1000" selected>All available</option></select></div><div id="requestMap" class="mapcanvas"></div><div id="nearbyRequestList"></div><h3>My Accepted Work</h3><div id="acceptedWorkList">'+(mine.length?mine.map(b=>'<div class="item"><b>'+esc(b.category)+'</b> • '+esc(b.location)+'<p><b>Booked by:</b> '+esc(b.requesterName||b.companyName||'ಹೆಸರು ಲಭ್ಯವಿಲ್ಲ')+' ('+esc(b.requesterRole==='company'?'Company / HR':b.requesterRole==='customer'?'Customer':'Booking requester')+')</p><p>Booking ID: '+esc(b.id)+' • '+esc(b.date||'Date not provided')+' • '+esc(Number(b.acceptedCount??(Array.isArray(b.acceptedWorkerIds)?b.acceptedWorkerIds.length:0)))+' / '+esc(b.count||1)+' Workers • <span class="pill">'+esc(b.status||'Pending')+'</span></p><p>Shift: '+esc(b.shift||'—')+' • Pay: '+esc(b.pay||'—')+'</p>'+'<p>'+(hasValidCoordinates(b.requestLat,b.requestLng)&&getMyWorkerCoords()?workerDistanceKm(getMyWorkerCoords(),{lat:Number(b.requestLat),lng:Number(b.requestLng)}).toFixed(1)+' km ದೂರ':'Refresh GPS to calculate distance')+'</p>'+((['Pending','Partially Filled'].includes(String(b.status||''))&&!(Array.isArray(b.acceptedWorkerIds)&&b.acceptedWorkerIds.includes(me.id))&&String(b.workerId||'')!==String(me.id))?'<button class="primary" onclick="acceptWorkerRequest(&quot;'+String(b.id).replace(/"/g,'')+'&quot;)">Accept Work</button>':'')+'</div>').join(''):'<p class="muted">You have not accepted any work yet.</p>')+'</div>';
@@ -1078,18 +1071,13 @@ function hireHubDistanceKm(a,b){const r=x=>x*Math.PI/180,dLat=r(b.lat-a.lat),dLn
   const snap=await fbDb.collection('workerPublicProfiles').where('availability','==','available').limit(500).get();
   const now=Date.now();
   const isAllowedRegion=value=>isSupportedState(value);
-  const normalizeSkill=value=>String(value||'').trim().toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,' ').trim().replace(/\\s+/g,' ');
-  const requiredSkill=normalizeSkill(booking.category||booking.skill);
-  if(!requiredSkill){console.warn('Booking has no skill/category; skill-matched notifications skipped.');return 0;}
   const activeKarnatakaWorkers=snap.docs.map(doc=>({id:doc.id,...doc.data()})).filter(w=>{
    if(w.id===booking.requesterId)return false;
    const seen=w.lastSeen?.toDate?w.lastSeen.toDate().getTime():0;
    const stateMatch=isSupportedState(w.state)||isSupportedState(w.stateName);
-   const workerSkills=[w.mainSkill,w.secondSkill,...(Array.isArray(w.skills)?w.skills:[])].map(normalizeSkill).filter(Boolean);
-   const skillMatch=workerSkills.includes(requiredSkill);
-   return stateMatch&&skillMatch&&w.availability==='available'&&seen>0&&now-seen<180000;
+   return stateMatch&&seen>0&&now-seen<180000;
   });
-  const recipients=[...new Set(activeKarnatakaWorkers.filter(w=>!booking.selectedWorkerId||String(w.id)===String(booking.selectedWorkerId)).map(w=>w.id))].slice(0,500);
+  const recipients=[...new Set([...(booking.selectedWorkerId?[booking.selectedWorkerId]:[]),...activeKarnatakaWorkers.map(w=>w.id)])].filter(id=>id&&id!==booking.requesterId).slice(0,500);
   const results=await Promise.all(recipients.map(async recipientId=>{
    try{
     await fbDb.collection('notifications').add({
