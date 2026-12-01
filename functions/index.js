@@ -58,9 +58,8 @@ exports.sendHireHubPush = onDocumentCreated(
 );
 
 
-// One completion event fans out to the booking customer/requester and every active Admin,
-// including Super Admin accounts (role=admin/adminLevel=super or legacy superadmin roles).
-exports.notifyAllOnWorkerCompletion = onDocumentUpdated(
+// Notify only the booking customer/requester when a worker submits completion.
+exports.notifyCustomerOnWorkerCompletion = onDocumentUpdated(
   { document: "workerBookings/{bookingId}", region: "asia-south1" },
   async (event) => {
     const before = event.data?.before?.data() || {};
@@ -68,40 +67,27 @@ exports.notifyAllOnWorkerCompletion = onDocumentUpdated(
     if (before.workerCompletionStatus === "submitted" ||
         after.workerCompletionStatus !== "submitted") return;
 
-    const db = getFirestore();
-    const [admins, superAdmins, legacySuperAdmins] = await Promise.all([
-      db.collection("users").where("role", "==", "admin").get(),
-      db.collection("users").where("role", "==", "superadmin").get(),
-      db.collection("users").where("role", "==", "super_admin").get()
-    ]);
-    const recipients = new Map();
-    [admins, superAdmins, legacySuperAdmins].forEach(snapshot => {
-      snapshot.docs.forEach(doc => {
-        if (doc.data()?.active !== false) recipients.set(doc.id, doc.id);
-      });
-    });
-    [after.requesterId, after.customerId, after.companyId].forEach(uid => {
-      if (typeof uid === "string" && uid && uid !== after.workerCompletedBy) recipients.set(uid, uid);
-    });
-    recipients.delete(String(after.workerCompletedBy || ""));
-    if (!recipients.size) {
-      console.warn("No customer or Admin recipients found for worker completion.", event.params.bookingId);
+    const recipients = [...new Set(
+      [after.requesterId, after.customerId, after.companyId]
+        .filter(uid => typeof uid === "string" && uid && uid !== String(after.workerCompletedBy || ""))
+    )];
+    if (!recipients.length) {
+      console.warn("No customer/requester recipient found for worker completion.", event.params.bookingId);
       return;
     }
 
     const workerName = String(after.workerName || after.acceptedWorkerName || "Worker");
     const workName = String(after.category || after.title || "Work");
-    const location = String(after.location || after.city || "ಸ್ಥಳ ತಿಳಿಸಿಲ್ಲ");
-    const message = `${workerName} ಅವರು ${workName} ಕೆಲಸ ಪೂರ್ಣಗೊಳಿಸಿದ್ದಾಗಿ ತಿಳಿಸಿದ್ದಾರೆ. ಸ್ಥಳ: ${location}. ದಯವಿಟ್ಟು ಪರಿಶೀಲಿಸಿ.`.slice(0, 500);
-    // Deterministic IDs make this trigger idempotent: duplicate event delivery
-    // updates the same notification instead of creating duplicate alerts.
+    const location = String(after.location || after.city || "Location not provided");
+    const message = `${workerName} marked ${workName} as completed at ${location}. Please check the work and confirm completion.`.slice(0, 500);
+    const db = getFirestore();
     const batch = db.batch();
     recipients.forEach(uid => {
       const notificationId = `worker_completion_${event.params.bookingId}_${uid}`;
       batch.set(db.collection("notifications").doc(notificationId), {
         actorId: String(after.workerCompletedBy || "system"),
         recipientId: uid,
-        title: "Worker Work Complete — Review Required",
+        title: "Worker marked work complete — Customer confirmation required",
         message,
         eventType: "worker_completion_submitted",
         bookingId: event.params.bookingId,
@@ -110,7 +96,7 @@ exports.notifyAllOnWorkerCompletion = onDocumentUpdated(
       }, { merge: true });
     });
     await batch.commit();
-    console.log("Worker completion notifications delivered to", recipients.size, "recipients.");
+    console.log("Customer completion notifications delivered to", recipients.length, "recipient(s).");
   }
 );
 
