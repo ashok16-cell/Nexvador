@@ -79,8 +79,9 @@ jobs:
           GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
         run: |
           mkdir -p www
-          cp index.html www/
-          cp firebase-config.js www/
+          # Bundle the complete website frontend into Android, not only index.html.
+          # This keeps manifest, icons, legal pages and other public assets identical to the live website.
+          cp -a index.html firebase-config.js manifest.webmanifest offline.html privacy.html terms.html robots.txt sitemap.xml icons www/
           printf "import { PushNotifications } from '@capacitor/push-notifications';\nimport { Geolocation } from '@capacitor/geolocation';\nimport { LocalNotifications } from '@capacitor/local-notifications';\nimport { registerPlugin } from '@capacitor/core';\nconst NativeAppCheck = registerPlugin('NativeAppCheck');\nwindow.NexNativeAppCheck = NativeAppCheck;\nconst BackgroundGeolocation = registerPlugin('BackgroundGeolocation');\nwindow.NexPushNotifications = PushNotifications;\nwindow.NexGeolocation = Geolocation;\nwindow.NexBackgroundGeolocation = BackgroundGeolocation;\nwindow.NexLocalNotifications = LocalNotifications;\n" > push-bridge.js
           cat > package.json <<'EOF'
           {
