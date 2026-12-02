@@ -141,10 +141,39 @@ exports.confirmCustomerWorkCompletion = onCall(
           throw new HttpsError("not-found", "Booking was not found.");
         }
         const booking = bookingSnap.data() || {};
-        const owners = [booking.requesterId, booking.customerId, booking.companyId]
-          .filter(value => typeof value === "string" && value);
-        if (!owners.includes(uid)) {
-          throw new HttpsError("permission-denied", "This booking does not belong to your account.");
+        // Older HireHub bookings may store the public numeric customer/company
+        // ID, while newer bookings store the Firebase Auth UID. Resolve both
+        // against the authenticated user's own profile; never trust a client ID.
+        const accountIds = new Set([
+          uid,
+          user.uid,
+          user.displayId,
+          user.customerId,
+          user.companyId
+        ].filter(value => value !== undefined && value !== null && String(value).trim())
+          .map(value => String(value).trim()));
+        const owners = [
+          booking.requesterId,
+          booking.customerId,
+          booking.companyId,
+          booking.user,
+          booking.ownerId
+        ].filter(value => value !== undefined && value !== null && String(value).trim())
+          .map(value => String(value).trim());
+        if (!owners.some(ownerId => accountIds.has(ownerId))) {
+          console.warn("Customer completion ownership mismatch", {
+            bookingId,
+            uid,
+            accountIds: [...accountIds],
+            bookingOwnerFields: {
+              requesterId: booking.requesterId || null,
+              customerId: booking.customerId || null,
+              companyId: booking.companyId || null,
+              user: booking.user || null,
+              ownerId: booking.ownerId || null
+            }
+          });
+          throw new HttpsError("permission-denied", "This booking does not belong to your account. Please contact support with the Booking ID.");
         }
         if (booking.status === "Completed" &&
             booking.customerCompletionStatus === "confirmed" &&
