@@ -101,6 +101,124 @@ exports.notifyCustomerOnWorkerCompletion = onDocumentUpdated(
 );
 
 
+
+/**
+ * Customer confirms work completion. Admin SDK performs the booking update,
+ * worker-lock release and worker notification atomically, independent of client
+ * Firestore write permissions.
+ */
+exports.confirmCustomerWorkCompletion = onCall(
+  { region: "asia-south1", memory: "256MiB" },
+  async (request) => {
+    if (!request.auth?.uid) {
+      throw new HttpsError("unauthenticated", "Customer login is required.");
+    }
+    const uid = String(request.auth.uid);
+    const bookingId = String(request.data?.bookingId || "").trim();
+    if (!bookingId || bookingId.length > 160) {
+      throw new HttpsError("invalid-argument", "Booking ID is invalid.");
+    }
+
+    const db = getFirestore();
+    const userRef = db.collection("users").doc(uid);
+    const bookingRef = db.collection("workerBookings").doc(bookingId);
+    try {
+      return await db.runTransaction(async (tx) => {
+        const [userSnap, bookingSnap] = await Promise.all([
+          tx.get(userRef),
+          tx.get(bookingRef)
+        ]);
+        if (!userSnap.exists) {
+          throw new HttpsError("permission-denied", "Customer profile was not found.");
+        }
+        const user = userSnap.data() || {};
+        const role = String(user.role || "").toLowerCase();
+        if (!["customer", "company"].includes(role) || user.active === false) {
+          throw new HttpsError("permission-denied", "An active Customer account is required.");
+        }
+        if (!bookingSnap.exists) {
+          throw new HttpsError("not-found", "Booking was not found.");
+        }
+        const booking = bookingSnap.data() || {};
+        const owners = [booking.requesterId, booking.customerId, booking.companyId]
+          .filter(value => typeof value === "string" && value);
+        if (!owners.includes(uid)) {
+          throw new HttpsError("permission-denied", "This booking does not belong to your account.");
+        }
+        if (booking.status === "Completed" &&
+            booking.customerCompletionStatus === "confirmed" &&
+            booking.customerConfirmedBy === uid) {
+          return { bookingId, status: "Completed", alreadyCompleted: true };
+        }
+        if (booking.workerCompletionStatus !== "submitted") {
+          throw new HttpsError("failed-precondition", "The worker has not submitted work completion yet.");
+        }
+        if (!["Confirmed", "Partially Filled"].includes(String(booking.status || ""))) {
+          throw new HttpsError("failed-precondition", "This booking is not awaiting customer completion confirmation.");
+        }
+
+        const workerIds = Array.isArray(booking.acceptedWorkerIds)
+          ? [...new Set(booking.acceptedWorkerIds.map(String))]
+          : (booking.workerId ? [String(booking.workerId)] : []);
+        if (!workerIds.length) {
+          throw new HttpsError("failed-precondition", "No accepted worker is linked to this booking.");
+        }
+        if (booking.workerCompletedBy &&
+            !workerIds.includes(String(booking.workerCompletedBy))) {
+          throw new HttpsError("failed-precondition", "The completion submission does not match an accepted worker.");
+        }
+
+        const lockRefs = workerIds.map(workerId =>
+          db.collection("workerActiveBookings").doc(workerId)
+        );
+        // Complete all transaction reads before writing.
+        for (const lockRef of lockRefs) await tx.get(lockRef);
+
+        const now = require("firebase-admin/firestore").FieldValue.serverTimestamp();
+        tx.update(bookingRef, {
+          status: "Completed",
+          customerCompletionStatus: "confirmed",
+          customerConfirmedAt: now,
+          customerConfirmedBy: uid,
+          updatedAt: now
+        });
+        lockRefs.forEach(lockRef => tx.delete(lockRef));
+
+        const workerName = String(user.name || "Customer");
+        const workName = String(booking.category || booking.title || "Work");
+        const message = `Customer confirmed completion of ${workName}. Thank you.`.slice(0, 500);
+        workerIds.forEach(workerId => {
+          const notificationRef = db.collection("notifications")
+            .doc(`customer_completion_${bookingId}_${workerId}`);
+          tx.set(notificationRef, {
+            actorId: uid,
+            recipientId: workerId,
+            title: "Customer confirmed work completion",
+            message,
+            eventType: "customer_confirmed_completion",
+            bookingId,
+            createdAt: now,
+            read: false
+          }, { merge: true });
+        });
+        return { bookingId, status: "Completed", alreadyCompleted: false };
+      });
+    } catch (error) {
+      console.error("confirmCustomerWorkCompletion failed", {
+        uid, bookingId, code: error?.code || "unknown",
+        message: error?.message || String(error)
+      });
+      if (error instanceof HttpsError) throw error;
+      throw new HttpsError(
+        "internal",
+        "Could not confirm work completion on the server.",
+        { cause: String(error?.message || error).slice(0, 250) }
+      );
+    }
+  }
+);
+
+
 // Deployment marker: ensure getOrCreateHireHubDisplayId is deployed to asia-south1 with the current HireHub backend.
 // Assign a unique numeric public HireHub ID to newly registered Worker, Company and Customer accounts.
 exports.getOrCreateHireHubDisplayId = onCall({ region: "asia-south1" }, async (request) => {

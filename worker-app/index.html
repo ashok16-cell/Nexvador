@@ -1020,20 +1020,14 @@ async function acceptWorkerRequest(id){
 async function customerConfirmWorkCompletion(id){
  if(!confirm('Have you checked the work and want to confirm it as completed?'))return;
  try{
-  const ref=fbDb.collection('workerBookings').doc(String(id));
-  const snap=await ref.get();if(!snap.exists)throw new Error('Booking not found.');
-  const b=snap.data();
-  if(String(b.requesterId||b.customerId||b.companyId||'')!==String(me.id))throw new Error('This booking does not belong to your account.');
-  if(b.workerCompletionStatus!=='submitted')throw new Error('The worker has not submitted work completion yet.');
-  if(b.status==='Completed')throw new Error('This work is already confirmed as completed.');
-  const now=firebase.firestore.FieldValue.serverTimestamp();
-  await ref.update({status:'Completed',customerCompletionStatus:'confirmed',customerConfirmedAt:now,customerConfirmedBy:me.id,updatedAt:now});
-  const workerIds=Array.isArray(b.acceptedWorkerIds)?b.acceptedWorkerIds:(b.workerId?[b.workerId]:[]);
-  await Promise.all(workerIds.map(workerId=>fbDb.collection('workerActiveBookings').doc(String(workerId)).delete().catch(err=>console.warn('Worker booking lock release failed',err))));
-  await Promise.all(workerIds.map(workerId=>createHireHubNotification(workerId,'Customer confirmed work completion','The Customer has confirmed that the work is completed.',{eventType:'customer_confirmed_completion',bookingId:String(id)})));
-  alert('Work completion confirmed. Thank you.');
+  const result=await callHireHubApi('confirmCustomerWorkCompletion',{bookingId:String(id)});
+  if(!result||result.status!=='Completed')throw new Error('The server did not confirm completion.');
+  alert(result.alreadyCompleted?'This work was already confirmed as completed.':'Work completion confirmed successfully.');
   go('mybookings');
- }catch(e){alert('Could not confirm work completion: '+(e.code||e.message))}
+ }catch(e){
+  console.error('Customer work completion confirmation failed:',e);
+  alert('Could not confirm work completion: '+(e.message||e.code||'Server error'));
+ }
 }
 async function workerSubmitCompletion(id){
  if(!confirm('Have you completed the work for this booking? Notify the Customer for final confirmation?'))return;
