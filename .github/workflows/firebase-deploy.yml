@@ -89,7 +89,7 @@ jobs:
             # Hosting-only updates must not trigger unrelated Cloud Billing/API enablement.
             if echo "$CHANGED" | grep -q '^functions/'; then
               echo "Deploying Firebase Cloud Functions..."
-              firebase deploy --project nexvadoraq --only functions --non-interactive
+              firebase deploy --project nexvadoraq --only functions:confirmCustomerWorkCompletion --non-interactive
             fi
             if echo "$CHANGED" | grep -q '^firebase.json$'; then
               firebase deploy --project nexvadoraq --only hosting,firestore:rules --non-interactive
@@ -100,7 +100,7 @@ jobs:
               firestore-rules-only) firebase deploy --project nexvadoraq --only firestore:rules --non-interactive ;;
               hosting-and-firestore-rules) firebase deploy --project nexvadoraq --only hosting,firestore:rules --non-interactive ;;
               storage-only) firebase deploy --project nexvadoraq --only storage --non-interactive ;;
-              functions-only) firebase deploy --project nexvadoraq --only functions --non-interactive ;;
+              functions-only) firebase deploy --project nexvadoraq --only functions:confirmCustomerWorkCompletion --non-interactive ;;
               *) echo "::error::Unknown deploy target"; exit 1 ;;
             esac
           fi
