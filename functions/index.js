@@ -107,6 +107,7 @@ exports.notifyCustomerOnWorkerCompletion = onDocumentUpdated(
  * worker-lock release and worker notification atomically, independent of client
  * Firestore write permissions.
  */
+// Customer completion endpoint; deployed independently to preserve legacy cloud functions.
 exports.confirmCustomerWorkCompletion = onCall(
   { region: "asia-south1", memory: "256MiB" },
   async (request) => {
