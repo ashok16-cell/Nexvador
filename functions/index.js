@@ -292,65 +292,37 @@ exports.getOrCreateHireHubDisplayId = onCall({ region: "asia-south1" }, async (r
 
 
 
-/** Customer-only endpoint to issue a short-lived work-start OTP. */
-exports.getCustomerWorkStartOtp = onCall({ region: "asia-south1", memory: "256MiB" }, async (request) => {
-  if (!request.auth?.uid) throw new HttpsError("unauthenticated", "Customer login is required.");
-  const uid = String(request.auth.uid), bookingId = String(request.data?.bookingId || "").trim();
-  if (!bookingId || bookingId.length > 160) throw new HttpsError("invalid-argument", "Booking ID is invalid.");
-  const db = getFirestore(), userRef = db.collection("users").doc(uid), bookingRef = db.collection("workerBookings").doc(bookingId);
-  const crypto = require("crypto");
-  try {
-    return await db.runTransaction(async (tx) => {
-      const [userSnap, bookingSnap] = await Promise.all([tx.get(userRef), tx.get(bookingRef)]);
-      if (!userSnap.exists || !bookingSnap.exists) throw new HttpsError("not-found", "Customer profile or booking was not found.");
-      const user = userSnap.data() || {};
-      if (!["customer", "company"].includes(String(user.role || "").toLowerCase()) || user.active === false) throw new HttpsError("permission-denied", "An active Customer or Company account is required.");
-      const booking = bookingSnap.data() || {};
-      const accountIds = [uid, user.uid, user.displayId, user.customerId, user.companyId].filter(v => v != null && String(v).trim()).map(v => String(v).trim());
-      const owners = [booking.requesterId, booking.customerId, booking.companyId, booking.user, booking.ownerId].filter(v => v != null && String(v).trim()).map(v => String(v).trim());
-      if (!owners.some(v => accountIds.includes(v))) throw new HttpsError("permission-denied", "This booking does not belong to your account.");
-      const workers = Array.isArray(booking.acceptedWorkerIds) ? booking.acceptedWorkerIds.map(String) : (booking.workerId ? [String(booking.workerId)] : []);
-      if (!workers.length || !["Confirmed", "Partially Filled"].includes(String(booking.status || ""))) throw new HttpsError("failed-precondition", "A worker must accept this booking before an OTP can be issued.");
-      if (booking.workStartedAt || booking.workStatus === "In Progress") throw new HttpsError("failed-precondition", "Work has already started.");
-      const otp = String(crypto.randomInt(0, 1000000)).padStart(6, "0");
-      const now = Date.now(), FieldValue = require("firebase-admin/firestore").FieldValue, Timestamp = require("firebase-admin/firestore").Timestamp;
-      tx.update(bookingRef, { workStartOtpHash: crypto.createHash("sha256").update(bookingId + ":" + otp).digest("hex"), workStartOtpExpiresAt: Timestamp.fromMillis(now + 15 * 60 * 1000), workStartOtpAttempts: 0, workStartOtpIssuedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
-      return { bookingId, otp, expiresInMinutes: 15 };
-    });
-  } catch (error) { if (error instanceof HttpsError) throw error; console.error("getCustomerWorkStartOtp failed", { uid, bookingId, message: error?.message || String(error) }); throw new HttpsError("internal", "Could not generate the work-start OTP."); }
-});
-
-/** Worker starts the job only after entering the OTP shown by the customer. */
-exports.startWorkWithCustomerOtp = onCall({ region: "asia-south1", memory: "256MiB" }, async (request) => {
+/** Worker starts work by verifying the customer's registered HireHub ID. */
+exports.startWorkWithCustomerId = onCall({ region: "asia-south1", memory: "256MiB" }, async (request) => {
   if (!request.auth?.uid) throw new HttpsError("unauthenticated", "Worker login is required.");
-  const uid = String(request.auth.uid), bookingId = String(request.data?.bookingId || "").trim(), otp = String(request.data?.otp || "").trim();
-  if (!bookingId || bookingId.length > 160 || !/^\\d{6}$/.test(otp)) throw new HttpsError("invalid-argument", "Enter the six-digit customer OTP.");
-  const db = getFirestore(), userRef = db.collection("users").doc(uid), bookingRef = db.collection("workerBookings").doc(bookingId), crypto = require("crypto");
+  const uid = String(request.auth.uid), bookingId = String(request.data?.bookingId || "").trim(), customerId = String(request.data?.customerRegisterId || "").trim();
+  if (!bookingId || bookingId.length > 160 || !/^3[0-9]{5,}$/.test(customerId)) throw new HttpsError("invalid-argument", "Enter the customer's registered HireHub ID.");
+  const db = getFirestore(), workerRef = db.collection("users").doc(uid), bookingRef = db.collection("workerBookings").doc(bookingId), registryRef = db.collection("hireHubNumericIds").doc(customerId);
   try {
     const outcome = await db.runTransaction(async (tx) => {
-      const [userSnap, bookingSnap] = await Promise.all([tx.get(userRef), tx.get(bookingRef)]);
-      if (!userSnap.exists || String(userSnap.data()?.role || "").toLowerCase() !== "worker" || userSnap.data()?.active === false) throw new HttpsError("permission-denied", "An active Worker account is required.");
+      const [workerSnap, bookingSnap, registrySnap] = await Promise.all([tx.get(workerRef), tx.get(bookingRef), tx.get(registryRef)]);
+      if (!workerSnap.exists || String(workerSnap.data()?.role || "").toLowerCase() !== "worker" || workerSnap.data()?.active === false) throw new HttpsError("permission-denied", "An active Worker account is required.");
       if (!bookingSnap.exists) throw new HttpsError("not-found", "Booking was not found.");
-      const b = bookingSnap.data() || {}, ids = Array.isArray(b.acceptedWorkerIds) ? b.acceptedWorkerIds.map(String) : (b.workerId ? [String(b.workerId)] : []);
-      if (!ids.includes(uid)) throw new HttpsError("permission-denied", "You have not accepted this booking.");
-      if (!["Confirmed", "Partially Filled"].includes(String(b.status || ""))) throw new HttpsError("failed-precondition", "This booking is not active.");
-      if (b.workStartedAt || b.workStatus === "In Progress") return { bookingId, workStatus: "In Progress", alreadyStarted: true };
-      const attempts = Number(b.workStartOtpAttempts || 0), expiry = b.workStartOtpExpiresAt?.toMillis ? b.workStartOtpExpiresAt.toMillis() : 0;
-      if (attempts >= 5) throw new HttpsError("resource-exhausted", "Too many incorrect OTP attempts. Ask the customer to generate a new OTP.");
-      const expected = String(b.workStartOtpHash || ""), actual = crypto.createHash("sha256").update(bookingId + ":" + otp).digest("hex");
-      if (!expected || !expiry || Date.now() > expiry || actual !== expected) {
-        tx.update(bookingRef, { workStartOtpAttempts: attempts + 1, updatedAt: require("firebase-admin/firestore").FieldValue.serverTimestamp() });
-        return { invalidOtp: true };
-      }
+      if (!registrySnap.exists || String(registrySnap.data()?.role || "").toLowerCase() !== "customer") throw new HttpsError("permission-denied", "Customer Register ID is invalid.");
+      const customerUid = String(registrySnap.data()?.uid || "");
+      if (!customerUid) throw new HttpsError("permission-denied", "Customer Register ID is invalid.");
+      const customerRef = db.collection("users").doc(customerUid), customerSnap = await tx.get(customerRef);
+      if (!customerSnap.exists || String(customerSnap.data()?.role || "").toLowerCase() !== "customer") throw new HttpsError("permission-denied", "Customer Register ID is invalid.");
+      const customer = customerSnap.data() || {}, booking = bookingSnap.data() || {};
+      const owners = [booking.requesterId, booking.customerId, booking.companyId, booking.user, booking.ownerId].filter(Boolean).map(String);
+      const customerAliases = [customerUid, customer.uid, customer.displayId, customer.customerId].filter(Boolean).map(String);
+      if (!owners.some(owner => customerAliases.includes(owner))) throw new HttpsError("permission-denied", "This Customer ID does not belong to this booking.");
+      const acceptedIds = Array.isArray(booking.acceptedWorkerIds) ? booking.acceptedWorkerIds.map(String) : (booking.workerId ? [String(booking.workerId)] : []);
+      if (!acceptedIds.includes(uid)) throw new HttpsError("permission-denied", "You have not accepted this booking.");
+      if (!["Confirmed", "Partially Filled"].includes(String(booking.status || ""))) throw new HttpsError("failed-precondition", "This booking is not active.");
+      if (booking.workStartedAt || booking.workStatus === "In Progress") return { bookingId, workStatus: "In Progress", alreadyStarted: true };
       const now = require("firebase-admin/firestore").FieldValue.serverTimestamp();
-      tx.update(bookingRef, { workStatus: "In Progress", workStartedAt: now, workStartedBy: uid, workStartOtpHash: require("firebase-admin/firestore").FieldValue.delete(), workStartOtpExpiresAt: require("firebase-admin/firestore").FieldValue.delete(), workStartOtpAttempts: 0, updatedAt: now });
-      const customerId = String(b.requesterId || b.customerId || b.companyId || "");
-      if (customerId) tx.set(db.collection("notifications").doc("work_started_" + bookingId + "_" + uid), { actorId: uid, recipientId: customerId, title: "Work started", message: String(userSnap.data()?.name || "Your worker") + " verified your OTP and started the work.", eventType: "work_started", bookingId, createdAt: now, read: false }, { merge: true });
+      tx.update(bookingRef, { workStatus: "In Progress", workStartedAt: now, workStartedBy: uid, workStartedWithCustomerId: customerId, updatedAt: now });
+      tx.set(db.collection("notifications").doc("work_started_" + bookingId + "_" + uid), { actorId: uid, recipientId: customerUid, title: "Work started", message: String(workerSnap.data()?.name || "Your worker") + " verified your registered ID and started the work.", eventType: "work_started", bookingId, createdAt: now, read: false }, { merge: true });
       return { bookingId, workStatus: "In Progress", alreadyStarted: false };
     });
-    if (outcome?.invalidOtp) throw new HttpsError("permission-denied", "OTP is incorrect or expired. Ask the customer for a new OTP.");
     return outcome;
-  } catch (error) { if (error instanceof HttpsError) throw error; console.error("startWorkWithCustomerOtp failed", { uid, bookingId, message: error?.message || String(error) }); throw new HttpsError("internal", "Could not start the work."); }
+  } catch (error) { if (error instanceof HttpsError) throw error; console.error("startWorkWithCustomerId failed", { uid, bookingId, message: error?.message || String(error) }); throw new HttpsError("internal", "Could not start the work."); }
 });
 
 /**
