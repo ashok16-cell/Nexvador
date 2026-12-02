@@ -327,7 +327,7 @@ exports.startWorkWithCustomerOtp = onCall({ region: "asia-south1", memory: "256M
   if (!bookingId || bookingId.length > 160 || !/^\\d{6}$/.test(otp)) throw new HttpsError("invalid-argument", "Enter the six-digit customer OTP.");
   const db = getFirestore(), userRef = db.collection("users").doc(uid), bookingRef = db.collection("workerBookings").doc(bookingId), crypto = require("crypto");
   try {
-    return await db.runTransaction(async (tx) => {
+    const outcome = await db.runTransaction(async (tx) => {
       const [userSnap, bookingSnap] = await Promise.all([tx.get(userRef), tx.get(bookingRef)]);
       if (!userSnap.exists || String(userSnap.data()?.role || "").toLowerCase() !== "worker" || userSnap.data()?.active === false) throw new HttpsError("permission-denied", "An active Worker account is required.");
       if (!bookingSnap.exists) throw new HttpsError("not-found", "Booking was not found.");
@@ -340,7 +340,7 @@ exports.startWorkWithCustomerOtp = onCall({ region: "asia-south1", memory: "256M
       const expected = String(b.workStartOtpHash || ""), actual = crypto.createHash("sha256").update(bookingId + ":" + otp).digest("hex");
       if (!expected || !expiry || Date.now() > expiry || actual !== expected) {
         tx.update(bookingRef, { workStartOtpAttempts: attempts + 1, updatedAt: require("firebase-admin/firestore").FieldValue.serverTimestamp() });
-        throw new HttpsError("permission-denied", "OTP is incorrect or expired. Ask the customer for a new OTP.");
+        return { invalidOtp: true };
       }
       const now = require("firebase-admin/firestore").FieldValue.serverTimestamp();
       tx.update(bookingRef, { workStatus: "In Progress", workStartedAt: now, workStartedBy: uid, workStartOtpHash: require("firebase-admin/firestore").FieldValue.delete(), workStartOtpExpiresAt: require("firebase-admin/firestore").FieldValue.delete(), workStartOtpAttempts: 0, updatedAt: now });
@@ -348,6 +348,8 @@ exports.startWorkWithCustomerOtp = onCall({ region: "asia-south1", memory: "256M
       if (customerId) tx.set(db.collection("notifications").doc("work_started_" + bookingId + "_" + uid), { actorId: uid, recipientId: customerId, title: "Work started", message: String(userSnap.data()?.name || "Your worker") + " verified your OTP and started the work.", eventType: "work_started", bookingId, createdAt: now, read: false }, { merge: true });
       return { bookingId, workStatus: "In Progress", alreadyStarted: false };
     });
+    if (outcome?.invalidOtp) throw new HttpsError("permission-denied", "OTP is incorrect or expired. Ask the customer for a new OTP.");
+    return outcome;
   } catch (error) { if (error instanceof HttpsError) throw error; console.error("startWorkWithCustomerOtp failed", { uid, bookingId, message: error?.message || String(error) }); throw new HttpsError("internal", "Could not start the work."); }
 });
 
