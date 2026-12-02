@@ -406,3 +406,5 @@ exports.acceptWorkerBooking = onCall({ region: "asia-south1", memory: "256MiB" }
     throw new HttpsError("internal", "Booking ಸ್ವೀಕರಿಸುವಾಗ ಸರ್ವರ್ ದೋಷ ಉಂಟಾಗಿದೆ.", { stage, cause: String(error?.message || error).slice(0, 300) });
   }
 });
+
+// Deploy marker: customer registered ID work-start verification callable.
