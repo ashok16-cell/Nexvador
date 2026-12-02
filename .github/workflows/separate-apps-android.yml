@@ -95,7 +95,7 @@ jobs:
           cat > capacitor.config.json <<'EOF'
           {
             "appId": "com.nexvadoraq.app",
-            "appName": "NEXVADORAQ",
+            "appName": "NEXVADORAQ HireHub",
             "webDir": "www",
             "bundledWebRuntime": false,
             "android": { "useLegacyBridge": true },
