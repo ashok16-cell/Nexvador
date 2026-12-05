@@ -16,21 +16,47 @@
 <meta property="og:url" content="https://nexvadoraq.web.app/about.html">
 <script type="application/ld+json">
 {
- "@context":"https://schema.org",
- "@type":"AboutPage",
- "name":"About NEXVADORAQ HireHub",
- "url":"https://nexvadoraq.web.app/about.html",
- "isPartOf":{"@type":"WebSite","name":"NEXVADORAQ HireHub","url":"https://nexvadoraq.web.app/"},
- "mainEntity":{
-  "@type":"WebApplication",
-  "name":"NEXVADORAQ HireHub",
-  "alternateName":"NEXVADORAQ",
-  "applicationCategory":"BusinessApplication",
-  "operatingSystem":"Android, Web",
-  "description":"NEXVADORAQ HireHub is a platform for worker booking, job discovery and hiring in Karnataka, India.",
-  "url":"https://nexvadoraq.web.app/",
-  "areaServed":{"@type":"State","name":"Karnataka"}
- }
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "AboutPage",
+      "@id": "https://nexvadoraq.web.app/about.html#about",
+      "name": "About NEXVADORAQ HireHub",
+      "url": "https://nexvadoraq.web.app/about.html",
+      "isPartOf": { "@id": "https://nexvadoraq.web.app/#website" },
+      "about": { "@id": "https://nexvadoraq.web.app/#organization" },
+      "mainEntity": { "@id": "https://nexvadoraq.web.app/#app" }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://nexvadoraq.web.app/#organization",
+      "name": "NEXVADORAQ HireHub",
+      "alternateName": "NEXVADORAQ",
+      "url": "https://nexvadoraq.web.app/",
+      "description": "Official NEXVADORAQ HireHub platform for worker booking, job discovery and hiring in Karnataka, India.",
+      "areaServed": { "@type": "State", "name": "Karnataka" }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://nexvadoraq.web.app/#website",
+      "url": "https://nexvadoraq.web.app/",
+      "name": "NEXVADORAQ HireHub",
+      "alternateName": "NEXVADORAQ",
+      "publisher": { "@id": "https://nexvadoraq.web.app/#organization" },
+      "inLanguage": ["en", "kn"]
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://nexvadoraq.web.app/#app",
+      "name": "NEXVADORAQ HireHub",
+      "url": "https://nexvadoraq.web.app/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Android, Web",
+      "description": "NEXVADORAQ HireHub provides worker booking for hourly, daily and monthly work, job discovery for workers, and hiring tools for companies and HR users.",
+      "provider": { "@id": "https://nexvadoraq.web.app/#organization" },
+      "inLanguage": ["en", "kn"]
+    }
+  ]
 }
 </script>
 <style>
