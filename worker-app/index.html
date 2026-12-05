@@ -506,6 +506,16 @@ const authForm=document.getElementById('authForm');if(authForm)authForm.onsubmit
    }
   }
     if(action==='register'){
+   // Notify Super Admin after the user's Firestore profile is saved successfully.
+   try{
+    await fbDb.collection('notifications').add({
+     actorId:user.uid,recipientId:'__admins__',audience:'superadmins',eventType:'user_registered',
+     registeredUserId:user.uid,registeredUserName:String(profile.name||''),registeredUserEmail:String(profile.email||email),
+     registeredUserMobile:String(profile.mobile||''),registeredUserCity:String(profile.city||''),registeredUserRole:String(profile.role||selectedRole),
+     title:'New user registration',message:String(profile.name||'A user')+' registered as '+String(profile.role||selectedRole)+'.',
+     createdAt:firebase.firestore.FieldValue.serverTimestamp(),readBy:[]
+    });
+   }catch(notifyError){console.warn('Super Admin registration notification could not be saved:',notifyError);}
    me={id:user.uid,...profile};localStorage.setItem(SK,user.uid);enter();
    const pendingRole=profile.role;
    callHireHubApi('getOrCreateHireHubDisplayId',{newAccount:true}).then(async idResult=>{
@@ -589,8 +599,8 @@ function renderAdminPanel(){
  }else if(page==='adminJobs'&&adminAllowed('jobs')){
    el.innerHTML='<h3>All Job Posts</h3><div id="adminJobRows">Loading…</div>';fbDb.collection('jobs').get().then(q=>{const rows=q.docs.map(x=>({id:x.id,...x.data()}));const box=document.getElementById('adminJobRows');if(!box)return;box.innerHTML=rows.map(x=>`<div class="item"><b>${esc(x.title)}</b><p>${esc(x.company||'Company name missing')} • ${esc(x.city)} • ${esc(x.status||'pending')}</p>${superUser?`<button class="danger" onclick="adminDeleteJob('${String(x.id).replace(/'/g,"\'")}')">Delete Job Post</button>`:''}</div>`).join('')||'No jobs.'}).catch(e=>{document.getElementById('adminJobRows').textContent='Load failed: '+e.message});
  }else if(page==='adminNotifications'&&adminAllowed('users')){
-  const notes=(db().notifications||[]).filter(n=>n.audience==='admins').slice().reverse();
-  el.innerHTML='<h3>Work Completion Notifications</h3><p class="muted">Worker ಕಳುಹಿಸಿದ Work Complete ಮಾಹಿತಿ ಎಲ್ಲಾ Admin ಮತ್ತು Super Adminಗಳಿಗೆ ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ.</p>'+(notes.length?notes.map(n=>{const isRead=(n.readBy||[]).includes(me.id);return '<div class="item"><div class="row"><b>'+esc(n.title||'Work Complete')+'</b><span class="pill">'+(isRead?'Read':'New')+'</span></div><p>'+esc(n.message||'')+'</p><small class="muted">'+esc(n.createdAt?new Date(n.createdAt).toLocaleString():'Just now')+'</small>'+(isRead?'':' <button onclick="markNotificationRead(&quot;'+String(n.id).replace(/"/g,'')+'&quot;)">Mark read</button>')+'</div>'}).join(''):'<p class="muted">ಇನ್ನೂ Completion Notifications ಇಲ್ಲ.</p>');
+  const notes=(db().notifications||[]).filter(n=>n.audience==='admins'||(me.adminLevel==='super'&&n.audience==='superadmins')).slice().reverse();
+  el.innerHTML='<h3>Notifications</h3><p class="muted">ಹೊಸ Customer, Worker ಮತ್ತು Company/HR Registration ವಿವರಗಳು Super Adminಗೆ ಇಲ್ಲಿ ತಕ್ಷಣ ಕಾಣುತ್ತವೆ.</p>'+(notes.length?notes.map(n=>{const isRead=(n.readBy||[]).includes(me.id);return '<div class="item"><div class="row"><b>'+esc(n.title||'Platform notification')+'</b><span class="pill">'+(isRead?'Read':'New')+'</span></div><p>'+esc(n.message||'')+'</p>'+(n.eventType==='user_registered'?'<div class="detail-grid">'+adminDetailFields({Name:n.registeredUserName,Email:n.registeredUserEmail,Mobile:n.registeredUserMobile,City:n.registeredUserCity,Role:n.registeredUserRole,UserID:n.registeredUserId})+'</div>':'')+'<small class="muted">'+esc(n.createdAt?new Date(n.createdAt).toLocaleString():'Just now')+'</small>'+(isRead?'':' <button onclick="markNotificationRead(&quot;'+String(n.id).replace(/"/g,'')+'&quot;)">Mark read</button>')+'</div>'}).join(''):'<p class="muted">ಇನ್ನೂ Completion Notifications ಇಲ್ಲ.</p>');
  }else if(page==='adminApps'&&adminAllowed('applications')){
   el.innerHTML='<h3>All Applications</h3><div id="adminAppRows">Loading…</div>';fbDb.collection('applications').get().then(q=>{const rows=q.docs.map(x=>({id:x.id,...x.data()}));const box=document.getElementById('adminAppRows');if(box)box.innerHTML=rows.map(x=>'<div class="item"><b>'+esc(x.title)+'</b><p>Worker: '+esc(x.workerName||x.workerId||'')+' • Company: '+esc(x.company||x.employerId||'')+'</p><span class="pill">'+esc(x.status)+'</span></div>').join('')||'No applications.'}).catch(e=>{document.getElementById('adminAppRows').textContent='Load failed: '+e.message});
  }else if(page==='adminReports'&&superUser){
@@ -1376,9 +1386,9 @@ function startNotificationSync(){
  if(notificationUnsub){notificationUnsub();notificationUnsub=null}
  if(!me||!fbAuth.currentUser)return;
  notificationFirstSnapshot=true;notificationSeenIds=new Set();
- let personalRows=[],adminRows=[],initialPending=me.role==='admin'?2:1,initialized=false;
+ let personalRows=[],adminRows=[],superAdminRows=[],initialPending=me.role==='admin'?(me.adminLevel==='super'?3:2):1,initialized=false;
  const publish=()=>{
-  const incoming=[...personalRows,...adminRows].sort((x,y)=>x.createdAt-y.createdAt).slice(-150);
+  const incoming=[...personalRows,...adminRows,...superAdminRows].sort((x,y)=>x.createdAt-y.createdAt).slice(-150);
   if(initialized)incoming.forEach(n=>{if(!notificationSeenIds.has(String(n.id)))showAppNotification(n)});
   incoming.forEach(n=>notificationSeenIds.add(String(n.id)));
   const local=db();local.notifications=incoming;saveLocal(local);
@@ -1389,6 +1399,7 @@ function startNotificationSync(){
  const attach=(query,setRows,label)=>unsubs.push(query.onSnapshot(snap=>{setRows(convert(snap));if(initialPending>0){initialPending--;if(initialPending===0){initialized=true;notificationFirstSnapshot=false;}}publish()},e=>console.warn(label+' notification sync failed',e)));
  attach(fbDb.collection('notifications').where('recipientId','==',me.id),rows=>personalRows=rows,'Personal');
  if(me.role==='admin')attach(fbDb.collection('notifications').where('audience','==','admins'),rows=>adminRows=rows,'Admin broadcast');
+ if(me.role==='admin'&&me.adminLevel==='super')attach(fbDb.collection('notifications').where('audience','==','superadmins'),rows=>superAdminRows=rows,'Super Admin registration');
  notificationUnsub=()=>unsubs.forEach(fn=>fn());
 }
 async function apply(id){const j=[...samples,...db().jobs].find(x=>String(x.id)===String(id));if(!j){alert('This job is no longer available. Refresh and try again.');return}if(!fbAuth.currentUser||me.role!=='worker'){alert('Worker account ನಲ್ಲಿ Login ಮಾಡಿ.');return}const d=db();if(d.apps.some(x=>String(x.job)===String(id)&&x.worker===me.id)){alert('ಈ Job ಗೆ ಈಗಾಗಲೇ ಅರ್ಜಿ ಸಲ್ಲಿಸಿದ್ದೀರಿ.');return}const employerId=j.ownerId||j.owner;if(!employerId){alert('ಈ Job ಕಂಪನಿ ಖಾತೆಗೆ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.');return}const appId=uid(),app={id:appId,job:String(id),worker:me.id,workerId:me.id,workerName:me.name,employerId,title:j.title,company:j.company,city:j.city,status:'Applied',createdAt:firebase.firestore.FieldValue.serverTimestamp()};try{await fbDb.collection('applications').doc(appId).set(app);d.apps.unshift({...app,createdAt:Date.now()});d.notifications=d.notifications||[];d.notifications.unshift({title:'Application submitted',message:'ನೀವು '+j.title+' ಕೆಲಸಕ್ಕೆ ಅರ್ಜಿ ಸಲ್ಲಿಸಿದ್ದೀರಿ.',createdAt:Date.now()});saveLocal(d);await fbDb.collection('notifications').add({actorId:me.id,recipientId:employerId,title:'New job application',message:me.name+' applied for '+j.title,createdAt:firebase.firestore.FieldValue.serverTimestamp(),read:false});alert('Your ಅರ್ಜಿ ಯಶಸ್ವಿಯಾಗಿ ಸಲ್ಲಿಸಲಾಗಿದೆ.');go('applications')}catch(err){console.error('Application submit failed:',err);alert('ಅರ್ಜಿ Could not submit: '+authError(err))}}async function removeJob(id){const j=db().jobs.find(x=>String(x.id)===String(id));if(!j|| (j.ownerId||j.owner)!==me.id){alert('ಈ Job ಅಳಿಸಲು ಅನುಮತಿ ಇಲ್ಲ.');return}if(!confirm('ಈ Job ಅನ್ನು ಅಳಿಸಬೇಕೇ?'))return;try{await fbDb.collection('jobs').doc(String(id)).delete();const d=db();d.jobs=d.jobs.filter(x=>String(x.id)!==String(id));saveLocal(d);render()}catch(err){alert('Job ಅಳಿಸಲು ಆಗಲಿಲ್ಲ: '+authError(err))}}
