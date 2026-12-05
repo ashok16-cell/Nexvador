@@ -79,10 +79,25 @@ jobs:
           GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
         run: |
           mkdir -p www
-          # Mirror the complete Firebase Hosting website source into Android's WebView.
-          # Keep only Android build output and generated files out of the copy to avoid recursion.
-          # Any new website page, script, stylesheet, image, or public asset is now bundled automatically.
           rsync -a --delete --exclude='/android/' --exclude='/www/' --exclude='/node_modules/' --exclude='/.git/' ./ www/
+          # Android-only booking feed adjustment: allow cached snapshots to render while
+          # Firestore reconnects; a later server snapshot replaces the cache normally.
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("www/index.html")
+          s=p.read_text()
+          old="if(localKey==='openBookings'&&snap.metadata?.fromCache)return;"
+          if old not in s:
+              raise SystemExit("Worker booking snapshot gate not found; refusing unsafe patch")
+          s=s.replace(old,"",1)
+          old_err="if(localKey==='openBookings'&&page==='requests')render()"
+          new_err="""if(localKey==='openBookings'){const target=document.getElementById('nearbyRequestList');if(target)target.innerHTML='<p class="notice">Work list sync failed: '+String(err.message||err).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'. Check internet connection and Firebase access, then refresh.</p>';if(page==='requests')render()}"""
+          if old_err not in s:
+              raise SystemExit("Worker booking listener error handler not found; refusing unsafe patch")
+          s=s.replace(old_err,new_err,1)
+          p.write_text(s)
+          print("Android-only booking feed patch applied; website source unchanged.")
+          PY
           printf "import { PushNotifications } from '@capacitor/push-notifications';\nimport { Geolocation } from '@capacitor/geolocation';\nimport { LocalNotifications } from '@capacitor/local-notifications';\nimport { registerPlugin } from '@capacitor/core';\nconst NativeAppCheck = registerPlugin('NativeAppCheck');\nwindow.NexNativeAppCheck = NativeAppCheck;\nconst BackgroundGeolocation = registerPlugin('BackgroundGeolocation');\nwindow.NexPushNotifications = PushNotifications;\nwindow.NexGeolocation = Geolocation;\nwindow.NexBackgroundGeolocation = BackgroundGeolocation;\nwindow.NexLocalNotifications = LocalNotifications;\n" > push-bridge.js
           cat > package.json <<'EOF'
           {
@@ -105,10 +120,7 @@ jobs:
           }
           EOF
           npm install
-          # Bundle Firebase compat SDK locally so Android WebView does not depend on CDN availability.
           cat > firebase-compat-entry.js <<'JS'
-          // Import the compat SDK and explicitly expose its namespace for the
-          // legacy HireHub web layer, which calls the global firebase object.
           import firebase from 'firebase/compat/app';
           import 'firebase/compat/auth';
           import 'firebase/compat/firestore';
@@ -153,14 +165,11 @@ jobs:
           s=s.replace(marker, '<script src="./firebase-compat.js"></script>'+marker, 1)
           p.write_text(s)
           PY
-
           npx cap sync android
-          # Firebase native config is required for Play Integrity App Check.
           if [ -z "${GOOGLE_SERVICES_JSON_BASE64:-}" ]; then
             echo "::warning::GOOGLE_SERVICES_JSON_BASE64 is missing; native App Check will be compiled but cannot obtain Firebase tokens on this build."
           else
             echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > android/app/google-services.json
-            # Tell the web layer to activate App Check only when native Firebase config is present.
             echo "window.NexNativeAppCheckEnabled=true;" >> www/push-bridge.js
             python3 - <<'PY'
           from pathlib import Path
@@ -187,10 +196,8 @@ jobs:
           import com.getcapacitor.JSObject;
           import com.google.firebase.FirebaseApp;
           import com.google.firebase.appcheck.FirebaseAppCheck;
-          import com.google.firebase.appcheck.AppCheckToken;
           import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory;
           import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory;
-          import com.google.android.gms.tasks.Task;
           import android.util.Log;
           @CapacitorPlugin(name = "NativeAppCheck")
           public class NativeAppCheckPlugin extends Plugin {
@@ -203,21 +210,14 @@ jobs:
                 } else {
                   check.installAppCheckProviderFactory(PlayIntegrityAppCheckProviderFactory.getInstance());
                 }
-              } catch (Exception e) {
-                Log.e("HireHubAppCheck", "Provider setup failed", e);
-              }
+              } catch (Exception e) { Log.e("HireHubAppCheck", "Provider setup failed", e); }
             }
             @PluginMethod public void getToken(PluginCall call) {
               try {
                 FirebaseAppCheck.getInstance(FirebaseApp.getInstance()).getAppCheckToken(false)
-                  .addOnSuccessListener(token -> {
-                    JSObject result = new JSObject();
-                    result.put("token", token.getToken());
-                    result.put("expireTimeMillis", token.getExpireTimeMillis());
-                    call.resolve(result);
-                  })
-                  .addOnFailureListener(error -> call.reject("App Check token unavailable", error));
-              } catch (Exception e) { call.reject("Firebase App Check is not configured", e); }
+                  .addOnSuccessListener(token -> { JSObject result=new JSObject(); result.put("token",token.getToken()); result.put("expireTimeMillis",token.getExpireTimeMillis()); call.resolve(result); })
+                  .addOnFailureListener(error -> call.reject("App Check token unavailable",error));
+              } catch (Exception e) { call.reject("Firebase App Check is not configured",e); }
             }
           }
           JAVA
@@ -226,8 +226,8 @@ jobs:
           p=Path("android/app/src/main/java/com/nexvadoraq/app/MainActivity.java")
           s=p.read_text()
           if "NativeAppCheckPlugin" not in s:
-              s=s.replace("import com.getcapacitor.BridgeActivity;", "import com.getcapacitor.BridgeActivity;\\nimport com.nexvadoraq.app.NativeAppCheckPlugin;")
-              s=s.replace("public class MainActivity extends BridgeActivity {", "public class MainActivity extends BridgeActivity {\\n    @Override public void onCreate(android.os.Bundle savedInstanceState) {\\n        registerPlugin(NativeAppCheckPlugin.class);\\n        super.onCreate(savedInstanceState);\\n    }")
+              s=s.replace("import com.getcapacitor.BridgeActivity;", "import com.getcapacitor.BridgeActivity;\nimport com.nexvadoraq.app.NativeAppCheckPlugin;")
+              s=s.replace("public class MainActivity extends BridgeActivity {", "public class MainActivity extends BridgeActivity {\n    @Override public void onCreate(android.os.Bundle savedInstanceState) { registerPlugin(NativeAppCheckPlugin.class); super.onCreate(savedInstanceState); }")
           p.write_text(s)
           PY
           fi
