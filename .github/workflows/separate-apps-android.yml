@@ -101,17 +101,12 @@ jobs:
           if old_filter not in s:
               raise SystemExit("Nearby booking radius filter not found; refusing unsafe patch")
           s=s.replace(old_filter,new_filter,1)
-          # Always render a GPS refresh control, including when the booking list is empty.
-          old_list="list.innerHTML=filtered.length?'"
-          new_list="list.innerHTML='<div class=\"row\"><p class=\"muted\">'+filtered.length+' Available Work • GPS Radius: '+(radius>=1000?'All available':radius+' km')+'</p><button type=\"button\" onclick=\"refreshWorkerNearbyGps()\">Refresh GPS / KM</button></div>'+ (filtered.length?"
-          if old_list not in s:
-              raise SystemExit("Nearby booking list renderer not found; refusing unsafe patch")
-          s=s.replace(old_list,new_list,1)
-          old_prefix="'<div class=\"row\"><p class=\"muted\">'+filtered.length+' Available Work • GPS Radius: '+(radius>=1000?'All available':radius+' km')+'</p><button type=\"button\" onclick=\"refreshWorkerNearbyGps()\">Refresh GPS / KM</button></div>'+filtered.map"
-          new_prefix="filtered.map"
-          if old_prefix not in s:
-              raise SystemExit("Duplicate GPS refresh control pattern not found; refusing unsafe patch")
-          s=s.replace(old_prefix,new_prefix,1)
+          # Keep the GPS refresh control visible even when there are no bookings.
+          old_empty=":'<div class=\"locbox\"><b>'"
+          new_empty=":'<button type=\"button\" onclick=\"refreshWorkerNearbyGps()\">Refresh GPS / KM</button><div class=\"locbox\"><b>'"
+          if old_empty not in s:
+              raise SystemExit("Empty booking list renderer not found; refusing unsafe patch")
+          s=s.replace(old_empty,new_empty,1)
           p.write_text(s)
           print("Android-only booking visibility and GPS refresh patch applied; website source unchanged.")
           PY
