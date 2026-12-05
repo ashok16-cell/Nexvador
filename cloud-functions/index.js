@@ -66,7 +66,7 @@ async function acceptBooking(uid,bookingId){
   if(!userSnap.exists||String(userSnap.data()?.role||"").toLowerCase()!=="worker"||userSnap.data()?.active===false)fail(403,"ಸಕ್ರಿಯ Worker ಮಾತ್ರ ಕೆಲಸ ಸ್ವೀಕರಿಸಬಹುದು.");
   if(!bookingSnap.exists)fail(404,"Booking ಸಿಗಲಿಲ್ಲ.");
   const b=bookingSnap.data()||{},status=String(b.status||"Pending").trim().toLowerCase();
-  if(!["pending","partially filled"].includes(status))fail(409,"Booking ಮುಚ್ಚಲಾಗಿದೆ.");
+  if(status!=="pending")fail(409,"Booking ಮುಚ್ಚಲಾಗಿದೆ.");
   if(b.selectedWorkerId&&String(b.selectedWorkerId)!==uid)fail(403,"Booking ಬೇರೆ Workerಗೆ ಆಯ್ಕೆಯಾಗಿದೆ.");
   const ids=Array.isArray(b.acceptedWorkerIds)?b.acceptedWorkerIds.map(String):(b.workerId?[String(b.workerId)]:[]);
   if(ids.includes(uid))fail(409,"ಈ Booking ಈಗಾಗಲೇ ಸ್ವೀಕರಿಸಿದ್ದೀರಿ.");
@@ -74,13 +74,13 @@ async function acceptBooking(uid,bookingId){
   if(ids.length>=count)fail(409,"Worker ಸ್ಥಾನಗಳು ತುಂಬಿವೆ.");
   if(lockSnap.exists&&String(lockSnap.data()?.bookingId||"")!==bookingId){
    const oldId=String(lockSnap.data()?.bookingId||"");
-   if(oldId){const oldSnap=await tx.get(db.collection("workerBookings").doc(oldId));const old=oldSnap.exists?oldSnap.data():null;const oldIds=Array.isArray(old?.acceptedWorkerIds)?old.acceptedWorkerIds.map(String):(old?.workerId?[String(old.workerId)]:[]);if(old&&["Pending","Partially Filled","Confirmed"].includes(String(old.status||"Pending"))&&oldIds.includes(uid))fail(409,"ಇನ್ನೊಂದು Active Booking ಇದೆ: "+oldId);}
+   if(oldId){const oldSnap=await tx.get(db.collection("workerBookings").doc(oldId));const old=oldSnap.exists?oldSnap.data():null;const oldIds=Array.isArray(old?.acceptedWorkerIds)?old.acceptedWorkerIds.map(String):(old?.workerId?[String(old.workerId)]:[]);if(old&&["Pending","Confirmed"].includes(String(old.status||"Pending"))&&oldIds.includes(uid))fail(409,"ಇನ್ನೊಂದು Active Booking ಇದೆ: "+oldId);}
   }
   const acceptedWorkerIds=[...ids,uid],remaining=count-acceptedWorkerIds.length;
   const oldRoster=Array.isArray(b.acceptedWorkers)?b.acceptedWorkers:[];
   const acceptedWorkers=ids.map((id,i)=>({workerId:id,workerName:oldRoster.find(x=>String(x?.workerId)===id)?.workerName||(i===0?b.workerName||"Worker":"Worker")}));
   const workerName=String(userSnap.data()?.name||"Worker");acceptedWorkers.push({workerId:uid,workerName});
-  const nextStatus=remaining===0?"Confirmed":"Partially Filled",now=FieldValue.serverTimestamp();
+  const nextStatus=remaining===0?"Confirmed":"Pending",now=FieldValue.serverTimestamp();
   tx.update(bookingRef,{count,acceptedWorkerIds,acceptedWorkers,acceptedCount:acceptedWorkerIds.length,workerId:acceptedWorkerIds[0],workerName:acceptedWorkerIds.length===1?workerName:(b.workerName||workerName),status:nextStatus,acceptedAt:now,updatedAt:now,confirmationMode:"multi-worker-auto-confirm",...(remaining===0?{confirmedAt:now}:{})});
   tx.set(lockRef,{workerId:uid,bookingId,createdAt:now,updatedAt:now});
   return {bookingId,acceptedWorkerIds,acceptedWorkers,acceptedCount:acceptedWorkerIds.length,count,status:nextStatus,remaining,workerName};
