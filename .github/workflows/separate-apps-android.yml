@@ -95,8 +95,25 @@ jobs:
           if old_err not in s:
               raise SystemExit("Worker booking listener error handler not found; refusing unsafe patch")
           s=s.replace(old_err,new_err,1)
+          # Keep eligible live bookings visible even when GPS has no usable distance.
+          old_filter="const filtered=rows.filter(x=>!pos||x._distance===null||x._distance<=radius);"
+          new_filter="const filtered=rows.filter(x=>!pos||x._distance===null||x._distance===undefined||!Number.isFinite(Number(x._distance))||Number(x._distance)<=radius);"
+          if old_filter not in s:
+              raise SystemExit("Nearby booking radius filter not found; refusing unsafe patch")
+          s=s.replace(old_filter,new_filter,1)
+          # Always render a GPS refresh control, including when the booking list is empty.
+          old_list="list.innerHTML=filtered.length?'"
+          new_list="list.innerHTML='<div class=\"row\"><p class=\"muted\">'+filtered.length+' Available Work • GPS Radius: '+(radius>=1000?'All available':radius+' km')+'</p><button type=\"button\" onclick=\"refreshWorkerNearbyGps()\">Refresh GPS / KM</button></div>'+ (filtered.length?"
+          if old_list not in s:
+              raise SystemExit("Nearby booking list renderer not found; refusing unsafe patch")
+          s=s.replace(old_list,new_list,1)
+          old_prefix="'<div class=\"row\"><p class=\"muted\">'+filtered.length+' Available Work • GPS Radius: '+(radius>=1000?'All available':radius+' km')+'</p><button type=\"button\" onclick=\"refreshWorkerNearbyGps()\">Refresh GPS / KM</button></div>'+filtered.map"
+          new_prefix="filtered.map"
+          if old_prefix not in s:
+              raise SystemExit("Duplicate GPS refresh control pattern not found; refusing unsafe patch")
+          s=s.replace(old_prefix,new_prefix,1)
           p.write_text(s)
-          print("Android-only booking feed patch applied; website source unchanged.")
+          print("Android-only booking visibility and GPS refresh patch applied; website source unchanged.")
           PY
           printf "import { PushNotifications } from '@capacitor/push-notifications';\nimport { Geolocation } from '@capacitor/geolocation';\nimport { LocalNotifications } from '@capacitor/local-notifications';\nimport { registerPlugin } from '@capacitor/core';\nconst NativeAppCheck = registerPlugin('NativeAppCheck');\nwindow.NexNativeAppCheck = NativeAppCheck;\nconst BackgroundGeolocation = registerPlugin('BackgroundGeolocation');\nwindow.NexPushNotifications = PushNotifications;\nwindow.NexGeolocation = Geolocation;\nwindow.NexBackgroundGeolocation = BackgroundGeolocation;\nwindow.NexLocalNotifications = LocalNotifications;\n" > push-bridge.js
           cat > package.json <<'EOF'
