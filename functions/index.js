@@ -12,18 +12,32 @@ exports.sendHireHubPush = onDocumentCreated(
     const notification = event.data?.data();
     if (!notification?.recipientId) return;
     const db = getFirestore();
-    const userRef = db.collection("users").doc(String(notification.recipientId));
-    const userSnap = await userRef.get();
-    if (!userSnap.exists) return;
-    const user = userSnap.data() || {};
-    const tokens = [...new Set([
-      ...(Array.isArray(user.fcmTokens) ? user.fcmTokens : []),
-      ...(typeof user.fcmToken === "string" ? [user.fcmToken] : [])
-    ].filter((token) => typeof token === "string" && token.length > 20))];
-    if (!tokens.length) return;
-
-    const message = {
-      tokens,
+    let recipients = [];
+    if (notification.audience === "superadmins" && notification.eventType === "user_registered") {
+      const admins = await db.collection("users")
+        .where("role", "==", "admin")
+        .where("adminLevel", "==", "super")
+        .where("active", "==", true)
+        .get();
+      recipients = admins.docs.map(doc => ({ ref: doc.ref, user: doc.data() }));
+    } else {
+      const userRef = db.collection("users").doc(String(notification.recipientId));
+      const userSnap = await userRef.get();
+      if (userSnap.exists) recipients = [{ ref: userRef, user: userSnap.data() || {} }];
+    }
+    const tokenOwners = [];
+    for (const recipient of recipients) {
+      const user = recipient.user || {};
+      const tokens = [...new Set([
+        ...(Array.isArray(user.fcmTokens) ? user.fcmTokens : []),
+        ...(typeof user.fcmToken === "string" ? [user.fcmToken] : [])
+      ].filter(token => typeof token === "string" && token.length > 20))];
+      tokens.forEach(token => tokenOwners.push({ token, ref: recipient.ref, user }));
+    }
+    const unique = [...new Map(tokenOwners.map(x => [x.token, x])).values()].slice(0, 500);
+    if (!unique.length) return;
+    const result = await getMessaging().sendEachForMulticast({
+      tokens: unique.map(x => x.token),
       notification: {
         title: String(notification.title || "NEXVADORAQ HireHub").slice(0, 120),
         body: String(notification.message || "ನಿಮಗೆ ಹೊಸ ಮಾಹಿತಿ ಬಂದಿದೆ.").slice(0, 300)
@@ -34,24 +48,26 @@ exports.sendHireHubPush = onDocumentCreated(
         jobId: String(notification.jobId || ""),
         bookingId: String(notification.bookingId || "")
       },
-      android: {
-        priority: "high",
-        notification: { channelId: "default", sound: "default" }
-      }
-    };
-    const result = await getMessaging().sendEachForMulticast(message);
-    const invalidTokens = [];
+      android: { priority: "high", notification: { channelId: "default", sound: "default" } }
+    });
+    const invalidByUser = new Map();
     result.responses.forEach((response, index) => {
       if (!response.success && [
         "messaging/registration-token-not-registered",
         "messaging/invalid-registration-token"
-      ].includes(response.error?.code)) invalidTokens.push(tokens[index]);
+      ].includes(response.error?.code)) {
+        const item = unique[index];
+        const list = invalidByUser.get(item.ref.path) || { ref: item.ref, user: item.user, tokens: [] };
+        list.tokens.push(item.token);
+        invalidByUser.set(item.ref.path, list);
+      }
     });
-    if (invalidTokens.length) {
-      const remaining = tokens.filter((token) => !invalidTokens.includes(token));
-      await userRef.set({
+    for (const item of invalidByUser.values()) {
+      const remaining = (Array.isArray(item.user.fcmTokens) ? item.user.fcmTokens : [])
+        .filter(token => !item.tokens.includes(token));
+      await item.ref.set({
         fcmTokens: remaining,
-        ...(user.fcmToken && invalidTokens.includes(user.fcmToken) ? { fcmToken: "" } : {})
+        ...(item.user.fcmToken && item.tokens.includes(item.user.fcmToken) ? { fcmToken: "" } : {})
       }, { merge: true });
     }
   }
