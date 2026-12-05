@@ -1,9 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" role="img" aria-labelledby="title desc">
-<title id="title">NEXVADORAQ HireHub</title><desc id="desc">NEXVADORAQ HireHub worker booking and hiring platform logo</desc>
-<defs><linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1688e8"/><stop offset="1" stop-color="#092f72"/></linearGradient><linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9d19"/><stop offset="1" stop-color="#ed4b0b"/></linearGradient></defs>
-<rect width="760" height="190" rx="26" fill="#fff"/>
-<g transform="translate(20 16)"><path d="M18 132 48 24h35l36 66 36-66h35l-30 108h-34l14-53-29 53h-24L68 79l-15 53z" fill="url(#blue)"/><path d="M20 143c45 18 133 15 177-19" fill="none" stroke="url(#orange)" stroke-width="10" stroke-linecap="round"/><path d="M99 30c0-12 10-22 22-22s22 10 22 22v8H99z" fill="url(#orange)" stroke="#fff" stroke-width="3"/><path d="M94 39h54v9H94z" fill="#f47712"/><circle cx="163" cy="75" r="13" fill="#f47712"/><path d="M143 117c1-21 10-31 20-31s19 10 20 31" fill="none" stroke="#0b397d" stroke-width="9" stroke-linecap="round"/></g>
-<text x="235" y="82" font-family="Arial,Helvetica,sans-serif" font-size="49" font-weight="800" letter-spacing="1" fill="#102f65">NEXVADORAQ</text>
-<rect x="235" y="95" width="285" height="49" rx="10" fill="url(#orange)"/><text x="254" y="131" font-family="Arial,Helvetica,sans-serif" font-size="35" font-weight="800" fill="#fff">HireHub</text>
-<text x="540" y="126" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" fill="#29476d">WORK • BOOK • HIRE</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 230" role="img" aria-labelledby="t d">
+<title id="t">HyreIN</title><desc id="d">HyreIN — Get Hired, Hire Better</desc>
+<rect width="900" height="230" rx="18" fill="#fff"/>
+<g transform="translate(24 18)">
+  <path d="M86 12h35v84c0 35-23 57-61 65l-32 7v-31l27-7c21-5 31-16 31-34z" fill="#214d70"/>
+  <path d="M151 12h35v84c0 35 23 57 61 65l32 7v-31l-27-7c-21-5-31-16-31-34z" fill="#ed8200"/>
+  <path d="M8 157c48 0 78-17 101-43 18-20 34-32 57-32 23 0 39 12 57 32 23 26 53 43 101 43v25c-57 0-94-20-121-50-13-15-24-24-37-24s-24 9-37 24c-27 30-64 50-121 50z" fill="#214d70"/>
+  <g fill="#214d70"><circle cx="38" cy="66" r="9"/><path d="M31 78q9-7 16 0l8 22-8 4-6-13-5 17-9-2 4-20-9 10-7-6z"/><circle cx="86" cy="49" r="9"/><path d="M78 61q10-7 18 0l8 21-8 5-7-13-4 18-10-2 3-20-9 9-7-7z"/></g>
+  <g fill="#ed8200"><circle cx="222" cy="49" r="9"/><path d="M214 61q10-7 18 0l8 21-8 5-7-13-4 18-10-2 3-20-9 9-7-7z"/><circle cx="268" cy="66" r="9"/><path d="M260 78q10-7 18 0l8 22-8 4-6-13-5 17-9-2 4-20-9 10-7-6z"/></g>
+</g>
+<text x="360" y="126" font-family="Arial,Helvetica,sans-serif" font-size="96" font-weight="800" letter-spacing="-3" fill="#214d70">Hyre<tspan fill="#ed8200">IN</tspan></text>
+<text x="366" y="176" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="600" fill="#35566e">Get Hired, Hire Better</text>
 </svg>
