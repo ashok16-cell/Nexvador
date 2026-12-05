@@ -271,16 +271,7 @@ body.workspace-mode #dashboardOverview .dash-stat{background:#fff;border:1px sol
  </div>
  <div class="portal-admin"><button type="button" onclick="authOpenAdmin()">Super Admin Login</button></div>
  <section class="portal-jobs"><h2>ಹೊಸ ಉದ್ಯೋಗ ಅವಕಾಶಗಳು <span>/ Latest Jobs</span></h2><div id="publicJobs" class="grid"></div></section>
- <section class="card" aria-labelledby="aboutHireHubHeading" style="margin-top:22px">
-  <h2 id="aboutHireHubHeading">NEXVADORAQ HireHub – Worker Booking, Jobs &amp; Hiring</h2>
-  <p><strong>NEXVADORAQ HireHub</strong> is the official online platform for customers who need workers, workers looking for job opportunities, and companies or HR teams managing hiring. The platform supports hourly, daily and monthly worker booking in Karnataka, India.</p>
-  <div class="grid">
-   <article><h3>Worker Booking</h3><p>Find workers for hourly, daily and monthly work through the customer account.</p></article>
-   <article><h3>Jobs for Workers</h3><p>Workers can create an account, maintain their profile and explore available job opportunities.</p></article>
-   <article><h3>Company &amp; HR Hiring</h3><p>Company and HR accounts provide access to job posting and recruitment-related features.</p></article>
-  </div>
-  <p><a href="./about.html">About NEXVADORAQ HireHub</a> · <a href="./privacy.html">Privacy Policy</a> · <a href="./terms.html">Terms of Use</a></p>
- </section>
+
 </section>
 <section id="auth" class="card hidden"><div class="row"><h2 id="authTitle">Worker Account</h2><button onclick="closeAuth()">✕</button></div><p class="pill" id="accountRoleLabel">Worker account</p><div class="tabs"><button id="reg" type="button" class="tab active" onclick="setMode('register')">Create account</button><button id="log" type="button" class="tab" onclick="setMode('login')">Login</button></div><form id="authForm"><div id="regFields"><div class="field"><label>Your Name / Company Name</label><input id="name" required></div><div class="field"><label>Mobile</label><input id="mobile" maxlength="10"></div><div class="field"><label>City</label><input id="city" placeholder="City (optional)"></div></div><div class="field"><label>Email</label><input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" required></div><div class="field"><label>Password (6+ characters)</label><input id="password" type="password" minlength="6" required></div><button class="primary" id="submitAuth" type="submit">Create account</button></form><button id="forgotBtn" type="button" onclick="forgotPassword()">Forgot password?</button><p class="muted" style="font-size:12px">Login ಸಮಸ್ಯೆ ಬಂದರೆ Internet ಪರಿಶೀಲಿಸಿ. Firebase ನಲ್ಲಿ Email/Password sign-in ಮತ್ತು Authorized domain enable ಆಗಿರಬೇಕು.</p><p id="authMsg" class="muted" role="status" aria-live="polite"></p></section>
 <section id="dash" class="hidden"><div class="brand" style="color:#087d79;margin:8px 0 14px">NEXVADORAQ HIREHUB <small style="color:#647985">WORKER & COMPANY DASHBOARD • VERSION 3.0</small></div><div class="row"><div><h2 id="welcome"></h2><p id="roleText" class="muted"></p></div><button class="danger" onclick="logout()">Log out</button></div><div id="dashboardOverview"></div><div id="nav" class="tabs"></div><div id="panel"></div></section>
