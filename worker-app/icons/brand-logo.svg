@@ -1,13 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 230" role="img" aria-labelledby="t d">
-<title id="t">HyreIN</title><desc id="d">HyreIN — Get Hired, Hire Better</desc>
-<rect width="900" height="230" rx="18" fill="#fff"/>
-<g transform="translate(24 18)">
-  <path d="M86 12h35v84c0 35-23 57-61 65l-32 7v-31l27-7c21-5 31-16 31-34z" fill="#214d70"/>
-  <path d="M151 12h35v84c0 35 23 57 61 65l32 7v-31l-27-7c-21-5-31-16-31-34z" fill="#ed8200"/>
-  <path d="M8 157c48 0 78-17 101-43 18-20 34-32 57-32 23 0 39 12 57 32 23 26 53 43 101 43v25c-57 0-94-20-121-50-13-15-24-24-37-24s-24 9-37 24c-27 30-64 50-121 50z" fill="#214d70"/>
-  <g fill="#214d70"><circle cx="38" cy="66" r="9"/><path d="M31 78q9-7 16 0l8 22-8 4-6-13-5 17-9-2 4-20-9 10-7-6z"/><circle cx="86" cy="49" r="9"/><path d="M78 61q10-7 18 0l8 21-8 5-7-13-4 18-10-2 3-20-9 9-7-7z"/></g>
-  <g fill="#ed8200"><circle cx="222" cy="49" r="9"/><path d="M214 61q10-7 18 0l8 21-8 5-7-13-4 18-10-2 3-20-9 9-7-7z"/><circle cx="268" cy="66" r="9"/><path d="M260 78q10-7 18 0l8 22-8 4-6-13-5 17-9-2 4-20-9 10-7-6z"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+<title id="title">NEXVADORAQ HireHub</title><desc id="desc">NEXVADORAQ HireHub — Jobs, Worker Booking, Hiring Solutions</desc>
+<rect width="1200" height="720" fill="#fff"/>
+<defs><linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0875d8"/><stop offset="1" stop-color="#092d64"/></linearGradient><linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9b16"/><stop offset="1" stop-color="#ed6500"/></linearGradient></defs>
+<g transform="translate(240 28)">
+<path d="M120 40h128l162 155 48-151q12-39 53-39h92q42 0 31 42l-85 324q-9 34-48 34h-99q-41 0-30-41l31-116-139-130-86 247q-11 40-52 40h-95q-43 0-31-42L76 83q10-43 44-43z" fill="url(#navy)"/>
+<path d="M805 2c110 8 169 71 169 148 0 93-80 170-194 223l-49-56c98-51 151-103 151-160 0-49-37-84-105-96z" fill="url(#orange)"/>
+<path d="M54 377c118 10 195-28 262-99 58-62 102-91 165-91 58 0 94 24 143 74 64 65 125 100 222 97l-22 56c-114 2-190-42-259-111-36-36-55-51-86-51-34 0-63 23-106 68-85 88-176 125-331 111z" fill="#123f70"/>
+<path d="M55 377c118 10 195-28 262-99" fill="none" stroke="#fff" stroke-width="10"/>
+<g transform="translate(440 202)">
+<circle cx="0" cy="0" r="30" fill="#fff"/><path d="M-47 37q47-34 94 0l21 112h-136z" fill="#f58200"/><path d="M-56 32h112v16H-56z" fill="#fff"/><path d="M-34-8q3-48 34-48t34 48z" fill="#f58200" stroke="#fff" stroke-width="7"/><path d="M-20-42v27M0-49v34M20-42v27" stroke="#fff" stroke-width="7"/>
 </g>
-<text x="360" y="126" font-family="Arial,Helvetica,sans-serif" font-size="96" font-weight="800" letter-spacing="-3" fill="#214d70">Hyre<tspan fill="#ed8200">IN</tspan></text>
-<text x="366" y="176" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="600" fill="#35566e">Get Hired, Hire Better</text>
+<g fill="#fff"><circle cx="275" cy="234" r="23"/><path d="M247 264q28-21 56 0l13 69h-82z"/><circle cx="350" cy="215" r="22"/><path d="M322 245q28-20 56 0l13 77h-82z"/><circle cx="540" cy="225" r="22"/><path d="M512 255q28-20 56 0l13 69h-82z"/><circle cx="610" cy="245" r="21"/><path d="M583 274q27-19 54 0l13 59h-80z"/></g>
+<path d="M733 105c-45 0-81 36-81 81 0 57 81 139 81 139s81-82 81-139c0-45-36-81-81-81z" fill="#f58200"/><circle cx="733" cy="186" r="25" fill="#123f70"/>
+</g>
+<text x="600" y="520" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="104" font-weight="900" letter-spacing="1" fill="#092b5d">NEXVADORAQ</text>
+<path d="M205 545h790q0 0 0 18l-30 80H235q-30 0-20-30z" fill="url(#orange)"/>
+<text x="600" y="620" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="83" font-style="italic" font-weight="800" fill="#fff">HireHub</text>
+<text x="600" y="690" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="34" font-weight="700" fill="#102f55">Jobs  |  Worker Booking  |  Hiring Solutions</text>
 </svg>
