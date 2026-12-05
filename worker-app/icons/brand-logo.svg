@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" role="img" aria-labelledby="title desc">
+<title id="title">NEXVADORAQ HireHub</title><desc id="desc">NEXVADORAQ HireHub worker booking and hiring platform logo</desc>
+<defs><linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1688e8"/><stop offset="1" stop-color="#092f72"/></linearGradient><linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9d19"/><stop offset="1" stop-color="#ed4b0b"/></linearGradient></defs>
+<rect width="760" height="190" rx="26" fill="#fff"/>
+<g transform="translate(20 16)"><path d="M18 132 48 24h35l36 66 36-66h35l-30 108h-34l14-53-29 53h-24L68 79l-15 53z" fill="url(#blue)"/><path d="M20 143c45 18 133 15 177-19" fill="none" stroke="url(#orange)" stroke-width="10" stroke-linecap="round"/><path d="M99 30c0-12 10-22 22-22s22 10 22 22v8H99z" fill="url(#orange)" stroke="#fff" stroke-width="3"/><path d="M94 39h54v9H94z" fill="#f47712"/><circle cx="163" cy="75" r="13" fill="#f47712"/><path d="M143 117c1-21 10-31 20-31s19 10 20 31" fill="none" stroke="#0b397d" stroke-width="9" stroke-linecap="round"/></g>
+<text x="235" y="82" font-family="Arial,Helvetica,sans-serif" font-size="49" font-weight="800" letter-spacing="1" fill="#102f65">NEXVADORAQ</text>
+<rect x="235" y="95" width="285" height="49" rx="10" fill="url(#orange)"/><text x="254" y="131" font-family="Arial,Helvetica,sans-serif" font-size="35" font-weight="800" fill="#fff">HireHub</text>
+<text x="540" y="126" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" fill="#29476d">WORK • BOOK • HIRE</text>
+</svg>
