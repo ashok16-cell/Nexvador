@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - 'worker-app/**'
+      - 'functions/**'
       - '.github/workflows/website-webview-android.yml'
 
 jobs:
@@ -30,6 +31,9 @@ jobs:
           SDKMANAGER="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools" -name sdkmanager -type f | head -n 1)"
           yes | "$SDKMANAGER" --licenses
           "$SDKMANAGER" 'platform-tools' 'platforms;android-35' 'build-tools;35.0.0'
+
+      - name: Validate Firebase Functions JavaScript
+        run: node --check functions/index.js
 
       - name: Package the live website files into the Android app
         working-directory: worker-app
