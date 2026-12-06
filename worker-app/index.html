@@ -211,6 +211,37 @@ body.workspace-mode #panel .muted{color:#718096}
 body.workspace-mode #dashboardOverview .dash-stat{background:#fff;border:1px solid #e1e8ef;border-radius:14px;box-shadow:0 4px 14px #10283f08;padding:15px}
 @media(min-width:900px){body.workspace-mode #nav{display:flex;flex-direction:column;align-items:stretch;position:sticky;top:12px;overflow:visible;padding:10px}body.workspace-mode #nav .tab{width:100%;text-align:left}body.workspace-mode #dash{display:grid;grid-template-columns:220px minmax(0,1fr);column-gap:17px;align-items:start}body.workspace-mode #dash>.brand,body.workspace-mode #dash>.row,body.workspace-mode #dashboardOverview{grid-column:1/-1}body.workspace-mode #nav{grid-column:1;grid-row:4}body.workspace-mode #panel{grid-column:2;grid-row:4}}
 @media(max-width:600px){body.workspace-mode .wrap{padding:12px}body.workspace-mode #dash>.row{padding:13px}body.workspace-mode #nav{padding:8px;border-radius:11px}body.workspace-mode #nav .tab{padding:9px 12px;font-size:12px}}
+
+/* NEXVADORAQ selected visual theme: Dark Navy + Cyan */
+:root{--n:#101b2b;--t:#00c7e8;--bg:#f3f7fb;--ink:#172638;--muted:#64758a;--line:#dce6ef}
+body{background:var(--bg);color:var(--ink)}
+.top{background:linear-gradient(110deg,#101b2b 0%,#142b45 72%,#123a58 100%);box-shadow:0 5px 20px #07152524}
+.top .brand small{color:#b9d9e8}
+.hero,#landing>.hero{background:linear-gradient(120deg,#101b2b 0%,#153d5d 62%,#007f9e 100%);border-color:#17617c}
+button.primary,.primary{background:linear-gradient(100deg,#007fa8,#00bcd9);color:#fff}
+button.primary:hover,.primary:hover{filter:brightness(1.06)}
+.tab.active,#nav button.tab.active{background:#10263d;color:#fff;border-color:#00bcd9}
+.pill{background:#e1f8fc;color:#006b87}
+.notice{background:linear-gradient(135deg,#eff8fc 0%,#e4f3fa 100%);border:1px solid #cde5f0;border-left:4px solid #00a9d0;color:#29485d}
+.locbox{background:#eef8fc;border-color:#cde5f0}
+.maplink{background:#e0f6fb;color:#075d78}
+.portal-heading{background:linear-gradient(110deg,#101b2b,#153d5d)}
+.portal-brandmark{background:#00a9d0;color:#08243a}
+.portal-heading h1 span{color:#4eddf4}
+.portal-icon{background:#e1f7fc;color:#007d9e}
+#dash>.brand{background:linear-gradient(115deg,#101b2b,#174765)}
+#nav{background:#e9f1f7}
+#nav button.tab.active{background:#10263d;border-color:#00bcd9}
+#panel .primary{background:#00a9d0}
+#landing>h2{color:#10263d}
+#landing>.grid .card h3{color:#153d5d}
+body.admin-mode .top,body.workspace-mode .top{background:linear-gradient(110deg,#101b2b,#153d5d)}
+body.admin-mode #roleText,body.workspace-mode #roleText{color:#008eae}
+body.admin-mode #nav .tab.active,body.workspace-mode #nav .tab.active{background:#10263d;border-color:#00bcd9}
+body.admin-mode #panel button.primary,body.workspace-mode #panel button.primary{background:#00a9d0;color:#06243a}
+body.admin-mode #panel .notice,body.workspace-mode #panel .notice{background:#edf7fb;border-color:#cde5f0;color:#29485d}
+@media(prefers-reduced-motion:no-preference){button,.card,.job{transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease}}
+
 </style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script crossorigin="anonymous" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><!-- Firebase Hosting deploy trigger: Firestore long-polling connectivity fix -->
 <script type="application/ld+json">
 {
