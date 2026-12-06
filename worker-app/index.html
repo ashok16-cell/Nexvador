@@ -294,6 +294,28 @@ body.admin-mode #panel .notice,body.workspace-mode #panel .notice{background:#ed
 }
 @media(max-width:360px){.portal-promo{grid-template-columns:1fr 88px;padding:17px 12px}.promo-copy h2{font-size:23px}.promo-points span{font-size:8px}.portal-role{padding:9px 6px}.portal-role h2{font-size:12px}.portal-role p{font-size:9px}}
 
+
+/* Dark Navy + Cyan theme extended to every signed-in dashboard */
+#dash>.brand{background:linear-gradient(115deg,#101b2b 0%,#153d5d 68%,#007f9e 100%)!important;color:#fff!important;border:1px solid #1d5872!important}
+#dash>.brand small{color:#9fefff!important}
+#dash>.row{border-color:#d8e6ef!important;box-shadow:0 5px 18px #10283f0c!important}
+#dash #welcome{color:#10283f!important}
+#dash #roleText{color:#008eae!important}
+#dash button.danger,#dash button[onclick*="logout"],#dash button[onclick*="signOut"]{background:#e8f8fc!important;color:#087f98!important;border:1px solid #bcecf5!important;border-radius:11px!important}
+#dashboardOverview .dash-welcome{background:linear-gradient(110deg,#e9f9fc,#f3fbfd)!important;border:1px solid #ccecf3!important;border-left:4px solid #00bcd9!important;color:#15506a!important;border-radius:14px!important}
+#dashboardOverview .dash-stat{border-color:#dce8f0!important;box-shadow:0 5px 17px #10283f0b!important}
+#dashboardOverview .dash-stat strong{color:#10283f!important}
+#dashboardOverview .dash-stat small{color:#728397!important}
+#nav{background:#fff!important;border:1px solid #dce8f0!important;box-shadow:0 4px 16px #10283f0a!important;border-radius:14px!important}
+#nav .tab{background:#f3f7fb!important;color:#506579!important;border:1px solid #e0e9f0!important;border-radius:10px!important}
+#nav .tab.active{background:linear-gradient(100deg,#10263d,#174765)!important;color:#fff!important;border-color:#00bcd9!important;box-shadow:0 4px 12px #00bcd926!important}
+#panel .primary,body.admin-mode #panel .primary,body.workspace-mode #panel button.primary{background:linear-gradient(100deg,#0089ad,#00c7e8)!important;color:#fff!important;border:1px solid #00b9dc!important;box-shadow:0 3px 10px #00bcd91f}
+#panel .notice,body.admin-mode #panel .notice,body.workspace-mode #panel .notice{background:linear-gradient(135deg,#eff8fc,#e4f3fa)!important;border-color:#cde5f0!important;border-left:4px solid #00a9d0!important;color:#29485d!important}
+#panel .card,#panel .job,#panel .item{border-color:#dce8f0!important}
+body.admin-mode .brand{color:#008eae!important}
+body.admin-mode #nav .tab.active{background:#10263d!important;border-color:#00bcd9!important}
+body.workspace-mode #nav .tab.active{background:#10263d!important;border-color:#00bcd9!important}
+
 </style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script crossorigin="anonymous" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><!-- Firebase Hosting deploy trigger: Firestore long-polling connectivity fix -->
 <script type="application/ld+json">
 {
