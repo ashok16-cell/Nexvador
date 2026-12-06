@@ -242,6 +242,57 @@ body.admin-mode #panel button.primary,body.workspace-mode #panel button.primary{
 body.admin-mode #panel .notice,body.workspace-mode #panel .notice{background:#edf7fb;border-color:#cde5f0;color:#29485d}
 @media(prefers-reduced-motion:no-preference){button,.card,.job{transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease}}
 
+
+/* Reference-matched HireHub home: navy/cyan workforce marketplace */
+#landing.portal-home{max-width:1180px;margin:14px auto 34px;padding:0}
+.portal-heading{display:none}
+.portal-promo{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(220px,.95fr);align-items:center;gap:15px;overflow:hidden;min-height:205px;padding:25px 28px;margin:0 0 17px;border-radius:20px;color:#fff;background:radial-gradient(circle at 82% 20%,#17628a 0,#123b5c 29%,transparent 50%),linear-gradient(115deg,#0c192a,#102e4b 70%,#075b78);box-shadow:0 12px 28px #0c20331c}
+.portal-promo:before{content:"";position:absolute;right:27%;top:-95px;width:280px;height:280px;border:1px solid #00d8f233;border-radius:50%;box-shadow:0 0 0 28px #00d8f20c,0 0 0 58px #00d8f208}
+.promo-copy{position:relative;z-index:2;max-width:570px}.promo-kicker{font-size:10px;letter-spacing:1.8px;font-weight:850;color:#72eaff}
+.promo-copy h2{font-size:clamp(27px,4vw,40px);line-height:1.12;letter-spacing:-.8px;margin:12px 0 10px;color:#fff}
+.promo-copy h2 span{color:#00d8ef}.promo-copy p{font-size:14px;line-height:1.6;color:#d7e8f3;margin:0 0 17px}
+.promo-points{display:flex;gap:9px 18px;flex-wrap:wrap}.promo-points span{font-size:11px;font-weight:750;color:#c7f7ff;white-space:nowrap}
+.promo-art{position:relative;z-index:1;min-height:150px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.art-orbit{position:absolute;width:210px;height:210px;border:1px solid #57e8ff70;border-radius:50%;box-shadow:0 0 0 20px #43dfff0b,0 0 55px #00cbe833}
+.art-person{position:absolute;bottom:13px;width:65px;height:98px;border-radius:32px 32px 15px 15px;background:linear-gradient(160deg,#f5fbff 0 30%,#087fa5 31% 100%);box-shadow:0 8px 20px #06152655;color:#ffcf9b;text-align:center;padding-top:5px;font-size:25px;border:2px solid #d5f7ff}
+.person-one{left:13%;transform:scale(.83);background:linear-gradient(160deg,#f5fbff 0 30%,#17618d 31% 100%)}
+.person-two{left:39%;height:120px;width:75px;background:linear-gradient(160deg,#ffe0bd 0 28%,#f0a51b 29% 100%);z-index:2}
+.person-three{right:8%;transform:scale(.88);background:linear-gradient(160deg,#ffe2c9 0 30%,#087c83 31% 100%)}
+.art-caption{position:absolute;bottom:0;right:5px;font-size:9px;letter-spacing:2px;font-weight:900;color:#80efff;text-align:right}
+.portal-shortcuts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:0 0 17px;padding:12px 5px;background:linear-gradient(110deg,#0e1c2e,#132c45);border:1px solid #234e6a;border-radius:15px;box-shadow:0 6px 18px #10283f14}
+.portal-shortcuts>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;text-align:center;border-right:1px solid #426078;padding:2px 4px}
+.portal-shortcuts>div:last-child{border:0}.portal-shortcuts b{font-size:24px;line-height:1.15;color:#00d9ef}.portal-shortcuts span{font-size:11px;line-height:1.3;color:#f0f7fc;font-weight:750}
+.portal-roles{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.portal-role{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:9px 12px;padding:17px;border-radius:16px;box-shadow:0 5px 18px #10283f0c}
+.portal-role:nth-child(1){background:linear-gradient(145deg,#e2fbff,#fff);border-color:#9feaf3}
+.portal-role:nth-child(2){background:#fff;border-color:#dce8f1}
+.portal-role:nth-child(3){background:#fff;border-color:#dce8f1}
+.portal-icon{grid-row:1;width:48px;height:48px;border-radius:14px;background:#d9f8fc;color:#087f98;font-size:25px}
+.portal-role>div:nth-child(2){grid-column:2}.portal-role h2{font-size:18px}.portal-role p{font-size:12px;min-height:0}
+.portal-role button{grid-column:1/-1;margin:3px 0 0;min-height:43px;border:1px solid #b9d4e4;background:#fff;color:#142c43;border-radius:11px;font-size:13px}
+.portal-role:nth-child(1) button{background:linear-gradient(100deg,#00c5df,#00e0e8);border-color:#00d7e8;color:#082238}
+.portal-admin{margin:8px 3px 18px}.portal-admin button{color:#5e7388}
+.portal-jobs{margin-top:20px}.portal-jobs>h2{font-size:21px;color:#112d46}
+#publicJobs .job{background:#fff;border:1px solid #e0e9f1;border-radius:15px;box-shadow:0 4px 14px #0e263b0b;padding:16px}
+@media(max-width:680px){
+ #landing.portal-home{margin:10px auto 22px}
+ .portal-promo{grid-template-columns:minmax(0,1fr) 115px;gap:5px;min-height:185px;padding:20px 15px;border-radius:16px}
+ .promo-copy h2{font-size:26px}.promo-copy p{font-size:12px;line-height:1.45;margin-bottom:12px}
+ .promo-kicker{font-size:8px;letter-spacing:1px}.promo-points{gap:5px 9px}.promo-points span{font-size:9px}
+ .promo-art{min-height:125px}.art-orbit{width:120px;height:120px}.art-person{width:39px;height:68px;font-size:16px}.person-two{width:47px;height:84px}.art-caption{font-size:7px}
+ .portal-shortcuts{padding:10px 2px;border-radius:12px;margin-bottom:13px}
+ .portal-shortcuts>div{padding:1px 2px}.portal-shortcuts b{font-size:20px}.portal-shortcuts span{font-size:9px}
+ .portal-roles{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .portal-role{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:11px 8px;border-radius:13px;min-height:157px}
+ .portal-icon{width:36px;height:36px;font-size:19px;border-radius:11px}
+ .portal-role h2{font-size:14px;line-height:1.2}.portal-role p{font-size:10px;line-height:1.35;min-height:40px}
+ .portal-role button{width:100%;padding:9px 4px;font-size:10px;line-height:1.2;min-height:39px;white-space:normal}
+ .portal-admin{margin:5px 0 15px}.portal-admin button{font-size:11px}
+ .portal-jobs{margin-top:15px}.portal-jobs>h2{font-size:19px}
+ #publicJobs .job{padding:13px}
+}
+@media(max-width:360px){.portal-promo{grid-template-columns:1fr 88px;padding:17px 12px}.promo-copy h2{font-size:23px}.promo-points span{font-size:8px}.portal-role{padding:9px 6px}.portal-role h2{font-size:12px}.portal-role p{font-size:9px}}
+
 </style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script crossorigin="anonymous" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><!-- Firebase Hosting deploy trigger: Firestore long-polling connectivity fix -->
 <script type="application/ld+json">
 {
@@ -295,6 +346,8 @@ body.admin-mode #panel .notice,body.workspace-mode #panel .notice{background:#ed
 </head><body><header class="top"><div class="row" style="margin:0"><div class="brand"><img src="./icons/brand-logo.svg" alt="NEXVADORAQ HireHub" style="display:block;width:min(260px,58vw);height:auto;max-height:66px;object-fit:contain;object-position:left center"></div><div class="brand-note" style="font-size:12px;color:#d6edf0;font-weight:700">ENGLISH ONLY</div></div></header><main class="wrap">
 <section id="landing" class="portal-home">
  <div class="portal-heading"><div><h1>NEXVADORAQ <span>HIREHUB</span></h1><p>Select your account to continue</p></div></div>
+ <div class="portal-promo"><div class="promo-copy"><span class="promo-kicker">JOBS · WORKERS · HIRING SOLUTIONS</span><h2>On-Demand <span>Workforce Platform</span></h2><p>Hire skilled workers, find jobs and manage hiring — all in one place.</p><div class="promo-points"><span>✓ Verified Workers</span><span>◆ Trusted & Secure</span><span>⚡ Quick Hiring</span></div></div><div class="promo-art" aria-hidden="true"><div class="art-orbit"></div><div class="art-person person-one">●</div><div class="art-person person-two">●</div><div class="art-person person-three">●</div><div class="art-caption">WORKFORCE<br/>READY</div></div></div>
+ <div class="portal-shortcuts" aria-label="HireHub service categories"><div><b>▣</b><span>Daily<br/>Hiring</span></div><div><b>◷</b><span>Hourly<br/>Hiring</span></div><div><b>▦</b><span>Monthly<br/>Hiring</span></div><div><b>⌖</b><span>Near Me<br/>Workers</span></div><div><b>✓</b><span>Verified<br/>Workers</span></div></div>
  <div class="portal-roles">
   <article class="portal-role"><div class="portal-icon">⌂</div><div><h2>Customer</h2><p>ಕೆಲಸಗಾರರನ್ನು ಬುಕ್ ಮಾಡಲು</p></div><button class="primary" type="button" onclick="window.authOpen('customer')">Customer Login</button></article>
   <article class="portal-role"><div class="portal-icon">⚒</div><div><h2>Worker</h2><p>ಕೆಲಸ ಹುಡುಕಲು ಮತ್ತು ಅರ್ಜಿ ಸಲ್ಲಿಸಲು</p></div><button class="primary" type="button" onclick="window.authOpen('worker')">Worker Login / Join</button></article>
