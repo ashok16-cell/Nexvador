@@ -346,10 +346,10 @@ exports.startWorkWithCustomerId = onCall({ region: "asia-south1", memory: "256Mi
  * transaction after verifying the caller's authenticated worker profile.
  */
 exports.acceptWorkerBooking = onCall({ region: "asia-south1", memory: "256MiB" }, async (request) => {
-  if (!request.auth?.uid) throw new HttpsError("unauthenticated", "Worker login ಅಗತ್ಯ.");
+  if (!request.auth?.uid) throw new HttpsError("unauthenticated", "Worker login is required.");
   const uid = String(request.auth.uid);
   const bookingId = String(request.data?.bookingId || "").trim();
-  if (!bookingId || bookingId.length > 160) throw new HttpsError("invalid-argument", "Booking ID ಸರಿಯಾಗಿಲ್ಲ.");
+  if (!bookingId || bookingId.length > 160) throw new HttpsError("invalid-argument", "The booking ID is invalid.");
   const db = getFirestore();
   const userRef = db.collection("users").doc(uid);
   const bookingRef = db.collection("workerBookings").doc(bookingId);
@@ -365,21 +365,21 @@ exports.acceptWorkerBooking = onCall({ region: "asia-south1", memory: "256MiB" }
       stage = "read-worker-active-lock";
       const lockSnap = await tx.get(lockRef);
       if (!userSnap.exists || String(userSnap.data()?.role || "").toLowerCase() !== "worker" || userSnap.data()?.active === false) {
-        throw new HttpsError("permission-denied", "ಸಕ್ರಿಯ Worker account ಮಾತ್ರ ಕೆಲಸ ಸ್ವೀಕರಿಸಬಹುದು.");
+        throw new HttpsError("permission-denied", "Only an active worker account can accept work.");
       }
-      if (!bookingSnap.exists) throw new HttpsError("not-found", "ಕೆಲಸದ Booking ಲಭ್ಯವಿಲ್ಲ.");
+      if (!bookingSnap.exists) throw new HttpsError("not-found", "This booking is no longer available.");
       const b = bookingSnap.data() || {};
       const currentStatus = String(b.status || "Pending").trim().toLowerCase();
       if (!["pending", "partially filled"].includes(currentStatus)) {
-        throw new HttpsError("failed-precondition", "ಈ ಕೆಲಸದ ಎಲ್ಲಾ ಸ್ಥಾನಗಳು ಈಗಾಗಲೇ ತುಂಬಿವೆ ಅಥವಾ Booking ಮುಚ್ಚಲಾಗಿದೆ.");
+        throw new HttpsError("failed-precondition", "All positions for this job are filled, or the booking is closed.");
       }
       if (b.selectedWorkerId && String(b.selectedWorkerId) !== uid) {
-        throw new HttpsError("permission-denied", "ಈ Booking ಬೇರೆ Worker‌ಗೆ ಆಯ್ಕೆಯಾಗಿದೆ.");
+        throw new HttpsError("permission-denied", "This booking has been assigned to another worker.");
       }
       const ids = Array.isArray(b.acceptedWorkerIds) ? b.acceptedWorkerIds.map(String) : (b.workerId ? [String(b.workerId)] : []);
-      if (ids.includes(uid)) throw new HttpsError("already-exists", "ನೀವು ಈಗಾಗಲೇ ಈ ಕೆಲಸವನ್ನು ಸ್ವೀಕರಿಸಿದ್ದೀರಿ.");
+      if (ids.includes(uid)) throw new HttpsError("already-exists", "You have already accepted this job.");
       const required = Math.max(1, Number(b.count) || 1);
-      if (ids.length >= required) throw new HttpsError("failed-precondition", "ಎಲ್ಲಾ Worker ಸ್ಥಾನಗಳು ತುಂಬಿವೆ.");
+      if (ids.length >= required) throw new HttpsError("failed-precondition", "All worker positions have been filled.");
       if (lockSnap.exists && String(lockSnap.data()?.bookingId || "") !== bookingId) {
         const oldId = String(lockSnap.data()?.bookingId || "");
         if (oldId) {
@@ -387,7 +387,7 @@ exports.acceptWorkerBooking = onCall({ region: "asia-south1", memory: "256MiB" }
           const old = oldSnap.exists ? oldSnap.data() || {} : null;
           const oldIds = Array.isArray(old?.acceptedWorkerIds) ? old.acceptedWorkerIds.map(String) : (old?.workerId ? [String(old.workerId)] : []);
           if (old && ["Pending", "Partially Filled", "Confirmed"].includes(String(old.status || "Pending")) && oldIds.includes(uid)) {
-            throw new HttpsError("failed-precondition", "ನೀವು ಈಗಾಗಲೇ ಮತ್ತೊಂದು Booking ಸ್ವೀಕರಿಸಿದ್ದೀರಿ (" + oldId + "). ಅದನ್ನು Completed, Rejected ಅಥವಾ Cancelled ಮಾಡಿದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.");
+            throw new HttpsError("failed-precondition", "You have already accepted another booking (" + oldId + "). Please try again after it is completed, rejected, or cancelled.");
           }
         }
       }
@@ -419,7 +419,7 @@ exports.acceptWorkerBooking = onCall({ region: "asia-south1", memory: "256MiB" }
     console.error("acceptWorkerBooking failed", { uid, bookingId, stage, code: error?.code || "unknown", message: error?.message || String(error), stack: error?.stack });
     if (error instanceof HttpsError) throw error;
     // Return a safe diagnostic stage to the authenticated app; full stack remains in Cloud Logging.
-    throw new HttpsError("internal", "Booking ಸ್ವೀಕರಿಸುವಾಗ ಸರ್ವರ್ ದೋಷ ಉಂಟಾಗಿದೆ.", { stage, cause: String(error?.message || error).slice(0, 300) });
+    throw new HttpsError("internal", "A server error occurred while accepting the booking.", { stage, cause: String(error?.message || error).slice(0, 300) });
   }
 });
 
