@@ -40,7 +40,7 @@ exports.sendHireHubPush = onDocumentCreated(
       tokens: unique.map(x => x.token),
       notification: {
         title: String(notification.title || "NEXVADORAQ HireHub").slice(0, 120),
-        body: String(notification.message || "ನಿಮಗೆ ಹೊಸ ಮಾಹಿತಿ ಬಂದಿದೆ.").slice(0, 300)
+        body: String(notification.message || "You have a new update.").slice(0, 300)
       },
       data: {
         notificationId: String(event.params.notificationId),
