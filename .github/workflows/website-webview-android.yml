@@ -78,12 +78,14 @@ jobs:
           PY
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug bundleRelease
 
-      - name: Upload NEXVADORAQ Website APK
+      - name: Upload NEXVADORAQ Android APK and AAB
         uses: actions/upload-artifact@v4
         with:
-          name: NEXVADORAQ-Website-Android-APK
-          path: worker-app/android/app/build/outputs/apk/debug/app-debug.apk
+          name: NEXVADORAQ-Android-APK-and-AAB
+          path: |
+            worker-app/android/app/build/outputs/apk/debug/app-debug.apk
+            worker-app/android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
           retention-days: 30
