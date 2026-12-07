@@ -560,7 +560,7 @@ exports.processApprovedAccountDeletion = onCall(
         ["workerReviews", ["customerId","workerId"], []],
         ["notifications", ["recipientId","actorId"], []]
       ];
-      const piiKeys = ["name","workerName","acceptedWorkerName","customerName","companyName","email","phone","mobile","address","upiId","photoURL","profilePhoto","lat","lng","latitude","longitude","liveLocation","fcmToken","fcmTokens"];
+      const piiKeys = ["name","workerName","acceptedWorkerName","customerName","companyName","requesterName","contactName","email","phone","mobile","contactNumber","mobileNumber","workerPhone","companyPhone","customerPhone","address","upiId","photoURL","profilePhoto","profileImage","lat","lng","latitude","longitude","liveLocation","fcmToken","fcmTokens","aadhaarLast4","emergencyContact"];
       for (const [collectionName, fields, arrayFields] of collections) {
         const found = new Map();
         for (const field of fields) {
