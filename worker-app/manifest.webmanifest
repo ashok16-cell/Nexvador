@@ -1,12 +1,12 @@
 {
-  "name": "NEXVADORAQ Worker Platform",
+  "name": "NEXVADORAQ HireHub",
   "short_name": "NEXVADORAQ",
   "description": "Find work, apply for jobs and hire workers across India.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f1f6f8",
-  "theme_color": "#092b3a",
+  "background_color": "#ffffff",
+  "theme_color": "#5b21b6",
   "icons": [
     {
       "src": "./icons/icon.svg",
