@@ -466,3 +466,54 @@ exports.submitAccountDeletionRequest = onCall(
     }
   }
 );
+
+
+/**
+ * Admin review action for an account deletion request.
+ * This records the decision only; it never deletes Auth users or operational records.
+ */
+exports.reviewAccountDeletionRequest = onCall(
+  { region: "asia-south1", memory: "256MiB" },
+  async (request) => {
+    const adminUid = String(request.auth?.uid || "");
+    if (!adminUid) throw new HttpsError("unauthenticated", "Administrator login is required.");
+    const targetUid = String(request.data?.userId || "").trim();
+    const status = String(request.data?.status || "").trim().toLowerCase();
+    const note = String(request.data?.reviewNote || "").trim().slice(0, 1000);
+    if (!targetUid || targetUid.length > 128 || !["under_review", "approved", "rejected", "completed"].includes(status)) {
+      throw new HttpsError("invalid-argument", "A valid user ID and review status are required.");
+    }
+    const db = getFirestore();
+    try {
+      return await db.runTransaction(async (tx) => {
+        const adminRef = db.collection("users").doc(adminUid);
+        const requestRef = db.collection("accountDeletionRequests").doc(targetUid);
+        const [adminSnap, requestSnap] = await Promise.all([tx.get(adminRef), tx.get(requestRef)]);
+        const admin = adminSnap.exists ? adminSnap.data() || {} : {};
+        if (String(admin.role || "").toLowerCase() !== "admin" ||
+            String(admin.adminLevel || "").toLowerCase() !== "super" ||
+            admin.active === false) {
+          throw new HttpsError("permission-denied", "Super administrator access is required.");
+        }
+        if (!requestSnap.exists) throw new HttpsError("not-found", "Deletion request was not found.");
+        const current = requestSnap.data() || {};
+        if (["rejected", "completed"].includes(String(current.status || "").toLowerCase())) {
+          throw new HttpsError("failed-precondition", "This deletion request is already closed.");
+        }
+        const now = require("firebase-admin/firestore").FieldValue.serverTimestamp();
+        tx.update(requestRef, {
+          status,
+          reviewNote: note,
+          reviewedBy: adminUid,
+          reviewedAt: now,
+          updatedAt: now
+        });
+        return { requestId: targetUid, status, reviewed: true };
+      });
+    } catch (error) {
+      if (error instanceof HttpsError) throw error;
+      console.error("reviewAccountDeletionRequest failed", { adminUid, targetUid, message: error?.message || String(error) });
+      throw new HttpsError("internal", "Could not update the deletion request review.");
+    }
+  }
+);
