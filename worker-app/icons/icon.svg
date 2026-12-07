@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="92" fill="#fff"/><path d="M85 95h76l92 88 29-86q7-24 33-24h55q26 0 18 27l-49 185q-6 22-30 22h-57q-25 0-18-26l18-66-79-74-49 141q-7 25-32 25H37q-26 0-18-27l48-162q6-23 18-23z" fill="#103b70"/><path d="M425 76c62 4 92 40 92 84 0 53-45 97-110 127l-28-32c55-29 85-59 85-91 0-28-21-48-60-55z" fill="#f58200" transform="translate(-28 0)"/><path d="M46 307c67 6 110-16 148-56 33-35 58-52 94-52 33 0 53 14 81 42 36 37 71 57 126 55l-13 32c-65 1-108-24-147-63-20-20-31-29-49-29-19 0-36 13-60 39-48 50-100 71-188 63z" fill="#123f70"/><circle cx="250" cy="244" r="20" fill="#fff"/><path d="M218 270q32-24 64 0l14 75h-92z" fill="#f58200"/><path d="M203 267h94v13h-94z" fill="#fff"/><text x="256" y="440" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="49" font-weight="900" fill="#092b5d">NH</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#5b21b6"/>
+<circle cx="256" cy="256" r="190" fill="#fff"/>
+<path d="M116 145h62v222h-62zM178 145h160v59H178zM178 227h132v58H178zM338 145h60v222h-60zM250 309h148v58H250z" fill="#35106f"/>
+<path d="M366 83l22 22-22 22-22-22z" fill="#7dd3fc"/>
+</svg>
