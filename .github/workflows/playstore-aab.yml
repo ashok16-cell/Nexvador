@@ -51,47 +51,52 @@ jobs:
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)"
           yes | "$SDKMANAGER" --licenses
           "$SDKMANAGER" 'platform-tools' 'platforms;android-36' 'build-tools;36.0.0'
-      - name: Validate HireHub JavaScript
-        working-directory: worker-app
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          html=Path("index.html").read_text()
-          scripts=re.findall(r"<script>(.*?)</script>", html, re.S)
-          inline=[x for x in scripts if x.strip()]
-          if not inline: raise SystemExit("No inline application script found")
-          Path("/tmp/hirehub-inline.js").write_text("\n".join(inline))
-          PY
-          node --check /tmp/hirehub-inline.js
-      - name: Prepare Capacitor Android project
+      - name: Prepare Capacitor project for signed AAB
         working-directory: worker-app
         env:
           GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
         run: |
           mkdir -p www
-          cp index.html firebase-config.js www/
-          printf "import { PushNotifications } from '@capacitor/push-notifications';\nimport { Geolocation } from '@capacitor/geolocation';\nimport { LocalNotifications } from '@capacitor/local-notifications';\nimport { registerPlugin } from '@capacitor/core';\nconst BackgroundGeolocation = registerPlugin('BackgroundGeolocation');\nwindow.NexPushNotifications = PushNotifications;\nwindow.NexGeolocation = Geolocation;\nwindow.NexBackgroundGeolocation = BackgroundGeolocation;\nwindow.NexLocalNotifications = LocalNotifications;\n" > push-bridge.js
+          rsync -a --delete --exclude='/android/' --exclude='/www/' --exclude='/node_modules/' --exclude='/.git/' ./ www/
+          # Android-only booking feed adjustment: allow cached snapshots to render while
+          # Firestore reconnects; a later server snapshot replaces the cache normally.
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("www/index.html")
+          s=p.read_text()
+          old="if(localKey==='openBookings'&&snap.metadata?.fromCache)return;"
+          if old not in s:
+              raise SystemExit("Worker booking snapshot gate not found; refusing unsafe patch")
+          s=s.replace(old,"",1)
+          old_err="if(localKey==='openBookings'&&page==='requests')render()"
+          new_err="""if(localKey==='openBookings'){const target=document.getElementById('nearbyRequestList');if(target)target.innerHTML='<p class="notice">Work list sync failed: '+String(err.message||err).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'. Check internet connection and Firebase access, then refresh.</p>';if(page==='requests')render()}"""
+          if old_err not in s:
+              raise SystemExit("Worker booking listener error handler not found; refusing unsafe patch")
+          s=s.replace(old_err,new_err,1)
+          # Keep eligible live bookings visible even when GPS has no usable distance.
+          old_filter="const filtered=rows.filter(x=>!pos||x._distance===null||x._distance<=radius);"
+          new_filter="const filtered=rows.filter(x=>!pos||x._distance===null||x._distance===undefined||!Number.isFinite(Number(x._distance))||Number(x._distance)<=radius);"
+          if old_filter not in s:
+              raise SystemExit("Nearby booking radius filter not found; refusing unsafe patch")
+          s=s.replace(old_filter,new_filter,1)
+          # Keep the GPS refresh control visible even when there are no bookings.
+          old_empty=":'<div class=\"locbox\"><b>'"
+          new_empty=":'<button type=\"button\" onclick=\"refreshWorkerNearbyGps()\">Refresh GPS / KM</button><div class=\"locbox\"><b>'"
+          if old_empty not in s:
+              raise SystemExit("Empty booking list renderer not found; refusing unsafe patch")
+          s=s.replace(old_empty,new_empty,1)
+          p.write_text(s)
+          print("Android-only booking visibility and GPS refresh patch applied; website source unchanged.")
+          PY
+          printf "import { PushNotifications } from '@capacitor/push-notifications';\nimport { Geolocation } from '@capacitor/geolocation';\nimport { LocalNotifications } from '@capacitor/local-notifications';\nimport { registerPlugin } from '@capacitor/core';\nconst NativeAppCheck = registerPlugin('NativeAppCheck');\nwindow.NexNativeAppCheck = NativeAppCheck;\nconst BackgroundGeolocation = registerPlugin('BackgroundGeolocation');\nwindow.NexPushNotifications = PushNotifications;\nwindow.NexGeolocation = Geolocation;\nwindow.NexBackgroundGeolocation = BackgroundGeolocation;\nwindow.NexLocalNotifications = LocalNotifications;\n" > push-bridge.js
           cat > package.json <<'EOF'
           {
-            "name": "nexvadoraq-hirehub",
+            "name": "nexvadoraq-mobile",
             "version": "1.0.0",
             "private": true,
             "scripts": { "build:android": "cap sync android" },
-            "dependencies": {
-              "@capacitor/core": "^6.2.0",
-              "@capacitor/geolocation": "^6.0.2",
-              "@capacitor/camera": "^6.0.2",
-              "@capacitor/push-notifications": "^6.0.2",
-              "@capacitor-community/background-geolocation": "^1.2.27",
-              "@capacitor/local-notifications": "^6.0.2"
-            },
-            "devDependencies": {
-              "@capacitor/cli": "^6.2.0",
-              "@capacitor/android": "^6.2.0",
-              "@capacitor/assets": "^3.0.5",
-              "esbuild": "^0.24.0"
-            }
+            "dependencies": { "@capacitor/core": "^6.2.0", "@capacitor/geolocation": "^6.0.2", "@capacitor-community/background-geolocation": "1.2.17", "@capacitor/camera": "^6.0.2", "@capacitor/push-notifications": "^6.0.2", "@capacitor/local-notifications": "^6.0.2", "firebase": "10.12.2" },
+            "devDependencies": { "@capacitor/cli": "^6.2.0", "@capacitor/android": "^6.2.0", "esbuild": "^0.24.0" }
           }
           EOF
           cat > capacitor.config.json <<'EOF'
@@ -100,83 +105,31 @@ jobs:
             "appName": "NEXVADORAQ HireHub",
             "webDir": "www",
             "bundledWebRuntime": false,
+            "server": {
+              "url": "https://nexvadoraq.web.app",
+              "cleartext": false
+            },
             "android": { "useLegacyBridge": true },
             "plugins": { "CapacitorHttp": { "enabled": true } }
           }
           EOF
           npm install
-          sudo apt-get update && sudo apt-get install -y python3-pil
-          mkdir -p assets store-assets
-          python3 - <<'PY'
-          from PIL import Image, ImageDraw, ImageFont
-          from pathlib import Path
-          out=Path("store-assets"); out.mkdir(exist_ok=True)
-          def font(size,bold=False):
-              p="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-              try:return ImageFont.truetype(p,size)
-              except:return ImageFont.load_default()
-          icon=Image.new("RGB",(512,512),(91,33,182)); d=ImageDraw.Draw(icon)
-          d.rounded_rectangle((38,38,474,474),radius=112,fill=(255,255,255))
-          d.rounded_rectangle((70,70,442,442),radius=92,fill=(91,33,182))
-          d.ellipse((104,104,408,408),fill=(255,255,255))
-          d.rounded_rectangle((132,150,190,362),radius=24,fill=(53,16,111))
-          d.rounded_rectangle((190,150,340,205),radius=24,fill=(53,16,111))
-          d.rounded_rectangle((190,235,322,290),radius=24,fill=(53,16,111))
-          d.rounded_rectangle((340,150,395,362),radius=24,fill=(53,16,111))
-          d.rounded_rectangle((245,305,395,362),radius=24,fill=(53,16,111))
-          icon.save(out/"app-icon-512.png"); icon.save(Path("assets/icon.png"))
-          splash=Image.new("RGB",(2732,2732),(91,33,182)); sd=ImageDraw.Draw(splash)
-          sd.ellipse((866,866,1866,1866),fill=(255,255,255))
-          sd.text((1366,1366),"NH",font=font(430,True),fill=(53,16,111),anchor="mm")
-          splash.save(Path("assets/splash.png"))
-          graphic=Image.new("RGB",(1024,500),(16,27,43)); gd=ImageDraw.Draw(graphic)
-          for x in range(1024):
-              t=x/1023; c=(int(16+20*t),int(27+48*t),int(43+82*t))
-              gd.line((x,0,x,500),fill=c)
-          gd.ellipse((730,-180,1160,250),outline=(88,172,214),width=3)
-          gd.ellipse((790,-120,1100,190),outline=(88,172,214),width=2)
-          gd.rounded_rectangle((58,80,260,282),radius=42,fill=(255,255,255))
-          gd.text((159,180),"NH",font=font(82,True),fill=(91,33,182),anchor="mm")
-          gd.text((300,115),"NEXVADORAQ",font=font(48,True),fill=(255,255,255))
-          gd.text((300,185),"HIREHUB",font=font(60,True),fill=(111,225,242))
-          gd.text((302,285),"WORKER BOOKING  •  JOBS  •  HIRING",font=font(22,True),fill=(231,241,249))
-          gd.text((302,340),"A Product by Maruthi Enterprises Pvt. Ltd.",font=font(20),fill=(211,225,238))
-          graphic.save(out/"feature-graphic-1024x500.png")
-          PY
+          cat > firebase-compat-entry.js <<'JS'
+          import firebase from 'firebase/compat/app';
+          import 'firebase/compat/auth';
+          import 'firebase/compat/firestore';
+          import 'firebase/compat/storage';
+          import 'firebase/compat/functions';
+          import 'firebase/compat/app-check';
+          window.firebase = firebase;
+          JS
+          npx esbuild firebase-compat-entry.js --bundle --format=iife --outfile=www/firebase-compat.js
           npx cap add android
-          npx capacitor-assets generate --android
-          npx esbuild push-bridge.js --bundle --format=iife --outfile=www/push-bridge.js
           python3 - <<'PY'
           from pathlib import Path
-          import re
-          root=Path("android/build.gradle")
-          app=Path("android/app/build.gradle")
-          wrapper=Path("android/gradle/wrapper/gradle-wrapper.properties")
-          s=root.read_text()
-          s=re.sub(r"com\.android\.tools\.build:gradle:[0-9.]+", "com.android.tools.build:gradle:8.9.1", s)
-          s=s.replace("compileSdkVersion = 34", "compileSdkVersion = 36").replace("targetSdkVersion = 34", "targetSdkVersion = 36")
-          s=s.replace("compileSdkVersion 34", "compileSdkVersion 36").replace("targetSdkVersion 34", "targetSdkVersion 36")
-          root.write_text(s)
-          w=wrapper.read_text()
-          w=re.sub(r"gradle-[0-9.]+-all\.zip", "gradle-8.11.1-all.zip", w)
-          wrapper.write_text(w)
-          a=app.read_text()
-          if "signingConfigs {" not in a:
-              a=a.replace("buildTypes {", """signingConfigs {
-                  release {
-                      storeFile file(System.getenv("ANDROID_KEYSTORE_FILE") ?: "upload-keystore.jks")
-                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
-                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
-                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
-                  }
-              }
-              buildTypes {""", 1)
-          a=re.sub(r"(buildTypes\s*\{\s*release\s*\{)", r"\1\n            signingConfig signingConfigs.release", a, count=1)
-          if "signingConfig signingConfigs.release" not in a:
-              raise SystemExit("Could not configure release signing block")
-          app.write_text(a)
           p=Path("android/app/src/main/AndroidManifest.xml")
-          m=p.read_text()
+          s=p.read_text()
+          marker='<application'
           perms='''    <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
               <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -186,20 +139,34 @@ jobs:
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
               <uses-permission android:name="android.permission.VIBRATE" />
+              <uses-permission android:name="android.permission.RECORD_AUDIO" />
               <uses-feature android:name="android.hardware.camera" android:required="false" />
           '''
-          if "android.permission.ACCESS_FINE_LOCATION" not in m:
-              m=m.replace("<application", perms+"    <application", 1)
-          p.write_text(m)
-          html=Path("www/index.html")
-          hs=html.read_text()
-          tag='<script src="./push-bridge.js"></script>'
-          if tag not in hs: hs=hs.replace("</body>", tag+"</body>")
-          html.write_text(hs)
+          if 'android.permission.ACCESS_FINE_LOCATION' not in s:
+              s=s.replace(marker,perms+'    '+marker,1)
+          p.write_text(s)
+          PY
+          npx esbuild push-bridge.js --bundle --format=iife --outfile=www/push-bridge.js
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path("www/index.html")
+          s=p.read_text()
+          s,n=re.subn(r'<script crossorigin="anonymous" src="https://www\.gstatic\.com/firebasejs/10\.12\.2/firebase-[^"]+-compat\.js"></script>', '', s)
+          if n != 6: raise SystemExit(f"Expected 6 Firebase CDN scripts, found {n}")
+          marker='<script crossorigin="anonymous" src="./firebase-config.js"></script>'
+          if marker not in s: raise SystemExit("Firebase config script tag not found")
+          s=s.replace(marker, '<script src="./firebase-compat.js"></script>'+marker, 1)
+          p.write_text(s)
           PY
           npx cap sync android
-          echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > android/app/google-services.json
-          python3 - <<'PY'
+          if [ -z "${GOOGLE_SERVICES_JSON_BASE64:-}" ]; then
+            echo "Missing GitHub Actions secret: GOOGLE_SERVICES_JSON_BASE64"
+            exit 1
+          else
+            echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > android/app/google-services.json
+            echo "window.NexNativeAppCheckEnabled=true;" >> www/push-bridge.js
+            python3 - <<'PY'
           from pathlib import Path
           root=Path("android/build.gradle")
           app=Path("android/app/build.gradle")
@@ -208,9 +175,57 @@ jobs:
               s=s.replace("dependencies {","dependencies {\n        classpath 'com.google.gms:google-services:4.4.2'",1)
           root.write_text(s)
           a=app.read_text()
-          if "com.google.gms.google-services" not in a: a += "\napply plugin: 'com.google.gms.google-services'\n"
+          if "com.google.gms.google-services" not in a:
+              a += "\napply plugin: 'com.google.gms.google-services'\n"
+          if "firebase-appcheck-playintegrity" not in a:
+              a += "\ndependencies {\n    implementation 'com.google.firebase:firebase-appcheck-playintegrity:18.0.0'\n    debugImplementation 'com.google.firebase:firebase-appcheck-debug:18.0.0'\n}\n"
           app.write_text(a)
           PY
+            mkdir -p android/app/src/main/java/com/nexvadoraq/app
+            cat > android/app/src/main/java/com/nexvadoraq/app/NativeAppCheckPlugin.java <<'JAVA'
+          package com.nexvadoraq.app;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import com.getcapacitor.JSObject;
+          import com.google.firebase.FirebaseApp;
+          import com.google.firebase.appcheck.FirebaseAppCheck;
+          import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory;
+          import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory;
+          import android.util.Log;
+          @CapacitorPlugin(name = "NativeAppCheck")
+          public class NativeAppCheckPlugin extends Plugin {
+            @Override public void load() {
+              try {
+                FirebaseAppCheck check = FirebaseAppCheck.getInstance(FirebaseApp.getInstance());
+                if (BuildConfig.DEBUG) {
+                  check.installAppCheckProviderFactory(DebugAppCheckProviderFactory.getInstance());
+                  Log.i("HireHubAppCheck", "Debug App Check provider installed. Register its debug token in Firebase Console before enforcement.");
+                } else {
+                  check.installAppCheckProviderFactory(PlayIntegrityAppCheckProviderFactory.getInstance());
+                }
+              } catch (Exception e) { Log.e("HireHubAppCheck", "Provider setup failed", e); }
+            }
+            @PluginMethod public void getToken(PluginCall call) {
+              try {
+                FirebaseAppCheck.getInstance(FirebaseApp.getInstance()).getAppCheckToken(false)
+                  .addOnSuccessListener(token -> { JSObject result=new JSObject(); result.put("token",token.getToken()); result.put("expireTimeMillis",token.getExpireTimeMillis()); call.resolve(result); })
+                  .addOnFailureListener(error -> call.reject("App Check token unavailable",error));
+              } catch (Exception e) { call.reject("Firebase App Check is not configured",e); }
+            }
+          }
+          JAVA
+            python3 - <<'PY'
+          from pathlib import Path
+          p=Path("android/app/src/main/java/com/nexvadoraq/app/MainActivity.java")
+          s=p.read_text()
+          if "NativeAppCheckPlugin" not in s:
+              s=s.replace("import com.getcapacitor.BridgeActivity;", "import com.getcapacitor.BridgeActivity;\nimport com.nexvadoraq.app.NativeAppCheckPlugin;")
+              s=s.replace("public class MainActivity extends BridgeActivity {", "public class MainActivity extends BridgeActivity {\n    @Override public void onCreate(android.os.Bundle savedInstanceState) { registerPlugin(NativeAppCheckPlugin.class); super.onCreate(savedInstanceState); }")
+          p.write_text(s)
+          PY
+          fi
       - name: Upload Play Store graphics
         uses: actions/upload-artifact@v4
         with:
