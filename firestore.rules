@@ -152,6 +152,12 @@ match /workerBookings/{id}{
    allow read:if admin()||staffCan('payroll')||(company()&&resource.data.companyId==request.auth.uid);
    allow update,delete:if admin()||(company()&&resource.data.companyId==request.auth.uid);
   }
+  // Deletion requests are created only by the authenticated callable using Admin SDK.
+  // Only administrators can review them; users cannot read or modify this queue directly.
+  match /accountDeletionRequests/{uid}{
+   allow read:if admin()||staffCan('users');
+   allow create,update,delete:if false;
+  }
   match /{document=**}{allow read,write:if false;}
  }
 }
