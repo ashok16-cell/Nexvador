@@ -3,6 +3,8 @@ const { onDocumentCreated, onDocumentUpdated } = require("firebase-functions/v2/
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore } = require("firebase-admin/firestore");
 const { getMessaging } = require("firebase-admin/messaging");
+const { getAuth } = require("firebase-admin/auth");
+const { getStorage } = require("firebase-admin/storage");
 
 initializeApp();
 
@@ -514,6 +516,104 @@ exports.reviewAccountDeletionRequest = onCall(
       if (error instanceof HttpsError) throw error;
       console.error("reviewAccountDeletionRequest failed", { adminUid, targetUid, message: error?.message || String(error) });
       throw new HttpsError("internal", "Could not update the deletion request review.");
+    }
+  }
+);
+
+
+// Approved account deletion: remove personal profile/auth/location data while retaining
+// booking and payment history with direct personal identifiers scrubbed.
+exports.processApprovedAccountDeletion = onCall(
+  { region: "asia-south1", memory: "512MiB", timeoutSeconds: 540 },
+  async (request) => {
+    const adminUid = String(request.auth?.uid || "");
+    const targetUid = String(request.data?.userId || "").trim();
+    if (!adminUid) throw new HttpsError("unauthenticated", "Super administrator login is required.");
+    if (!targetUid || targetUid.length > 128 || targetUid === adminUid) {
+      throw new HttpsError("invalid-argument", "A valid target user ID is required.");
+    }
+    const db = getFirestore();
+    const adminSnap = await db.collection("users").doc(adminUid).get();
+    const admin = adminSnap.exists ? adminSnap.data() || {} : {};
+    if (String(admin.role || "").toLowerCase() !== "admin" ||
+        String(admin.adminLevel || "").toLowerCase() !== "super" || admin.active === false) {
+      throw new HttpsError("permission-denied", "Super administrator access is required.");
+    }
+    const requestRef = db.collection("accountDeletionRequests").doc(targetUid);
+    const reqSnap = await requestRef.get();
+    if (!reqSnap.exists || String(reqSnap.data()?.status || "").toLowerCase() !== "approved") {
+      throw new HttpsError("failed-precondition", "Only an approved deletion request can be processed.");
+    }
+    const tombstone = "deleted_" + require("crypto").createHash("sha256").update(targetUid).digest("hex").slice(0, 16);
+    await requestRef.set({ status: "processing", processedBy: adminUid, processingStartedAt: require("firebase-admin/firestore").FieldValue.serverTimestamp(), updatedAt: require("firebase-admin/firestore").FieldValue.serverTimestamp() }, { merge: true });
+    try {
+      const collections = [
+        ["workerBookings", ["requesterId","customerId","companyId","workerId","user","ownerId","workStartedBy","workerCompletedBy","customerConfirmedBy"], ["acceptedWorkerIds"]],
+        ["workerPaymentSubmissions", ["customerId","workerId"], []],
+        ["jobs", ["ownerId"], []],
+        ["applications", ["workerId","employerId"], []],
+        ["hireRequirements", ["companyId"], []],
+        ["hireAttendance", ["companyId","workerId"], []],
+        ["hireLeaveRequests", ["companyId","workerId"], []],
+        ["hireSalarySlips", ["companyId","workerId"], []],
+        ["hireInvoices", ["companyId"], []],
+        ["workerReviews", ["customerId","workerId"], []],
+        ["notifications", ["recipientId","actorId"], []]
+      ];
+      const piiKeys = ["name","workerName","acceptedWorkerName","customerName","companyName","email","phone","mobile","address","upiId","photoURL","profilePhoto","lat","lng","latitude","longitude","liveLocation","fcmToken","fcmTokens"];
+      for (const [collectionName, fields, arrayFields] of collections) {
+        const found = new Map();
+        for (const field of fields) {
+          const snap = await db.collection(collectionName).where(field, "==", targetUid).limit(500).get();
+          snap.docs.forEach(doc => found.set(doc.ref.path, doc));
+        }
+        for (const field of arrayFields) {
+          const snap = await db.collection(collectionName).where(field, "array-contains", targetUid).limit(500).get();
+          snap.docs.forEach(doc => found.set(doc.ref.path, doc));
+        }
+        let batch = db.batch(), count = 0;
+        for (const doc of found.values()) {
+          const data = doc.data(), patch = {};
+          for (const field of fields) if (data[field] === targetUid) patch[field] = tombstone;
+          for (const field of arrayFields) if (Array.isArray(data[field]) && data[field].includes(targetUid)) patch[field] = data[field].map(v => v === targetUid ? tombstone : v);
+          for (const key of piiKeys) if (key in data) patch[key] = db.FieldValue ? db.FieldValue.delete() : require("firebase-admin/firestore").FieldValue.delete();
+          patch.accountAnonymized = true;
+          patch.accountAnonymizedAt = require("firebase-admin/firestore").FieldValue.serverTimestamp();
+          batch.update(doc.ref, patch);
+          count++;
+          if (count % 400 === 0) { await batch.commit(); batch = db.batch(); }
+        }
+        if (count % 400) await batch.commit();
+      }
+      // Remove direct profile, public listing, GPS and active booking lock.
+      const userRef = db.collection("users").doc(targetUid);
+      const userSnap = await userRef.get();
+      const numericIds = await db.collection("hireHubNumericIds").where("uid", "==", targetUid).get();
+      const cleanup = db.batch();
+      cleanup.delete(db.collection("workerPublicProfiles").doc(targetUid));
+      cleanup.delete(db.collection("locations").doc(targetUid));
+      cleanup.delete(db.collection("workerActiveBookings").doc(targetUid));
+      numericIds.docs.forEach(doc => cleanup.delete(doc.ref));
+      if (userSnap.exists) cleanup.delete(userRef);
+      await cleanup.commit();
+      // Best-effort deletion of user-owned uploaded media.
+      const bucket = getStorage().bucket();
+      for (const prefix of ["workerAssets/" + targetUid + "/", "profilePhotos/" + targetUid + "/"]) {
+        await bucket.deleteFiles({ prefix, force: true }).catch(err => console.warn("Storage cleanup warning", prefix, err?.message));
+      }
+      await getAuth().deleteUser(targetUid).catch(async err => {
+        if (err?.code !== "auth/user-not-found") throw err;
+      });
+      await requestRef.set({
+        uid: tombstone, email: "", status: "completed", completedAt: require("firebase-admin/firestore").FieldValue.serverTimestamp(),
+        updatedAt: require("firebase-admin/firestore").FieldValue.serverTimestamp(), retainedRecords: "Booking and payment history retained with direct personal identifiers removed."
+      }, { merge: true });
+      return { userId: tombstone, status: "completed", recordsRetained: true };
+    } catch (error) {
+      await requestRef.set({ status: "approved", processingError: String(error?.message || error).slice(0, 500), updatedAt: require("firebase-admin/firestore").FieldValue.serverTimestamp() }, { merge: true }).catch(() => {});
+      console.error("processApprovedAccountDeletion failed", { targetUid, adminUid, message: error?.message || String(error) });
+      if (error instanceof HttpsError) throw error;
+      throw new HttpsError("internal", "Account deletion did not finish. The request remains approved so an administrator can retry.");
     }
   }
 );
