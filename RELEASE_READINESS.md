@@ -10,7 +10,8 @@ Target launch: 25 December 2026
 - [x] Web app manifest branding updated to NEXVADORAQ HireHub with purple/white theme.
 
 ## Pending — engineering
-- [ ] Implement and test secure account deletion across Firebase Authentication, Firestore documents/subcollections and Firebase Storage. Do not delete records needed for legal, dispute or fraud-prevention retention.
+- [x] Implement authenticated account-deletion request intake and Super Admin review workflow (request status only; verified in `functions/index.js`).
+- [ ] Implement and test actual approved account deletion across Firebase Authentication, Firestore documents/subcollections and Firebase Storage, with legal/dispute/fraud retention safeguards. Current review callable does not delete accounts.
 - [ ] Audit privacy policy against the exact release build, SDKs and actual data flows.
 - [ ] Verify final Android app icon is a 512x512 PNG and feature graphic is 1024x500.
 - [ ] Capture current, genuine app screenshots from the final release build.
@@ -34,5 +35,7 @@ Target launch: 25 December 2026
 ## Latest deployment and build note
 - 7 December 2026: Website Pages deployment succeeded.
 - 7 December 2026: Android QA workflow succeeded; installable debug APK and unsigned AAB were uploaded as artifact `NEXVADORAQ-Android-QA-APK-and-unsigned-AAB` (run 47827803341).
-- Owner confirmed four signing secrets are present: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD. GOOGLE_SERVICES_JSON_BASE64 is not yet confirmed.
+- Owner screenshot confirmed the four signing secret names: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD. Secret values cannot be inspected. GOOGLE_SERVICES_JSON_BASE64 is not yet confirmed; signed build remains blocked until it is added and validated.
 - QA build is not a signed Play Store release. Check the signed AAB workflow and final smoke test before treating the app as release-ready.
+
+- 7 December 2026: Latest Android QA run 47827829090 completed successfully; JavaScript validation, Capacitor Android setup, debug APK/unsigned AAB build and artifact upload all passed.
