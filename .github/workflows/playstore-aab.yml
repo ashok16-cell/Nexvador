@@ -75,7 +75,7 @@ jobs:
           }
           EOF
           npm install
-          python3 -m pip install --user pillow
+          sudo apt-get update && sudo apt-get install -y python3-pil
           mkdir -p assets store-assets
           python3 - <<'PY'
           from PIL import Image, ImageDraw, ImageFont
@@ -94,7 +94,7 @@ jobs:
           d.rounded_rectangle((190,235,322,290),radius=24,fill=(53,16,111))
           d.rounded_rectangle((340,150,395,362),radius=24,fill=(53,16,111))
           d.rounded_rectangle((245,305,395,362),radius=24,fill=(53,16,111))
-          icon.save(out/"app-icon-512.png"); icon.save(Path("assets/icon-only.png"))
+          icon.save(out/"app-icon-512.png"); icon.save(Path("assets/icon.png"))
           splash=Image.new("RGB",(2732,2732),(91,33,182)); sd=ImageDraw.Draw(splash)
           sd.ellipse((866,866,1866,1866),fill=(255,255,255))
           sd.text((1366,1366),"NH",font=font(430,True),fill=(53,16,111),anchor="mm")
@@ -183,6 +183,13 @@ jobs:
           app.write_text(a)
           PY
           fi
+      - name: Upload Play Store graphics
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXVADORAQ-Play-Store-Graphics
+          path: worker-app/store-assets/
+          if-no-files-found: error
+          retention-days: 14
       - name: Configure release signing
         working-directory: worker-app/android
         env:
@@ -215,13 +222,6 @@ jobs:
           PY
           ./gradlew bundleRelease
           jarsigner -verify -verbose -certs app/build/outputs/bundle/release/app-release.aab
-      - name: Upload Play Store graphics
-        uses: actions/upload-artifact@v4
-        with:
-          name: NEXVADORAQ-Play-Store-Graphics
-          path: worker-app/store-assets/
-          if-no-files-found: error
-          retention-days: 14
       - name: Upload signed AAB
         uses: actions/upload-artifact@v4
         with:
