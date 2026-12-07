@@ -1,0 +1,166 @@
+name: NEXVADORAQ Android QA Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'worker-app/**'
+      - 'functions/**'
+      - '.github/workflows/android-qa-build.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexvadoraq-android-qa
+  cancel-in-progress: false
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Android SDK 36
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" 'platform-tools' 'platforms;android-36' 'build-tools;36.0.0'
+
+      - name: Validate application JavaScript
+        working-directory: worker-app
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("index.html").read_text()
+          scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+          inline = [script for script in scripts if script.strip()]
+          if not inline:
+              raise SystemExit("No inline application script found")
+          Path("/tmp/hirehub-inline.js").write_text("\n".join(inline))
+          PY
+          node --check /tmp/hirehub-inline.js
+          node --check ../functions/index.js
+
+      - name: Prepare Capacitor Android project
+        working-directory: worker-app
+        run: |
+          mkdir -p www
+          cp index.html firebase-config.js www/
+          cat > push-bridge.js <<'EOF'
+          import { PushNotifications } from '@capacitor/push-notifications';
+          import { Geolocation } from '@capacitor/geolocation';
+          import { LocalNotifications } from '@capacitor/local-notifications';
+          import { registerPlugin } from '@capacitor/core';
+          const BackgroundGeolocation = registerPlugin('BackgroundGeolocation');
+          window.NexPushNotifications = PushNotifications;
+          window.NexGeolocation = Geolocation;
+          window.NexBackgroundGeolocation = BackgroundGeolocation;
+          window.NexLocalNotifications = LocalNotifications;
+          EOF
+          cat > package.json <<'EOF'
+          {
+            "name": "nexvadoraq-hirehub",
+            "version": "1.0.0",
+            "private": true,
+            "scripts": { "build:android": "cap sync android" },
+            "dependencies": {
+              "@capacitor/core": "^6.2.0",
+              "@capacitor/geolocation": "^6.0.2",
+              "@capacitor/camera": "^6.0.2",
+              "@capacitor/push-notifications": "^6.0.2",
+              "@capacitor-community/background-geolocation": "^1.2.27",
+              "@capacitor/local-notifications": "^6.0.2"
+            },
+            "devDependencies": {
+              "@capacitor/cli": "^6.2.0",
+              "@capacitor/android": "^6.2.0",
+              "esbuild": "^0.24.0"
+            }
+          }
+          EOF
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.nexvadoraq.app",
+            "appName": "NEXVADORAQ HireHub",
+            "webDir": "www",
+            "bundledWebRuntime": false,
+            "android": { "useLegacyBridge": true }
+          }
+          EOF
+          npm install
+          npx cap add android
+          npx esbuild push-bridge.js --bundle --format=iife --outfile=www/push-bridge.js
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path("android/build.gradle")
+          app = Path("android/app/build.gradle")
+          wrapper = Path("android/gradle/wrapper/gradle-wrapper.properties")
+          s = root.read_text()
+          s = re.sub(r"com\\.android\\.tools\\.build:gradle:[0-9.]+", "com.android.tools.build:gradle:8.9.1", s)
+          s = s.replace("compileSdkVersion = 34", "compileSdkVersion = 36")
+          s = s.replace("compileSdkVersion 34", "compileSdkVersion 36")
+          root.write_text(s)
+          w = wrapper.read_text()
+          w = re.sub(r"gradle-[0-9.]+-all\\.zip", "gradle-8.11.1-all.zip", w)
+          wrapper.write_text(w)
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          m = manifest.read_text()
+          permissions = """    <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+              <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+              <uses-permission android:name="android.permission.CAMERA" />
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+              <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+              <uses-permission android:name="android.permission.VIBRATE" />
+              <uses-feature android:name="android.hardware.camera" android:required="false" />
+          """
+          if "android.permission.INTERNET" not in m:
+              m = m.replace("<application", permissions + "    <application", 1)
+          manifest.write_text(m)
+          html = Path("www/index.html")
+          hs = html.read_text()
+          tag = '<script src="./push-bridge.js"></script>'
+          if tag not in hs:
+              hs = hs.replace("</body>", tag + "</body>")
+          html.write_text(hs)
+          PY
+          npx cap sync android
+          chmod +x android/gradlew
+
+      - name: Build installable QA APK and unsigned AAB
+        working-directory: worker-app/android
+        run: |
+          ./gradlew --no-daemon --stacktrace assembleDebug bundleRelease
+          test -s app/build/outputs/apk/debug/app-debug.apk
+          test -s app/build/outputs/bundle/release/app-release.aab
+          sha256sum app/build/outputs/apk/debug/app-debug.apk app/build/outputs/bundle/release/app-release.aab > app/build/outputs/SHA256SUMS.txt
+
+      - name: Upload QA build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXVADORAQ-Android-QA-APK-and-unsigned-AAB
+          path: |
+            worker-app/android/app/build/outputs/apk/debug/app-debug.apk
+            worker-app/android/app/build/outputs/bundle/release/app-release.aab
+            worker-app/android/app/build/outputs/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
