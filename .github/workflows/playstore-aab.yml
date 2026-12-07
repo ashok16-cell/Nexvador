@@ -51,6 +51,20 @@ jobs:
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)"
           yes | "$SDKMANAGER" --licenses
           "$SDKMANAGER" 'platform-tools' 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Validate HireHub JavaScript
+        working-directory: worker-app
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html=Path("index.html").read_text()
+          scripts=re.findall(r"<script>(.*?)</script>", html, re.S)
+          inline=[x for x in scripts if x.strip()]
+          if not inline:
+              raise SystemExit("No inline application script found")
+          Path("/tmp/hirehub-inline.js").write_text("\\n".join(inline))
+          PY
+          node --check /tmp/hirehub-inline.js
       - name: Prepare Capacitor project for signed AAB
         working-directory: worker-app
         env:
@@ -226,13 +240,31 @@ jobs:
           p.write_text(s)
           PY
           fi
-      - name: Upload Play Store graphics
-        uses: actions/upload-artifact@v4
-        with:
-          name: NEXVADORAQ-Play-Store-Graphics
-          path: worker-app/store-assets/
-          if-no-files-found: error
-          retention-days: 14
+      - name: Configure Gradle release signing
+        working-directory: worker-app
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path("android/app/build.gradle")
+          s=p.read_text()
+          if "signingConfigs {" not in s:
+              block = """signingConfigs {
+                  release {
+                      storeFile file(System.getenv("ANDROID_KEYSTORE_FILE") ?: "app/upload-keystore.jks")
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+          """
+              s,n=re.subn(r"(?m)^android\\s*\\{", "android {\\n    "+block, s, count=1)
+              if n != 1: raise SystemExit("Could not insert release signing configuration")
+          if "signingConfig signingConfigs.release" not in s:
+              s,n=re.subn(r"(buildTypes\\s*\\{\\s*release\\s*\\{)", r"\\1\\n            signingConfig signingConfigs.release", s, count=1)
+              if n != 1: raise SystemExit("Could not attach release signing configuration")
+          p.write_text(s)
+          PY
       - name: Configure release signing
         working-directory: worker-app/android
         env:
