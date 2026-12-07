@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#5b21b6">
+<meta name="description" content="Request deletion of your NEXVADORAQ HireHub account and associated personal data.">
+<link rel="canonical" href="https://nexvadoraq.web.app/delete-account.html">
+<title>Delete Account | NEXVADORAQ HireHub</title>
+<style>
+:root{color-scheme:light;--purple:#5b21b6;--deep:#35106f;--ink:#241b35;--muted:#71677f;--line:#e8def5;--bg:#f8f5fc}
+*{box-sizing:border-box}body{margin:0;padding:28px 16px 56px;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,Arial,sans-serif}
+main{max-width:760px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(22px,5vw,44px);box-shadow:0 12px 38px #35106f12}
+.brand{font-size:13px;letter-spacing:1.5px;font-weight:850;color:var(--purple)}h1{font-size:clamp(29px,5vw,40px);line-height:1.2;color:var(--deep);margin:12px 0 8px}
+.lead{color:var(--muted);margin:0 0 22px}.notice{background:#f4effb;border:1px solid var(--line);border-left:4px solid var(--purple);border-radius:12px;padding:14px 16px;margin:20px 0}
+h2{font-size:19px;color:var(--deep);margin:26px 0 8px}label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+input,textarea{width:100%;font:inherit;padding:12px 13px;border:1px solid #d9cde9;border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}.hint{font-size:13px;color:var(--muted);margin:5px 0}
+button{margin-top:18px;border:0;border-radius:11px;background:var(--purple);color:#fff;padding:13px 19px;font:700 15px system-ui;cursor:pointer}
+button:hover{background:var(--deep)}a{color:var(--purple);overflow-wrap:anywhere}
+ul{padding-left:22px}li{margin:6px 0}.small{font-size:13px;color:var(--muted)}
+footer{border-top:1px solid var(--line);margin-top:28px;padding-top:18px;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">NEXVADORAQ HIREHUB</div>
+<h1>Request Account Deletion</h1>
+<p class="lead">You can request deletion of your NEXVADORAQ HireHub account and associated personal data using the instructions below.</p>
+
+<div class="notice"><strong>Important:</strong> Uninstalling the app does not delete your account or data. Submitting a request starts a manual review; your account is not deleted instantly by this webpage.</div>
+
+<h2>Submit a deletion request</h2>
+<p>Complete the fields and select “Prepare email request”. Your device will open your email app with a request addressed to our support team. Review and send that email to submit your request.</p>
+<form id="deleteForm">
+<label for="email">Registered email address *</label>
+<input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="Email used for your HireHub account">
+<label for="phone">Registered mobile number (optional)</label>
+<input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="Include country code if possible">
+<label for="account">HireHub account ID (optional)</label>
+<input id="account" name="account" type="text" maxlength="100" placeholder="If available">
+<label for="details">Additional details (optional)</label>
+<textarea id="details" name="details" maxlength="1000" placeholder="Tell us if you want to add any relevant details. Do not include your password, OTP or full Aadhaar number."></textarea>
+<button type="submit">Prepare email deletion request</button>
+<p class="hint">The form does not ask for your password or OTP. No account data is deleted automatically by this page.</p>
+</form>
+
+<h2>What happens after you send the request?</h2>
+<ul>
+<li>Our team will review the request and may contact you to verify that you own the account.</li>
+<li>After verification, we will process deletion of the account and associated personal data, subject to applicable legal, security, fraud-prevention and record-retention requirements.</li>
+<li>Some records may be retained where required or permitted by law, such as records needed to resolve disputes or meet legal obligations.</li>
+<li>We will contact you if we need more information or to confirm the outcome.</li>
+</ul>
+
+<h2>Need help?</h2>
+<p>Email: <a href="mailto:alluashok16@gmail.com">alluashok16@gmail.com</a></p>
+<p>Privacy Policy: <a href="./privacy.html">NEXVADORAQ HireHub Privacy Policy</a></p>
+<footer><a href="./index.html">Back to NEXVADORAQ HireHub</a></footer>
+</main>
+<script>
+document.getElementById('deleteForm').addEventListener('submit',function(event){
+ event.preventDefault();
+ const email=document.getElementById('email').value.trim();
+ const phone=document.getElementById('phone').value.trim();
+ const account=document.getElementById('account').value.trim();
+ const details=document.getElementById('details').value.trim();
+ const subject='NEXVADORAQ HireHub Account and Data Deletion Request';
+ const body=[
+  'I am requesting deletion of my NEXVADORAQ HireHub account and associated personal data.',
+  '',
+  'Registered email: '+email,
+  'Registered mobile: '+(phone||'Not provided'),
+  'HireHub account ID: '+(account||'Not provided'),
+  '',
+  'Additional details:',
+  details||'None',
+  '',
+  'Please let me know if you need information to verify account ownership.'
+ ].join('\n');
+ window.location.href='mailto:alluashok16@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+});
+</script>
+</body>
+</html>
