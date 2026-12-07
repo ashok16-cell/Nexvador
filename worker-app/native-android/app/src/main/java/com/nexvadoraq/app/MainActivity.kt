@@ -107,7 +107,7 @@ fun HireHubNativeApp() {
 
 @Composable
 private fun FeatureCard(title: String, description: String, onClick: () -> Unit) {
-    Card(Modifier.fillMaxWidth().padding(vertical = 7.dp), onClick = onClick,
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White)) {
         Column(Modifier.padding(18.dp)) {
             Text(title, color = Navy, fontWeight = FontWeight.Bold, fontSize = 18.sp)
