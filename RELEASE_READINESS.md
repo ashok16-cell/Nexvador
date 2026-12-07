@@ -14,7 +14,7 @@ Target launch: 25 December 2026
 - [ ] Audit privacy policy against the exact release build, SDKs and actual data flows.
 - [ ] Verify final Android app icon is a 512x512 PNG and feature graphic is 1024x500.
 - [ ] Capture current, genuine app screenshots from the final release build.
-- [ ] Configure and generate a signed release AAB. Requires owner-managed GitHub Actions secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD. If Firebase config is required in the Android build, also configure GOOGLE_SERVICES_JSON_BASE64.
+- [ ] Configure GOOGLE_SERVICES_JSON_BASE64 (the four Android signing secrets have been added by the owner) and generate a signed release AAB.
 - [ ] Inspect AAB package ID, version code/name, target SDK, permissions, signing certificate and runtime behavior.
 - [ ] Complete end-to-end release smoke test on the signed build.
 
@@ -31,5 +31,8 @@ Target launch: 25 December 2026
 - [ ] Finalize public launch artwork with correct website URL: https://nexvadoraq.web.app/
 - [ ] Prepare launch posts and publish campaign for 25 December 2026.
 
-## Latest deployment note
-The 7 December 2026 commits triggered GitHub Actions workflows. Check the latest Actions run results before treating the newest changes as deployed. A successful build/deployment does not itself prove Play Store readiness or end-to-end app behavior.
+## Latest deployment and build note
+- 7 December 2026: Website Pages deployment succeeded.
+- 7 December 2026: Android QA workflow succeeded; installable debug APK and unsigned AAB were uploaded as artifact `NEXVADORAQ-Android-QA-APK-and-unsigned-AAB` (run 47827803341).
+- Owner confirmed four signing secrets are present: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD. GOOGLE_SERVICES_JSON_BASE64 is not yet confirmed.
+- QA build is not a signed Play Store release. Check the signed AAB workflow and final smoke test before treating the app as release-ready.
