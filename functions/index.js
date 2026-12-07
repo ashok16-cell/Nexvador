@@ -594,12 +594,13 @@ exports.processApprovedAccountDeletion = onCall(
       cleanup.delete(db.collection("locations").doc(targetUid));
       cleanup.delete(db.collection("workerActiveBookings").doc(targetUid));
       numericIds.docs.forEach(doc => cleanup.delete(doc.ref));
-      if (userSnap.exists) cleanup.delete(userRef);
+      
       await cleanup.commit();
-      // Best-effort deletion of user-owned uploaded media.
+      if (userSnap.exists) await db.recursiveDelete(userRef);
+      // Delete user-owned uploaded media before marking the request complete.
       const bucket = getStorage().bucket();
       for (const prefix of ["workerAssets/" + targetUid + "/", "profilePhotos/" + targetUid + "/"]) {
-        await bucket.deleteFiles({ prefix, force: true }).catch(err => console.warn("Storage cleanup warning", prefix, err?.message));
+        await bucket.deleteFiles({ prefix, force: true });
       }
       await getAuth().deleteUser(targetUid).catch(async err => {
         if (err?.code !== "auth/user-not-found") throw err;
