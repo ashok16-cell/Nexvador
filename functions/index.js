@@ -424,3 +424,45 @@ exports.acceptWorkerBooking = onCall({ region: "asia-south1", memory: "256MiB" }
 });
 
 // Deploy marker: customer registered ID work-start verification callable.
+
+
+
+/**
+ * Authenticated, non-destructive account deletion request intake.
+ * Actual account deletion is deliberately manual after ownership and retention review.
+ */
+exports.submitAccountDeletionRequest = onCall(
+  { region: "asia-south1", memory: "256MiB" },
+  async (request) => {
+    const uid = String(request.auth?.uid || "");
+    if (!uid) throw new HttpsError("unauthenticated", "Please sign in before requesting account deletion.");
+    const db = getFirestore();
+    const requestRef = db.collection("accountDeletionRequests").doc(uid);
+    try {
+      return await db.runTransaction(async (tx) => {
+        const existing = await tx.get(requestRef);
+        if (existing.exists) {
+          const current = existing.data() || {};
+          if (["pending", "under_review"].includes(String(current.status || "").toLowerCase())) {
+            return { requestId: uid, status: current.status, alreadySubmitted: true };
+          }
+        }
+        const now = require("firebase-admin/firestore").FieldValue.serverTimestamp();
+        tx.set(requestRef, {
+          uid,
+          email: typeof request.auth.token?.email === "string" ? request.auth.token.email.slice(0, 254) : "",
+          status: "pending",
+          source: "authenticated_app",
+          requestedAt: now,
+          updatedAt: now,
+          reviewNote: ""
+        });
+        return { requestId: uid, status: "pending", alreadySubmitted: false };
+      });
+    } catch (error) {
+      if (error instanceof HttpsError) throw error;
+      console.error("submitAccountDeletionRequest failed", { uid, message: error?.message || String(error) });
+      throw new HttpsError("internal", "Could not submit the account deletion request. Please try again later.");
+    }
+  }
+);
