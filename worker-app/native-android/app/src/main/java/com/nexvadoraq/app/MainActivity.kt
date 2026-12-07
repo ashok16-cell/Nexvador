@@ -29,7 +29,6 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun HireHubNativeApp() {
     var page by remember { mutableStateOf("home") }
-    var kannada by remember { mutableStateOf(true) }
     MaterialTheme(
         colorScheme = lightColorScheme(primary = Teal, secondary = Navy, background = Pale)
     ) {
@@ -45,19 +44,17 @@ fun HireHubNativeApp() {
                             Text("NEXVADORAQ", color = Color.White, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
                             Text("HIREHUB", color = Color(0xFFB6D2D8), fontSize = 11.sp)
                         }
-                        TextButton(onClick = { kannada = !kannada }) {
-                            Text(if (kannada) "ಕನ್ನಡ" else "English", color = Color.White)
-                        }
+                        Text("ENGLISH", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             },
             bottomBar = {
                 NavigationBar {
                     listOf(
-                        "home" to if (kannada) "ಮುಖಪುಟ" else "Home",
-                        "book" to if (kannada) "ಕೆಲಸ ಬುಕ್" else "Book Work",
-                        "jobs" to if (kannada) "ಉದ್ಯೋಗಗಳು" else "Jobs",
-                        "profile" to if (kannada) "ಪ್ರೊಫೈಲ್" else "Profile"
+                        "home" to "Home",
+                        "book" to "Book Work",
+                        "jobs" to "Jobs",
+                        "profile" to "Profile"
                     ).forEach { (key, label) ->
                         NavigationBarItem(
                             selected = page == key,
@@ -75,30 +72,26 @@ fun HireHubNativeApp() {
             ) {
                 when (page) {
                     "home" -> {
-                        Text(if (kannada) "ಸ್ವಾಗತ" else "Welcome", color = Navy, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                        Text("Welcome", color = Navy, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(8.dp))
-                        Text(
-                            if (kannada) "ಕೆಲಸ ಹುಡುಕಿ ಅಥವಾ ನಂಬಿಕೆಯಿಂದ ಕೆಲಸಗಾರರನ್ನು ಬುಕ್ ಮಾಡಿ."
-                            else "Find work or book trusted workers with confidence.",
-                            color = Color.DarkGray
-                        )
+                        Text("Find work or book trusted workers with confidence.", color = Color.DarkGray)
                         Spacer(Modifier.height(18.dp))
-                        FeatureCard(if (kannada) "ಕೆಲಸಗಾರರನ್ನು ಬುಕ್ ಮಾಡಿ" else "Book Workers",
-                            if (kannada) "ಗಂಟೆ, ದಿನ ಅಥವಾ ತಿಂಗಳ ಆಧಾರದ ಮೇಲೆ" else "Hourly, daily or monthly",
-                            onClick = { page = "book" })
-                        FeatureCard(if (kannada) "ಉದ್ಯೋಗ ಹುಡುಕಿ" else "Find Jobs",
-                            if (kannada) "ನಿಮ್ಮ ಕೌಶಲ್ಯಕ್ಕೆ ಹೊಂದುವ ಕೆಲಸಗಳು" else "Opportunities matching your skills",
-                            onClick = { page = "jobs" })
-                        FeatureCard(if (kannada) "ನನ್ನ ಪ್ರೊಫೈಲ್" else "My Profile",
-                            if (kannada) "ಖಾತೆ ಮತ್ತು ವೈಯಕ್ತಿಕ ಮಾಹಿತಿ" else "Account and personal information",
-                            onClick = { page = "profile" })
+                        FeatureCard("Book Workers", "Hourly, daily or monthly", onClick = { page = "book" })
+                        FeatureCard("Find Jobs", "Opportunities matching your skills", onClick = { page = "jobs" })
+                        FeatureCard("My Profile", "Account and personal information", onClick = { page = "profile" })
                     }
-                    "book" -> NativePlaceholder(if (kannada) "ಕೆಲಸಗಾರರನ್ನು ಬುಕ್ ಮಾಡಿ" else "Book Workers",
-                        if (kannada) "ಮುಂದಿನ ಹಂತದಲ್ಲಿ Firebase booking ಸೇವೆ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ." else "Firebase booking services will be connected in the next migration step.")
-                    "jobs" -> NativePlaceholder(if (kannada) "ಉದ್ಯೋಗಗಳು" else "Jobs",
-                        if (kannada) "ಮುಂದಿನ ಹಂತದಲ್ಲಿ ನೈಜ ಉದ್ಯೋಗ ಪಟ್ಟಿ ಮತ್ತು ಅರ್ಜಿ ವ್ಯವಸ್ಥೆ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ." else "Live job listings and applications will be connected in the next migration step.")
-                    else -> NativePlaceholder(if (kannada) "ಪ್ರೊಫೈಲ್" else "Profile",
-                        if (kannada) "ಮುಂದಿನ ಹಂತದಲ್ಲಿ Firebase Login ಮತ್ತು ಬಳಕೆದಾರ ಪ್ರೊಫೈಲ್ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ." else "Firebase Login and user profiles will be connected in the next migration step.")
+                    "book" -> NativePlaceholder(
+                        "Book Workers",
+                        "Your existing booking service will be connected during native app integration."
+                    )
+                    "jobs" -> NativePlaceholder(
+                        "Jobs",
+                        "Your existing jobs service will be connected during native app integration."
+                    )
+                    else -> NativePlaceholder(
+                        "Profile",
+                        "Firebase Login and user profiles will be connected in the next migration step."
+                    )
                 }
             }
         }
