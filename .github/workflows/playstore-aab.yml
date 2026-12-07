@@ -239,7 +239,7 @@ jobs:
           p=Path("app/build.gradle")
           s=p.read_text()
           import re
-          s,n=re.subn(r"versionCode\\s+\\d+", "versionCode " + os.environ["BUILD_NUMBER"], s, count=1)
+          s,n=re.subn(r"versionCode\s+\d+", "versionCode " + os.environ["BUILD_NUMBER"], s, count=1)
           if n != 1: raise SystemExit("Could not set Android versionCode")
           p.write_text(s)
           PY
