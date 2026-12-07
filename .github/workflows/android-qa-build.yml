@@ -149,8 +149,8 @@ jobs:
           import re
           gradle = Path("android/app/build.gradle")
           content = gradle.read_text()
-          content = re.sub(r"versionCode\\s+\\d+", "versionCode 1", content)
-          content = re.sub(r"versionName\\s+['\"][^'\"]+['\"]", "versionName '1.0.0'", content)
+          content = re.sub(r"versionCode\s+\d+", "versionCode 1", content)
+          content = re.sub(r"versionName\s+['\"][^'\"]+['\"]", "versionName '1.0.0'", content)
           gradle.write_text(content)
           print("Configured Play Store version: versionCode=1, versionName=1.0.0")
           PY
