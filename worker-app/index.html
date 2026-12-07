@@ -717,7 +717,7 @@ async function adminResolveCancellation(id){const note=prompt('Admin review note
 function renderAdminPanel(){
  const superUser=me.adminLevel==='super';
  const nav=[['adminHome','Overview','dashboard'],['adminDeletionRequests','Account Deletion','users'],['adminUsers','Workers & Companies','users'],['adminAssignments','Work Assignments','users'],['adminNotifications','Notifications','users'],['adminApps','Applications','applications'],['adminPayments','Payments','payments'],['adminReports','Reports & Export','reports'],['adminStaff','Staff Access','staff']];
- const visible=nav.filter(x=>superUser||adminAllowed(x[2]));
+ const visible=nav.filter(x=>x[0]==='adminDeletionRequests'?superUser:(superUser||adminAllowed(x[2])));
  document.getElementById('nav').innerHTML=visible.map(([k,v])=>'<button class="'+(page===k?'tab active':'')+'" onclick="go(\''+k+'\')">'+v+'</button>').join('');
  const el=document.getElementById('panel');
  if(page==='adminHome'){
