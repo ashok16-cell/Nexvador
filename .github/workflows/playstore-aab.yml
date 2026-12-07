@@ -59,6 +59,7 @@ jobs:
             "devDependencies": {
               "@capacitor/cli": "^6.2.0",
               "@capacitor/android": "^6.2.0",
+              "@capacitor/assets": "^3.0.5",
               "esbuild": "^0.24.0"
             }
           }
@@ -74,7 +75,46 @@ jobs:
           }
           EOF
           npm install
+          python3 -m pip install --user pillow
+          mkdir -p assets store-assets
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          from pathlib import Path
+          out=Path("store-assets"); out.mkdir(exist_ok=True)
+          def font(size,bold=False):
+              p="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+              try:return ImageFont.truetype(p,size)
+              except:return ImageFont.load_default()
+          icon=Image.new("RGB",(512,512),(91,33,182)); d=ImageDraw.Draw(icon)
+          d.rounded_rectangle((38,38,474,474),radius=112,fill=(255,255,255))
+          d.rounded_rectangle((70,70,442,442),radius=92,fill=(91,33,182))
+          d.ellipse((104,104,408,408),fill=(255,255,255))
+          d.rounded_rectangle((132,150,190,362),radius=24,fill=(53,16,111))
+          d.rounded_rectangle((190,150,340,205),radius=24,fill=(53,16,111))
+          d.rounded_rectangle((190,235,322,290),radius=24,fill=(53,16,111))
+          d.rounded_rectangle((340,150,395,362),radius=24,fill=(53,16,111))
+          d.rounded_rectangle((245,305,395,362),radius=24,fill=(53,16,111))
+          icon.save(out/"app-icon-512.png"); icon.save(Path("assets/icon-only.png"))
+          splash=Image.new("RGB",(2732,2732),(91,33,182)); sd=ImageDraw.Draw(splash)
+          sd.ellipse((866,866,1866,1866),fill=(255,255,255))
+          sd.text((1366,1366),"NH",font=font(430,True),fill=(53,16,111),anchor="mm")
+          splash.save(Path("assets/splash.png"))
+          graphic=Image.new("RGB",(1024,500),(16,27,43)); gd=ImageDraw.Draw(graphic)
+          for x in range(1024):
+              t=x/1023; c=(int(16+20*t),int(27+48*t),int(43+82*t))
+              gd.line((x,0,x,500),fill=c)
+          gd.ellipse((730,-180,1160,250),outline=(88,172,214),width=3)
+          gd.ellipse((790,-120,1100,190),outline=(88,172,214),width=2)
+          gd.rounded_rectangle((58,80,260,282),radius=42,fill=(255,255,255))
+          gd.text((159,180),"NH",font=font(82,True),fill=(91,33,182),anchor="mm")
+          gd.text((300,115),"NEXVADORAQ",font=font(48,True),fill=(255,255,255))
+          gd.text((300,185),"HIREHUB",font=font(60,True),fill=(111,225,242))
+          gd.text((302,285),"WORKER BOOKING  •  JOBS  •  HIRING",font=font(22,True),fill=(231,241,249))
+          gd.text((302,340),"A Product by Maruthi Enterprises Pvt. Ltd.",font=font(20),fill=(211,225,238))
+          graphic.save(out/"feature-graphic-1024x500.png")
+          PY
           npx cap add android
+          npx capacitor-assets generate --android
           npx esbuild push-bridge.js --bundle --format=iife --outfile=www/push-bridge.js
           python3 - <<'PY'
           from pathlib import Path
@@ -175,6 +215,13 @@ jobs:
           PY
           ./gradlew bundleRelease
           jarsigner -verify -verbose -certs app/build/outputs/bundle/release/app-release.aab
+      - name: Upload Play Store graphics
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXVADORAQ-Play-Store-Graphics
+          path: worker-app/store-assets/
+          if-no-files-found: error
+          retention-days: 14
       - name: Upload signed AAB
         uses: actions/upload-artifact@v4
         with:
