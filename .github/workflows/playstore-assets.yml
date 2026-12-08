@@ -44,7 +44,7 @@ jobs:
           gd.text((300,115),"NEXVADORAQ",font=font(48,True),fill=(255,255,255))
           gd.text((300,185),"HIREHUB",font=font(60,True),fill=(111,225,242))
           gd.text((302,285),"WORKER BOOKING  •  JOBS  •  HIRING",font=font(22,True),fill=(231,241,249))
-          gd.text((302,340),"A Product by Maruthi Enterprises Pvt. Ltd.",font=font(20),fill=(211,225,238))
+          gd.text((302,340),"BOOK WORK. FIND OPPORTUNITY.",font=font(20,True),fill=(211,225,238))
           g.save(out/"feature-graphic-1024x500.png")
           PY
       - name: Upload graphics
