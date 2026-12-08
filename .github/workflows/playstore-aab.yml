@@ -288,7 +288,15 @@ jobs:
           if n != 1: raise SystemExit("Could not set Android versionCode")
           p.write_text(s)
           PY
-          ./gradlew --no-daemon --stacktrace bundleRelease
+          # Prefer Google's Maven Central mirror to avoid transient Maven Central HTTP 429 rate limits.
+          cat > /tmp/hirehub-maven-mirror.init.gradle <<'GRADLE'
+          allprojects {
+              repositories {
+                  maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
+              }
+          }
+          GRADLE
+          ./gradlew --no-daemon --init-script /tmp/hirehub-maven-mirror.init.gradle --max-workers=2 --stacktrace bundleRelease
           AAB=app/build/outputs/bundle/release/app-release.aab
           test -s "$AAB"
           jarsigner -verify -verbose -certs "$AAB"
