@@ -142,10 +142,6 @@ jobs:
             "appName": "NEXVADORAQ HireHub",
             "webDir": "www",
             "bundledWebRuntime": false,
-            "server": {
-              "url": "https://nexvadoraq.web.app",
-              "cleartext": false
-            },
             "android": { "useLegacyBridge": true },
             "plugins": { "CapacitorHttp": { "enabled": true } }
           }
