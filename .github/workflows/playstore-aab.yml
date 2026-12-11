@@ -95,36 +95,8 @@ jobs:
         run: |
           mkdir -p www
           rsync -a --delete --exclude='/android/' --exclude='/www/' --exclude='/node_modules/' --exclude='/.git/' ./ www/
-          # Android-only booking feed adjustment: allow cached snapshots to render while
-          # Firestore reconnects; a later server snapshot replaces the cache normally.
-          python3 - <<'PY'
-          from pathlib import Path
-          p=Path("www/index.html")
-          s=p.read_text()
-          old="if(localKey==='openBookings'&&snap.metadata?.fromCache)return;"
-          if old not in s:
-              raise SystemExit("Worker booking snapshot gate not found; refusing unsafe patch")
-          s=s.replace(old,"",1)
-          old_err="if(localKey==='openBookings'&&page==='requests')render()"
-          new_err="""if(localKey==='openBookings'){const target=document.getElementById('nearbyRequestList');if(target)target.innerHTML='<p class="notice">Work list sync failed: '+String(err.message||err).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'. Check internet connection and Firebase access, then refresh.</p>';if(page==='requests')render()}"""
-          if old_err not in s:
-              raise SystemExit("Worker booking listener error handler not found; refusing unsafe patch")
-          s=s.replace(old_err,new_err,1)
-          # Keep eligible live bookings visible even when GPS has no usable distance.
-          old_filter="const filtered=rows.filter(x=>!pos||x._distance===null||x._distance<=radius);"
-          new_filter="const filtered=rows.filter(x=>!pos||x._distance===null||x._distance===undefined||!Number.isFinite(Number(x._distance))||Number(x._distance)<=radius);"
-          if old_filter not in s:
-              raise SystemExit("Nearby booking radius filter not found; refusing unsafe patch")
-          s=s.replace(old_filter,new_filter,1)
-          # Keep the GPS refresh control visible even when there are no bookings.
-          old_empty=":'<div class=\"locbox\"><b>'"
-          new_empty=":'<button type=\"button\" onclick=\"refreshWorkerNearbyGps()\">Refresh GPS / KM</button><div class=\"locbox\"><b>'"
-          if old_empty not in s:
-              raise SystemExit("Empty booking list renderer not found; refusing unsafe patch")
-          s=s.replace(old_empty,new_empty,1)
-          p.write_text(s)
-          print("Android-only booking visibility and GPS refresh patch applied; website source unchanged.")
-          PY
+          # Keep the Android app behavior aligned with the website source; no Android-only feature or booking-feed rewrites.
+          echo "Android package uses the shared worker-app website source without feature-specific code changes."
           printf "import { PushNotifications } from '@capacitor/push-notifications';\nimport { Geolocation } from '@capacitor/geolocation';\nimport { LocalNotifications } from '@capacitor/local-notifications';\nimport { registerPlugin } from '@capacitor/core';\nconst NativeAppCheck = registerPlugin('NativeAppCheck');\nwindow.NexNativeAppCheck = NativeAppCheck;\nconst BackgroundGeolocation = registerPlugin('BackgroundGeolocation');\nwindow.NexPushNotifications = PushNotifications;\nwindow.NexGeolocation = Geolocation;\nwindow.NexBackgroundGeolocation = BackgroundGeolocation;\nwindow.NexLocalNotifications = LocalNotifications;\n" > push-bridge.js
           cat > package.json <<'EOF'
           {
