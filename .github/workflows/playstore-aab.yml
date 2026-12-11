@@ -315,7 +315,9 @@ jobs:
           if n != 1: raise SystemExit("Could not set Android versionCode")
           s,n=re.subn(r"versionName\s+['\"][^'\"]+['\"]", "versionName '1.6'", s, count=1)
           if n != 1: raise SystemExit("Could not set Android versionName")
-          if "minSdkVersion 24" not in s and "minSdkVersion = 24" not in s and "minSdk 24" not in s:
+          variables=Path("variables.gradle")
+          vars_text=variables.read_text() if variables.exists() else ""
+          if not any(token in (s + vars_text) for token in ("minSdkVersion 24", "minSdkVersion = 24", "minSdk 24")):
               raise SystemExit("Release app minimum SDK is not 24")
           if "com.nexvadoraq.app" not in s:
               raise SystemExit("Unexpected Android package ID")
