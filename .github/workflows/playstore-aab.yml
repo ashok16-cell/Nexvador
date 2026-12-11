@@ -139,6 +139,29 @@ jobs:
           JS
           npx esbuild firebase-compat-entry.js --bundle --format=iife --outfile=www/firebase-compat.js
           npx cap add android
+          # Google Play automatic protection requires minSdk 24 or higher.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          candidates=[Path("android/variables.gradle"),Path("android/app/build.gradle")]
+          changed=[]
+          for p in candidates:
+              if not p.exists():
+                  continue
+              s=p.read_text()
+              if re.search(r"minSdkVersion\\s+22",s):
+                  s=re.sub(r"minSdkVersion\\s+22","minSdkVersion 24",s,count=1)
+                  p.write_text(s); changed.append(str(p))
+              elif re.search(r"minSdkVersion\\s*=\\s*22",s):
+                  s=re.sub(r"minSdkVersion\\s*=\\s*22","minSdkVersion = 24",s,count=1)
+                  p.write_text(s); changed.append(str(p))
+          if not changed:
+              for p in candidates:
+                  if p.exists():
+                      print(p, p.read_text()[:5000])
+              raise SystemExit("Could not locate generated Capacitor minSdk 22 setting")
+          print("Raised Android minimum SDK to 24 in:", ", ".join(changed))
+          PY
           python3 - <<'PY'
           from pathlib import Path
           p=Path("android/app/src/main/AndroidManifest.xml")
