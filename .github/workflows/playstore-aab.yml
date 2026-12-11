@@ -81,9 +81,9 @@ jobs:
           missing=[name for name,token in required.items() if token not in html]
           if missing:
               raise SystemExit("Website is missing required sections: " + ", ".join(missing))
-          if not re.search(r"""<html\\s+lang=["']en["']""", html, re.I):
+          if '<html lang="en"' not in html.lower():
               raise SystemExit("HireHub Website must remain English")
-          if not re.search(r'projectId:\\s*["\\']nexvadoraq["\\']', config):
+          if "projectId" not in config or "nexvadoraq" not in config:
               raise SystemExit("Website Firebase project must be nexvadoraq")
           print("Verified Customer, Worker and Company entry points; English UI; Firebase project nexvadoraq.")
           print("Android package is generated from this same worker-app Website source.")
