@@ -322,7 +322,21 @@ jobs:
               raise SystemExit("Release app minimum SDK is not 24")
           if "com.nexvadoraq.app" not in s:
               raise SystemExit("Unexpected Android package ID")
+          # Force the final Android application DSL values after Capacitor generation.
+          # Play Console already consumed versionCode 20; never emit a reused code.
+          build_number=max(24, int(os.environ["BUILD_NUMBER"]))
+          s=p.read_text()
+          if "defaultConfig {" not in s:
+              raise SystemExit("Android defaultConfig block missing")
+          s += "\\n\\n// Explicit Play release overrides\\nandroid {\\n    defaultConfig {\\n        versionCode " + str(build_number) + "\\n        versionName '1.6'\\n        targetSdkVersion 36\\n    }\\n}\\n"
           p.write_text(s)
+          # Verify the effective source configuration before Gradle runs.
+          final=p.read_text()
+          if not re.search(r"versionCode\\s+" + str(build_number) + r"\\b", final):
+              raise SystemExit("Could not enforce unique Play versionCode")
+          if not re.search(r"targetSdkVersion\\s+36\\b", final):
+              raise SystemExit("Could not enforce Target API 36")
+          print(f"Play release overrides: versionCode={build_number}, versionName=1.6, targetSdk=36")
           PY
           # Prefer Google's Maven Central mirror to avoid transient Maven Central HTTP 429 rate limits.
           cat > /tmp/hirehub-maven-mirror.init.gradle <<'GRADLE'
