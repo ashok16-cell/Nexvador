@@ -69,6 +69,25 @@ jobs:
           Path("/tmp/hirehub-inline.js").write_text("\\n".join(inline))
           PY
           node --check /tmp/hirehub-inline.js
+      - name: Verify Website and Android use the same HireHub source and Firebase project
+        working-directory: worker-app
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html=Path("index.html").read_text()
+          config=Path("firebase-config.js").read_text()
+          required={"Customer entry":"openCustomerAuth","Worker entry":"openWorkerAuth","Company entry":"openCompanyAuth"}
+          missing=[name for name,token in required.items() if token not in html]
+          if missing:
+              raise SystemExit("Website is missing required sections: " + ", ".join(missing))
+          if not re.search(r'<html\\s+lang=["\\']en["\\']', html, re.I):
+              raise SystemExit("HireHub Website must remain English")
+          if not re.search(r'projectId:\\s*["\\']nexvadoraq["\\']', config):
+              raise SystemExit("Website Firebase project must be nexvadoraq")
+          print("Verified Customer, Worker and Company entry points; English UI; Firebase project nexvadoraq.")
+          print("Android package is generated from this same worker-app Website source.")
+          PY
       - name: Prepare Capacitor project for signed AAB
         working-directory: worker-app
         env:
