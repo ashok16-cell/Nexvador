@@ -5,6 +5,10 @@ on:
   push:
     branches: [main]
     paths:
+      - 'worker-app/**'
+      - 'functions/**'
+      - 'firestore.rules'
+      - 'storage.rules'
       - '.github/workflows/playstore-aab.yml'
 concurrency:
   group: nexvadoraq-playstore-aab
@@ -309,6 +313,12 @@ jobs:
           import re
           s,n=re.subn(r"versionCode\s+\d+", "versionCode " + os.environ["BUILD_NUMBER"], s, count=1)
           if n != 1: raise SystemExit("Could not set Android versionCode")
+          s,n=re.subn(r"versionName\s+['\"][^'\"]+['\"]", "versionName '1.6'", s, count=1)
+          if n != 1: raise SystemExit("Could not set Android versionName")
+          if "minSdkVersion 24" not in s and "minSdkVersion = 24" not in s and "minSdk 24" not in s:
+              raise SystemExit("Release app minimum SDK is not 24")
+          if "com.nexvadoraq.app" not in s:
+              raise SystemExit("Unexpected Android package ID")
           p.write_text(s)
           PY
           # Prefer Google's Maven Central mirror to avoid transient Maven Central HTTP 429 rate limits.
