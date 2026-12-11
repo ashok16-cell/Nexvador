@@ -189,6 +189,21 @@ jobs:
           p.write_text(s)
           PY
           npx cap sync android
+          # Verify the Android app launches the bundled HireHub website locally, not a browser URL.
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          config=json.loads(Path("capacitor.config.json").read_text())
+          if config.get("appId") != "com.nexvadoraq.app":
+              raise SystemExit("Unexpected Android package ID")
+          if config.get("server", {}).get("url"):
+              raise SystemExit("External server.url is forbidden; Android must load bundled assets")
+          if not Path("www/index.html").is_file():
+              raise SystemExit("Bundled HireHub website index.html is missing")
+          if not Path("android/app/src/main/assets/public/index.html").is_file():
+              raise SystemExit("Capacitor local Android website assets were not generated")
+          print("Verified local bundled HireHub assets and package com.nexvadoraq.app")
+          PY
           if [ -z "${GOOGLE_SERVICES_JSON_BASE64:-}" ]; then
             echo "Missing GitHub Actions secret: GOOGLE_SERVICES_JSON_BASE64"
             exit 1
