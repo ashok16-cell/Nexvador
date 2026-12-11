@@ -155,12 +155,12 @@ jobs:
               s=p.read_text()
               original=s
               s=re.sub(r"(minSdkVersion\s*[= ]\s*)22\b", r"\g<1>24", s)
-              s=re.sub(r"(targetSdkVersion\s*[= ]\s*)\\d+\b", r"\g<1>36", s)
+              s=re.sub(r"(targetSdkVersion\s*[= ]\s*)[0-9]+\b", r"\g<1>36", s)
               if s != original:
                   p.write_text(s); changed.append(str(p))
           variables=Path("android/variables.gradle")
           app=Path("android/app/build.gradle")
-          combined="\\n".join(p.read_text() for p in (variables,app) if p.exists())
+          combined="\n".join(p.read_text() for p in (variables,app) if p.exists())
           if not re.search(r"minSdkVersion\s*[= ]\s*24\b", combined):
               raise SystemExit("Could not enforce Android minSdk 24")
           if not re.search(r"targetSdkVersion\s*[= ]\s*36\b", combined):
