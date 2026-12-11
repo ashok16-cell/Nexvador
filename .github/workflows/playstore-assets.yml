@@ -1,4 +1,5 @@
 name: NEXVADORAQ Play Store Graphics
+# Refresh graphics artifact for the December 2026 Play Console listing.
 on:
   push:
     paths:
