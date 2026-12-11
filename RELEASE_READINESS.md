@@ -1,41 +1,48 @@
 # NEXVADORAQ HireHub — Release Readiness Tracker
-Last reviewed: 7 December 2026 (13:22 UTC)
-Target launch: 25 December 2026
+Last reviewed: 11 December 2026 (06:34 UTC)
+Target launch: 25 December 2026 (target only; not guaranteed)
 
 ## Confirmed completed
-- [x] App testing — confirmed by project owner.
-- [x] Public account-deletion request webpage published. This currently prepares an email request; it does not automatically delete accounts.
-- [x] Play Store listing draft added.
+- [x] Google Play Developer registration and $25 registration fee.
+- [x] Google Play identity verification — Play Console displayed “Your identity has been verified successfully” on 11 December 2026.
+- [x] India tax information — Accepted; submitted 10 December 2026.
+- [x] Play Console app entry created: NEXVADORAQ HireHub.
+- [x] Package name availability confirmed in Play Console: `com.nexvadoraq.app`.
+- [x] App type selected as App; pricing selected as Free; Play App Signing and required declarations accepted during app creation (per owner screenshots).
+- [x] Signed Release AAB workflow #16 completed successfully on 8 December 2026. Artifact: `NEXVADORAQ-HireHub-PlayStore-AAB`. Run: https://github.com/ashok16-cell/Nexvador/actions/runs/47989249893
+- [x] Store listing draft added.
 - [x] Data Safety verification worksheet added.
-- [x] Web app manifest branding updated to NEXVADORAQ HireHub with purple/white theme.
+- [x] Public privacy policy and account-deletion request pages are published.
+- [x] Website deployment succeeded (latest recorded Pages deployment run 1062, 8 December 2026).
 
-## Pending — engineering
-- [x] Implement authenticated account-deletion request intake and Super Admin review workflow (request status only; verified in `functions/index.js`).
-- [ ] Implement and test actual approved account deletion across Firebase Authentication, Firestore documents/subcollections and Firebase Storage, with legal/dispute/fraud retention safeguards. Current review callable does not delete accounts.
-- [ ] Audit privacy policy against the exact release build, SDKs and actual data flows.
-- [ ] Verify generated Android app icon (512x512 PNG) and feature graphic (1024x500) visually and approve final branding. Workflows contain generators; final artwork still needs owner review.
-- [ ] Capture current, genuine app screenshots from the final release build.
-- [ ] Configure GOOGLE_SERVICES_JSON_BASE64 (the four Android signing secrets have been added by the owner) and generate a signed release AAB.
-- [ ] Inspect AAB package ID, version code/name, target SDK, permissions, signing certificate and runtime behavior.
-- [ ] Complete end-to-end release smoke test on the signed build.
+## Pending — Play Console owner actions
+- [ ] Verify phone number(s). Dashboard showed “Verify your phone numbers — Action required” before app creation; completion is not yet confirmed.
+- [ ] Complete Store Listing: app description, app icon, feature graphic, genuine phone screenshots, category, contact details and website.
+- [ ] Complete App Content declarations: Data Safety, App access/reviewer instructions, Ads, Content rating and Target audience.
+- [ ] Upload the existing signed Release AAB to Internal Testing and review Play Console validation results.
+- [ ] Start Closed Testing. This account's dashboard currently shows at least 12 testers opted in and a closed test running for at least 14 days before applying for production access. Current dashboard screenshot showed 0 testers opted in.
+- [ ] Apply for Production access after the account-specific testing requirements are met.
+- [ ] Submit production release for Google review and obtain approval.
 
-## Pending — Play Console / owner action
-- [ ] Confirm Play Developer account, payment and identity verification.
-- [ ] Create/configure Play Console app entry.
-- [ ] Complete Data Safety form based on verified production behavior.
-- [ ] Provide reviewer access instructions and test credentials if login is required.
-- [ ] Complete ads declaration, target audience and content rating.
-- [ ] Check account-specific testing and production access requirements.
-- [ ] Upload AAB, submit for review and obtain approval.
+## Pending — engineering / policy release gates
+- [ ] Implement and test actual approved account deletion across Firebase Authentication, Firestore documents/subcollections and Firebase Storage, with appropriate legal/dispute/fraud retention safeguards. Current request/review flow does not itself erase the account and associated data.
+- [ ] Audit Privacy Policy against the exact signed release AAB, SDKs and actual data flows.
+- [ ] Verify generated app icon (512x512 PNG) and feature graphic (1024x500 PNG) visually before upload.
+- [ ] Capture genuine screenshots from the final release build; do not use mock UI.
+- [ ] Inspect AAB metadata (package ID, version code/name, target SDK, permissions and signing certificate) and perform final signed-build smoke testing, including login, core worker/customer flows, location permission behavior and live push notification delivery.
+- [ ] Complete Data Safety answers only after verifying the production build and SDK behavior.
 
-## Pending — launch
-- [ ] Finalize public launch artwork with correct website URL: https://nexvadoraq.web.app/
-- [ ] Prepare launch posts and publish campaign for 25 December 2026.
+## Existing release materials
+- Store listing draft: `PLAY_STORE_LISTING_DRAFT.md`.
+- Data Safety worksheet: `DATA_SAFETY_AUDIT_WORKSHEET.md` (internal worksheet only; not a completed declaration).
+- Kannada release notes: `PLAY_STORE_RELEASE_KN.md`.
+- Privacy Policy: https://nexvadoraq.web.app/privacy.html
+- Account deletion request page: https://nexvadoraq.web.app/delete-account.html
+- Support: alluashok16@gmail.com
 
-## Latest deployment and build note
-- 7 December 2026: Latest website Pages deployment succeeded (run 47829286072; commit 839a7b375389819b8ff68af736b03e803ed0306c).
-- 7 December 2026: Android QA workflow succeeded; installable debug APK and unsigned AAB were uploaded as artifact `NEXVADORAQ-Android-QA-APK-and-unsigned-AAB` (run 47827803341).
-- Owner screenshot confirmed the four signing secret names: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD. Secret values cannot be inspected. GOOGLE_SERVICES_JSON_BASE64 is not yet confirmed; signed build remains blocked until it is added and validated.
-- QA build is not a signed Play Store release. Check the signed AAB workflow and final smoke test before treating the app as release-ready.
-
-- 7 December 2026: Latest Android QA run 47827829090 completed successfully; JavaScript validation, Capacitor Android setup, debug APK/unsigned AAB build and artifact upload all passed.
+## Important status notes
+- The older 7 December note saying the signed AAB was blocked is superseded by successful signed AAB workflow #16 on 8 December.
+- AAB has been built but has not yet been uploaded to Play Console.
+- The Play Console app entry exists, but the app is not published.
+- The account-specific Closed Testing requirement shown in the user's Play Console is 12 testers opted in and at least 14 days of testing. Follow the live Console requirement if it changes.
+- Play Console account actions, identity/phone verification and declarations must be completed by the account owner. This tracker does not claim those external actions are completed unless evidenced above.
