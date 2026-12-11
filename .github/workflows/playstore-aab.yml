@@ -328,13 +328,13 @@ jobs:
           s=p.read_text()
           if "defaultConfig {" not in s:
               raise SystemExit("Android defaultConfig block missing")
-          s += "\\n\\n// Explicit Play release overrides\\nandroid {\\n    defaultConfig {\\n        versionCode " + str(build_number) + "\\n        versionName '1.6'\\n        targetSdkVersion 36\\n    }\\n}\\n"
+          s += "\n\n// Explicit Play release overrides\nandroid {\n    defaultConfig {\n        versionCode " + str(build_number) + "\n        versionName '1.6'\n        targetSdkVersion 36\n    }\n}\n"
           p.write_text(s)
           # Verify the effective source configuration before Gradle runs.
           final=p.read_text()
-          if not re.search(r"versionCode\\s+" + str(build_number) + r"\\b", final):
+          if not re.search(r"versionCode\s+" + str(build_number) + r"\b", final):
               raise SystemExit("Could not enforce unique Play versionCode")
-          if not re.search(r"targetSdkVersion\\s+36\\b", final):
+          if not re.search(r"targetSdkVersion\s+36\b", final):
               raise SystemExit("Could not enforce Target API 36")
           print(f"Play release overrides: versionCode={build_number}, versionName=1.6, targetSdk=36")
           PY
