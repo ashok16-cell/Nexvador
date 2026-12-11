@@ -379,3 +379,22 @@ jobs:
             worker-app/android/app/build/outputs/bundle/release/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14
+      - name: Build signed Android APK
+        working-directory: worker-app/android
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          ./gradlew --no-daemon --max-workers=2 --stacktrace assembleRelease
+          APK=app/build/outputs/apk/release/app-release.apk
+          test -s "$APK"
+          jarsigner -verify -verbose -certs "$APK"
+          sha256sum "$APK" | tee app/build/outputs/apk/release/SHA256SUMS.txt
+      - name: Upload signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXVADORAQ-HireHub-Android-APK
+          path: |
+            worker-app/android/app/build/outputs/apk/release/app-release.apk
+            worker-app/android/app/build/outputs/apk/release/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
