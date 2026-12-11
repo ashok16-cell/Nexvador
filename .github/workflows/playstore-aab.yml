@@ -324,7 +324,7 @@ jobs:
               raise SystemExit("Unexpected Android package ID")
           # Force the final Android application DSL values after Capacitor generation.
           # Play Console already consumed versionCode 20; never emit a reused code.
-          build_number=max(24, int(os.environ["BUILD_NUMBER"]))
+          build_number=max(26, int(os.environ["BUILD_NUMBER"]))
           s=p.read_text()
           if "defaultConfig {" not in s:
               raise SystemExit("Android defaultConfig block missing")
