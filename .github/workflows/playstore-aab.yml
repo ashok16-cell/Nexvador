@@ -149,11 +149,11 @@ jobs:
               if not p.exists():
                   continue
               s=p.read_text()
-              if re.search(r"minSdkVersion\\s+22",s):
-                  s=re.sub(r"minSdkVersion\\s+22","minSdkVersion 24",s,count=1)
+              if "minSdkVersion = 22" in s:
+                  s=s.replace("minSdkVersion = 22","minSdkVersion = 24",1)
                   p.write_text(s); changed.append(str(p))
-              elif re.search(r"minSdkVersion\\s*=\\s*22",s):
-                  s=re.sub(r"minSdkVersion\\s*=\\s*22","minSdkVersion = 24",s,count=1)
+              elif "minSdkVersion 22" in s:
+                  s=s.replace("minSdkVersion 22","minSdkVersion 24",1)
                   p.write_text(s); changed.append(str(p))
           if not changed:
               for p in candidates:
