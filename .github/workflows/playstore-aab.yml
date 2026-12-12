@@ -114,6 +114,11 @@ jobs:
             "appName": "NEXVADORAQ HireHub",
             "webDir": "www",
             "bundledWebRuntime": false,
+            "server": {
+              "url": "https://nexvadoraq.web.app",
+              "cleartext": false,
+              "allowNavigation": ["nexvadoraq.web.app"]
+            },
             "android": { "useLegacyBridge": true },
             "plugins": { "CapacitorHttp": { "enabled": true } }
           }
@@ -189,20 +194,19 @@ jobs:
           p.write_text(s)
           PY
           npx cap sync android
-          # Verify the Android app launches the bundled HireHub website locally, not a browser URL.
+          # Configure the Android WebView to open the live production HireHub website.
+          # This keeps website pages and content current without rebuilding the AAB for each web update.
           python3 - <<'PY'
           import json
           from pathlib import Path
           config=json.loads(Path("capacitor.config.json").read_text())
           if config.get("appId") != "com.nexvadoraq.app":
               raise SystemExit("Unexpected Android package ID")
-          if config.get("server", {}).get("url"):
-              raise SystemExit("External server.url is forbidden; Android must load bundled assets")
+          if config.get("server", {}).get("url") != "https://nexvadoraq.web.app":
+              raise SystemExit("Android must load the approved live HireHub website")
           if not Path("www/index.html").is_file():
-              raise SystemExit("Bundled HireHub website index.html is missing")
-          if not Path("android/app/src/main/assets/public/index.html").is_file():
-              raise SystemExit("Capacitor local Android website assets were not generated")
-          print("Verified local bundled HireHub assets and package com.nexvadoraq.app")
+              raise SystemExit("HireHub fallback website index.html is missing")
+          print("Verified live website URL and package com.nexvadoraq.app")
           PY
           if [ -z "${GOOGLE_SERVICES_JSON_BASE64:-}" ]; then
             echo "Missing GitHub Actions secret: GOOGLE_SERVICES_JSON_BASE64"
