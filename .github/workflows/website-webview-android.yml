@@ -92,8 +92,10 @@ jobs:
               <uses-permission android:name="android.permission.CAMERA" />
               <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
           """
-          if "android.permission.INTERNET" not in s:
-              s=s.replace("<application", permissions + "\n    <application", 1)
+          for line in permissions.splitlines():
+              line=line.strip()
+              if line.startswith("<uses-permission") and line not in s:
+                  s=s.replace("<application", "    "+line+"\\n    <application", 1)
           p.write_text(s)
           PY
           mkdir -p android/app/src/main/java/com/nexvadoraq/app
@@ -110,19 +112,26 @@ jobs:
           import com.getcapacitor.BridgeActivity;
 
           public class MainActivity extends BridgeActivity {
-              private static final int NOTIFICATION_PERMISSION_REQUEST = 7401;
+              private static final int APP_PERMISSIONS_REQUEST = 7401;
 
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   createHireHubNotificationChannel();
+                  requestAppPermissions();
+              }
+
+              private void requestAppPermissions() {
+                  java.util.ArrayList<String> requested = new java.util.ArrayList<>();
+                  if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED)
+                      requested.add(Manifest.permission.ACCESS_FINE_LOCATION);
+                  if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED)
+                      requested.add(Manifest.permission.ACCESS_COARSE_LOCATION);
                   if (Build.VERSION.SDK_INT >= 33 &&
-                      checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                      ActivityCompat.requestPermissions(
-                          this,
-                          new String[]{Manifest.permission.POST_NOTIFICATIONS},
-                          NOTIFICATION_PERMISSION_REQUEST
-                      );
+                      checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+                      requested.add(Manifest.permission.POST_NOTIFICATIONS);
+                  if (!requested.isEmpty()) {
+                      ActivityCompat.requestPermissions(this, requested.toArray(new String[0]), APP_PERMISSIONS_REQUEST);
                   }
               }
 
@@ -145,8 +154,8 @@ jobs:
           import re
           p=Path("android/app/build.gradle")
           s=p.read_text()
-          s=re.sub(r"versionCode\s+\d+", "versionCode 45", s, count=1)
-          s=re.sub(r"versionName\s+['\"][^'\"]+['\"]", "versionName '1.20'", s, count=1)
+          s=re.sub(r"versionCode\s+\d+", "versionCode 46", s, count=1)
+          s=re.sub(r"versionName\s+['\"][^'\"]+['\"]", "versionName '1.21'", s, count=1)
           if "signingConfigs {" not in s:
               block = """signingConfigs {
                   release {
