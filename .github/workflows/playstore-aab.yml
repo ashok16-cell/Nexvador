@@ -315,7 +315,7 @@ jobs:
           import re
           s,n=re.subn(r"versionCode\s+\d+", "versionCode " + os.environ["BUILD_NUMBER"], s, count=1)
           if n != 1: raise SystemExit("Could not set Android versionCode")
-          s,n=re.subn(r"versionName\s+['\"][^'\"]+['\"]", "versionName '1.24'", s, count=1)
+          s,n=re.subn(r"versionName\s+['\"][^'\"]+['\"]", "versionName '1.25'", s, count=1)
           if n != 1: raise SystemExit("Could not set Android versionName")
           variables=Path("variables.gradle")
           vars_text=variables.read_text() if variables.exists() else ""
@@ -325,7 +325,7 @@ jobs:
               raise SystemExit("Unexpected Android package ID")
           # Force the final Android application DSL values after Capacitor generation.
           # Play Console already consumed versionCode 40; never emit a reused code.
-          build_number=max(49, int(os.environ["BUILD_NUMBER"]))
+          build_number=49 + int(os.environ["BUILD_NUMBER"])
           s=p.read_text()
           if "defaultConfig {" not in s:
               raise SystemExit("Android defaultConfig block missing")
@@ -378,37 +378,5 @@ jobs:
           path: |
             worker-app/android/app/build/outputs/apk/release/app-release.apk
             worker-app/android/app/build/outputs/apk/release/SHA256SUMS.txt
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Convert the exact previously released AAB artifact to a universal APK
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-          mkdir -p /tmp/exact-aab /tmp/bundletool
-          API="https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/16616657968/zip"
-          curl -sS -D /tmp/artifact-headers -o /dev/null -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "$API"
-          URL="$(awk 'BEGIN{IGNORECASE=1} /^location:/ {sub(/\r$/, "", $2); print $2}' /tmp/artifact-headers | tail -n1)"
-          test -n "$URL"
-          curl -L --fail --silent --show-error "$URL" -o /tmp/exact-aab/artifact.zip
-          unzip -q /tmp/exact-aab/artifact.zip -d /tmp/exact-aab/unpacked
-          AAB="$(find /tmp/exact-aab/unpacked -type f -name 'app-release.aab' | head -n1)"
-          test -n "$AAB"
-          echo "$KEYSTORE_BASE64" | base64 --decode > /tmp/upload-keystore.jks
-          curl -L --fail --silent --show-error https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar -o /tmp/bundletool/bundletool.jar
-          java -jar /tmp/bundletool/bundletool.jar build-apks --bundle="$AAB" --output=/tmp/exact-aab/hirehub.apks --mode=universal --ks=/tmp/upload-keystore.jks --ks-pass="pass:$KEYSTORE_PASSWORD" --ks-key-alias="$KEY_ALIAS" --key-pass="pass:$KEY_PASSWORD" --overwrite
-          unzip -p /tmp/exact-aab/hirehub.apks universal.apk > /tmp/exact-aab/NEXVADORAQ-HireHub-from-current-AAB.apk
-          jarsigner -verify -verbose -certs /tmp/exact-aab/NEXVADORAQ-HireHub-from-current-AAB.apk
-          sha256sum /tmp/exact-aab/NEXVADORAQ-HireHub-from-current-AAB.apk
-      - name: Upload APK converted from the exact current AAB
-        uses: actions/upload-artifact@v4
-        with:
-          name: NEXVADORAQ-HireHub-APK-Converted-From-Current-AAB
-          path: /tmp/exact-aab/NEXVADORAQ-HireHub-from-current-AAB.apk
           if-no-files-found: error
           retention-days: 14
