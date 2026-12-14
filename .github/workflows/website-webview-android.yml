@@ -227,7 +227,10 @@ jobs:
           s=p.read_text()
           marker='<meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="hirehub_updates" />'
           if marker not in s:
-              s=s.replace("<application", "<application\n        "+marker, 1)
+              import re
+              m=re.search(r"<application\b[^>]*>", s)
+              if not m: raise SystemExit("AndroidManifest application tag not found")
+              s=s[:m.end()]+"\n        "+marker+s[m.end():]
           p.write_text(s)
           PY
 
