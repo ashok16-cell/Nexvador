@@ -176,7 +176,7 @@ jobs:
           import re
           p=Path("android/app/build.gradle")
           s=p.read_text()
-s=re.sub(r'versionCode\s+\d+', "versionCode 47", s, count=1)
+          s=re.sub(r'versionCode\s+\d+', "versionCode 47", s, count=1)
 s=re.sub(r'versionName\s+[\'"][^\'"]+[\'"]', "versionName '1.22'", s, count=1)
           if "signingConfigs {" not in s:
               block = """signingConfigs {
@@ -220,7 +220,7 @@ s=re.sub(r'versionName\s+[\'"][^\'"]+[\'"]', "versionName '1.22'", s, count=1)
           if "com.google.gms.google-services" not in s:
               s += "\napply plugin: 'com.google.gms.google-services'\n"
           import re
-s=re.sub(r'versionCode\s+\d+', "versionCode 47", s, count=1)
+          s=re.sub(r'versionCode\s+\d+', "versionCode 47", s, count=1)
 s=re.sub(r'versionName\s+[\'"][^\'"]+[\'"]', "versionName '1.22'", s, count=1)
           p.write_text(s)
           p=Path("app/src/main/AndroidManifest.xml")
