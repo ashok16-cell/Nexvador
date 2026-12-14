@@ -129,7 +129,7 @@ jobs:
           ]
           for feature in optional_features:
               if feature not in s:
-                  s=s.replace("<application", feature+"\\n    <application", 1)
+                  s=s.replace("<application", feature+"\n    <application", 1)
           p.write_text(s)
           PY
           mkdir -p android/app/src/main/java/com/nexvadoraq/app
