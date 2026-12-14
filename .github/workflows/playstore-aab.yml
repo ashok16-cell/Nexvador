@@ -324,8 +324,8 @@ jobs:
           if "com.nexvadoraq.app" not in s:
               raise SystemExit("Unexpected Android package ID")
           # Force the final Android application DSL values after Capacitor generation.
-          # Play Console already consumed versionCode 40; never emit a reused code.
-          build_number=50
+          # Keep the requested existing release versionCode 49 and versionName 1.24.
+          build_number=49
           s=p.read_text()
           if "defaultConfig {" not in s:
               raise SystemExit("Android defaultConfig block missing")
