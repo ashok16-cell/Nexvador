@@ -119,9 +119,13 @@ jobs:
               s,n=re.subn(r"(buildTypes\s*\{\s*release\s*\{)", r"\1\n            signingConfig signingConfigs.release", s, count=1)
               if n != 1: raise SystemExit("Could not attach release signing")
           s=re.sub(r"targetSdkVersion\s+\d+", "targetSdkVersion 36", s)
-          s=re.sub(r"minSdkVersion\s+\d+", "minSdkVersion 24", s, count=1)
-          if "minSdkVersion 24" not in s: raise SystemExit("Could not set minSdkVersion 24")
           p.write_text(s)
+          v=Path("android/variables.gradle")
+          if not v.exists(): raise SystemExit("android/variables.gradle not found")
+          vs=v.read_text()
+          vs,n=re.subn(r"minSdkVersion\s*=\s*\d+", "minSdkVersion = 24", vs, count=1)
+          if n != 1: raise SystemExit("Could not set minSdkVersion in variables.gradle")
+          v.write_text(vs)
           PY
 
       - name: Configure release signing
