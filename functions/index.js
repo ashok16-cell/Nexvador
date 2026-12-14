@@ -389,7 +389,7 @@ exports.acceptWorkerBooking = onCall({ region: "asia-south1", memory: "256MiB" }
           const old = oldSnap.exists ? oldSnap.data() || {} : null;
           const oldIds = Array.isArray(old?.acceptedWorkerIds) ? old.acceptedWorkerIds.map(String) : (old?.workerId ? [String(old.workerId)] : []);
           if (old && ["Pending", "Partially Filled", "Confirmed"].includes(String(old.status || "Pending")) && oldIds.includes(uid)) {
-            throw new HttpsError("failed-precondition", "You have already accepted another booking (" + oldId + "). Please try again after it is completed, rejected, or cancelled.");
+            throw new HttpsError("failed-precondition", "You already have an active booking (" + oldId + "). Complete or cancel that booking before accepting another. GPS refresh is not required to accept work.", { stage: "active-booking-lock", activeBookingId: oldId });
           }
         }
       }
