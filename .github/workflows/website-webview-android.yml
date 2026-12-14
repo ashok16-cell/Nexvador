@@ -48,6 +48,8 @@ jobs:
           "$SDKMANAGER" 'platform-tools' 'platforms;android-36' 'build-tools;36.0.0'
 
       - name: Create Capacitor shell that opens the live website
+        env:
+          FIREBASE_SERVICE_ACCOUNT_NEXVADORAQ_HIREHUB: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_NEXVADORAQ_HIREHUB }}
         run: |
           mkdir -p live-website-android
           cd live-website-android
@@ -115,7 +117,7 @@ jobs:
           for line in permissions.splitlines():
               line=line.strip()
               if line.startswith("<uses-permission") and line not in s:
-                  s=s.replace("<application", "    "+line+"\\n    <application", 1)
+                  s=s.replace("<application", "    "+line+"\n    <application", 1)
           p.write_text(s)
           PY
           mkdir -p android/app/src/main/java/com/nexvadoraq/app
@@ -211,21 +213,21 @@ jobs:
           p=Path("build.gradle")
           s=p.read_text()
           if "com.google.gms:google-services" not in s:
-              s=s.replace("dependencies {", "dependencies {\\n        classpath 'com.google.gms:google-services:4.4.2'", 1)
+              s=s.replace("dependencies {", "dependencies {\n        classpath 'com.google.gms:google-services:4.4.2'", 1)
           p.write_text(s)
           p=Path("app/build.gradle")
           s=p.read_text()
           if "com.google.gms.google-services" not in s:
-              s += "\\napply plugin: 'com.google.gms.google-services'\\n"
+              s += "\napply plugin: 'com.google.gms.google-services'\n"
           import re
-          s=re.sub(r"versionCode\\s+\\d+", "versionCode 47", s, count=1)
-          s=re.sub(r"versionName\\s+['\\"][^'\\"]+['\\"]", "versionName '1.22'", s, count=1)
+          s=re.sub(r"versionCode\s+\\d+", "versionCode 47", s, count=1)
+          s=re.sub(r"versionName\s+['\\"][^'\\"]+['\\"]", "versionName '1.22'", s, count=1)
           p.write_text(s)
           p=Path("app/src/main/AndroidManifest.xml")
           s=p.read_text()
           marker='<meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="hirehub_updates" />'
           if marker not in s:
-              s=s.replace("<application", "<application\\n        "+marker, 1)
+              s=s.replace("<application", "<application\n        "+marker, 1)
           p.write_text(s)
           PY
 
