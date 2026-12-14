@@ -61,7 +61,7 @@ jobs:
             "dependencies": {
               "@capacitor/core": "^6.2.0",
               "@capacitor/android": "^6.2.0",
-      "@capacitor/push-notifications": "^6.0.3"
+              "@capacitor/push-notifications": "^6.0.3"
             },
             "devDependencies": { "@capacitor/cli": "^6.2.0" }
           }
@@ -104,7 +104,7 @@ jobs:
           if [ -z "$APP_ID" ]; then echo "Could not register Firebase Android app"; exit 1; fi
           firebase apps:sdkconfig ANDROID "$APP_ID" --project nexvadoraq > android/app/google-services.json
           node -e 'const j=require("./android/app/google-services.json");if(!j.project_info?.project_number||!j.client?.length)process.exit(1);console.log("Firebase Android configuration generated for",j.client[0].client_info.android_client_info.package_name)'
-                    python3 - <<'PY'
+          python3 - <<'PY'
           from pathlib import Path
           p=Path("android/app/src/main/AndroidManifest.xml")
           s=p.read_text()
