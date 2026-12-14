@@ -23,6 +23,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          FIREBASE_SERVICE_ACCOUNT_NEXVADORAQ_HIREHUB: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_NEXVADORAQ_HIREHUB }}
         run: |
           for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
             if [ -z "${!name}" ]; then echo "Missing GitHub Actions secret: $name"; exit 1; fi
@@ -57,7 +58,8 @@ jobs:
             "private": true,
             "dependencies": {
               "@capacitor/core": "^6.2.0",
-              "@capacitor/android": "^6.2.0"
+              "@capacitor/android": "^6.2.0",
+      "@capacitor/push-notifications": "^6.0.3"
             },
             "devDependencies": { "@capacitor/cli": "^6.2.0" }
           }
@@ -82,7 +84,25 @@ jobs:
           npm install
           npx cap add android
           npx cap sync android
-          python3 - <<'PY'
+
+          # Register/reuse the Firebase Android app and generate its native config.
+          if [ -z "${FIREBASE_SERVICE_ACCOUNT_NEXVADORAQ_HIREHUB:-}" ]; then
+            echo "Missing GitHub Actions secret: FIREBASE_SERVICE_ACCOUNT_NEXVADORAQ_HIREHUB"
+            exit 1
+          fi
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_NEXVADORAQ_HIREHUB" > "$RUNNER_TEMP/firebase-service-account.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-service-account.json"
+          npm install --global firebase-tools
+          APPS_JSON="$(firebase apps:list ANDROID --project nexvadoraq --json)"
+          APP_ID="$(printf '%s' "$APPS_JSON" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);const a=(j.result||j).filter(x=>x.platform==="ANDROID" && x.packageName==="com.nexvadoraq.app");if(a.length)process.stdout.write(a[0].appId);});')"
+          if [ -z "$APP_ID" ]; then
+            CREATE_JSON="$(firebase apps:create ANDROID "NEXVADORAQ HireHub" --package-name com.nexvadoraq.app --project nexvadoraq --json)"
+            APP_ID="$(printf '%s' "$CREATE_JSON" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);process.stdout.write((j.result||j).appId||"");});')"
+          fi
+          if [ -z "$APP_ID" ]; then echo "Could not register Firebase Android app"; exit 1; fi
+          firebase apps:sdkconfig ANDROID "$APP_ID" --project nexvadoraq > android/app/google-services.json
+          node -e 'const j=require("./android/app/google-services.json");if(!j.project_info?.project_number||!j.client?.length)process.exit(1);console.log("Firebase Android configuration generated for",j.client[0].client_info.android_client_info.package_name)'
+                    python3 - <<'PY'
           from pathlib import Path
           p=Path("android/app/src/main/AndroidManifest.xml")
           s=p.read_text()
@@ -181,6 +201,32 @@ jobs:
           vs,n=re.subn(r"targetSdkVersion\s*=\s*\d+", "targetSdkVersion = 36", vs, count=1)
           if n != 1: raise SystemExit("Could not set targetSdkVersion in variables.gradle")
           v.write_text(vs)
+          PY
+
+      - name: Configure Google Services Gradle plugin and FCM notification channel
+        working-directory: live-website-android/android
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("build.gradle")
+          s=p.read_text()
+          if "com.google.gms:google-services" not in s:
+              s=s.replace("dependencies {", "dependencies {\\n        classpath 'com.google.gms:google-services:4.4.2'", 1)
+          p.write_text(s)
+          p=Path("app/build.gradle")
+          s=p.read_text()
+          if "com.google.gms.google-services" not in s:
+              s += "\\napply plugin: 'com.google.gms.google-services'\\n"
+          import re
+          s=re.sub(r"versionCode\\s+\\d+", "versionCode 47", s, count=1)
+          s=re.sub(r"versionName\\s+['\\"][^'\\"]+['\\"]", "versionName '1.22'", s, count=1)
+          p.write_text(s)
+          p=Path("app/src/main/AndroidManifest.xml")
+          s=p.read_text()
+          marker='<meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="hirehub_updates" />'
+          if marker not in s:
+              s=s.replace("<application", "<application\\n        "+marker, 1)
+          p.write_text(s)
           PY
 
       - name: Configure release signing
