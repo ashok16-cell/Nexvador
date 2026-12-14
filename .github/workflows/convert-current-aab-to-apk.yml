@@ -1,0 +1,70 @@
+name: Convert exact current HireHub AAB to APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/convert-current-aab-to-apk.yml'
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the exact current AAB artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: NEXVADORAQ-HireHub-PlayStore-AAB
+          run-id: 48973921506
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: input-artifact
+
+      - name: Extract AAB from artifact archive
+        run: |
+          find input-artifact -type f -maxdepth 3 -print
+          AAB="$(find input-artifact -type f -name '*.aab' | head -n 1)"
+          test -n "$AAB"
+          mkdir -p input
+          cp "$AAB" input/current-hirehub.aab
+          sha256sum input/current-hirehub.aab
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Download Bundletool
+        run: |
+          curl -L --fail --retry 3 -o bundletool.jar https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
+
+      - name: Sign and build universal APK directly from the AAB
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > upload-keystore.jks
+          java -jar bundletool.jar build-apks \
+            --bundle=input/current-hirehub.aab \
+            --output=hirehub.apks \
+            --mode=universal \
+            --ks=upload-keystore.jks \
+            --ks-key-alias="$KEY_ALIAS" \
+            --ks-pass="pass:$KEYSTORE_PASSWORD" \
+            --key-pass="pass:$KEY_PASSWORD"
+          unzip -p hirehub.apks universal.apk > NEXVADORAQ-HireHub-from-current-AAB.apk
+          test -s NEXVADORAQ-HireHub-from-current-AAB.apk
+          sha256sum NEXVADORAQ-HireHub-from-current-AAB.apk
+          rm -f upload-keystore.jks
+
+      - name: Upload converted APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXVADORAQ-HireHub-APK-from-current-AAB
+          path: NEXVADORAQ-HireHub-from-current-AAB.apk
+          if-no-files-found: error
