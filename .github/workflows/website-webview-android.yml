@@ -118,6 +118,18 @@ jobs:
               line=line.strip()
               if line.startswith("<uses-permission") and line not in s:
                   s=s.replace("<application", "    "+line+"\n    <application", 1)
+          # Permissions must not make optional device hardware mandatory in Play filtering.
+          optional_features = [
+              '    <uses-feature android:name="android.hardware.camera" android:required="false" />',
+              '    <uses-feature android:name="android.hardware.camera.any" android:required="false" />',
+              '    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />',
+              '    <uses-feature android:name="android.hardware.location" android:required="false" />',
+              '    <uses-feature android:name="android.hardware.location.gps" android:required="false" />',
+              '    <uses-feature android:name="android.hardware.location.network" android:required="false" />',
+          ]
+          for feature in optional_features:
+              if feature not in s:
+                  s=s.replace("<application", feature+"\\n    <application", 1)
           p.write_text(s)
           PY
           mkdir -p android/app/src/main/java/com/nexvadoraq/app
@@ -176,8 +188,8 @@ jobs:
           import re
           p=Path("android/app/build.gradle")
           s=p.read_text()
-          s=re.sub(r'versionCode\s+\d+', "versionCode 47", s, count=1)
-          s=re.sub(r'versionName\s+.*', "versionName '1.22'", s, count=1)
+          s=re.sub(r'versionCode\s+\d+', "versionCode 48", s, count=1)
+          s=re.sub(r'versionName\s+.*', "versionName '1.23'", s, count=1)
           if "signingConfigs {" not in s:
               block = """signingConfigs {
                   release {
@@ -220,8 +232,8 @@ jobs:
           if "com.google.gms.google-services" not in s:
               s += "\napply plugin: 'com.google.gms.google-services'\n"
           import re
-          s=re.sub(r'versionCode\s+\d+', "versionCode 47", s, count=1)
-          s=re.sub(r'versionName\s+.*', "versionName '1.22'", s, count=1)
+          s=re.sub(r'versionCode\s+\d+', "versionCode 48", s, count=1)
+          s=re.sub(r'versionName\s+.*', "versionName '1.23'", s, count=1)
           p.write_text(s)
           p=Path("app/src/main/AndroidManifest.xml")
           s=p.read_text()
