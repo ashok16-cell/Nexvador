@@ -145,8 +145,8 @@ jobs:
           import re
           p=Path("android/app/build.gradle")
           s=p.read_text()
-          s=re.sub(r"versionCode\s+\d+", "versionCode 44", s, count=1)
-          s=re.sub(r"versionName\s+['\"][^'\"]+['\"]", "versionName '1.19'", s, count=1)
+          s=re.sub(r"versionCode\s+\d+", "versionCode 45", s, count=1)
+          s=re.sub(r"versionName\s+['\"][^'\"]+['\"]", "versionName '1.20'", s, count=1)
           if "signingConfigs {" not in s:
               block = """signingConfigs {
                   release {
