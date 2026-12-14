@@ -3,7 +3,7 @@ name: NEXVADORAQ HireHub - Play Store AAB
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, hirehub-v1.25-code50-from-v48-v49]
     paths:
       - 'worker-app/**'
       - 'functions/**'
@@ -315,7 +315,7 @@ jobs:
           import re
           s,n=re.subn(r"versionCode\s+\d+", "versionCode " + os.environ["BUILD_NUMBER"], s, count=1)
           if n != 1: raise SystemExit("Could not set Android versionCode")
-          s,n=re.subn(r"versionName\s+['\"][^'\"]+['\"]", "versionName '1.23'", s, count=1)
+          s,n=re.subn(r"versionName\s+['\"][^'\"]+['\"]", "versionName '1.25'", s, count=1)
           if n != 1: raise SystemExit("Could not set Android versionName")
           variables=Path("variables.gradle")
           vars_text=variables.read_text() if variables.exists() else ""
@@ -325,7 +325,7 @@ jobs:
               raise SystemExit("Unexpected Android package ID")
           # Force the final Android application DSL values after Capacitor generation.
           # Play Console already consumed versionCode 40; never emit a reused code.
-          build_number=max(48, int(os.environ["BUILD_NUMBER"]))
+          build_number=50
           s=p.read_text()
           if "defaultConfig {" not in s:
               raise SystemExit("Android defaultConfig block missing")
