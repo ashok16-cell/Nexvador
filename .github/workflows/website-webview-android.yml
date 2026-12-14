@@ -62,7 +62,8 @@ jobs:
             "devDependencies": { "@capacitor/cli": "^6.2.0" }
           }
           EOF
-          cat > index.html <<'EOF'
+          mkdir -p www
+          cat > www/index.html <<'EOF'
           <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>Opening NEXVADORAQ HireHub…</body></html>
           EOF
           cat > capacitor.config.json <<'EOF'
@@ -100,8 +101,8 @@ jobs:
           import re
           p=Path("android/app/build.gradle")
           s=p.read_text()
-          s=re.sub(r"versionCode\\s+\\d+", "versionCode 41", s, count=1)
-          s=re.sub(r"versionName\\s+['\\"][^'\\"]+['\\"]", "versionName '1.16'", s, count=1)
+          s=re.sub(r"versionCode\s+\d+", "versionCode 41", s, count=1)
+          s=re.sub(r"versionName\s+['\"][^'\"]+['\"]", "versionName '1.16'", s, count=1)
           if "signingConfigs {" not in s:
               block = """signingConfigs {
                   release {
@@ -112,12 +113,12 @@ jobs:
                   }
               }
           """
-              s,n=re.subn(r"(?m)^android\\s*\\{", "android {\\n    "+block, s, count=1)
+              s,n=re.subn(r"(?m)^android\s*\{", "android {\n    "+block, s, count=1)
               if n != 1: raise SystemExit("Could not configure release signing")
           if "signingConfig signingConfigs.release" not in s:
-              s,n=re.subn(r"(buildTypes\\s*\\{\\s*release\\s*\\{)", r"\\1\\n            signingConfig signingConfigs.release", s, count=1)
+              s,n=re.subn(r"(buildTypes\s*\{\s*release\s*\{)", r"\1\n            signingConfig signingConfigs.release", s, count=1)
               if n != 1: raise SystemExit("Could not attach release signing")
-          s=re.sub(r"targetSdkVersion\\s+\\d+", "targetSdkVersion 36", s)
+          s=re.sub(r"targetSdkVersion\s+\d+", "targetSdkVersion 36", s)
           p.write_text(s)
           PY
 
