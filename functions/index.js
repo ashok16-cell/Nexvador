@@ -632,3 +632,65 @@ exports.processApprovedAccountDeletion = onCall(
     }
   }
 );
+
+
+
+// Admin-controlled Refer & Earn. Wallet changes are server-only and auditable.
+const referralCrypto = require("crypto");
+function referralCodeFor(uid){return "NH"+referralCrypto.createHash("sha256").update(String(uid)).digest("hex").slice(0,8).toUpperCase();}
+async function requireHireHubUser(request){
+ const uid=String(request.auth?.uid||"");if(!uid)throw new HttpsError("unauthenticated","Please sign in.");
+ const db=getFirestore(),snap=await db.collection("users").doc(uid).get();
+ if(!snap.exists||snap.data()?.active===false||!["worker","company","customer","admin"].includes(snap.data()?.role))throw new HttpsError("permission-denied","Active HireHub account required.");
+ return {db,uid,user:snap.data()};
+}
+async function requireHireHubSuperAdmin(db,uid){
+ const snap=await db.collection("users").doc(uid).get(),u=snap.data()||{};
+ if(!snap.exists||u.role!=="admin"||u.adminLevel!=="super"||u.active===false)throw new HttpsError("permission-denied","Super Admin access required.");
+}
+exports.getHireHubReferralInfo=onCall({region:"asia-south1"},async request=>{
+ const {db,uid,user}=await requireHireHubUser(request);if(user.role==="admin")throw new HttpsError("permission-denied","Referral accounts are for customers, workers and companies.");
+ const code=referralCodeFor(uid),codeRef=db.collection("hireHubReferralCodes").doc(code);
+ await db.runTransaction(async tx=>{const s=await tx.get(codeRef);if(s.exists&&s.data()?.uid!==uid)throw new HttpsError("already-exists","Referral code collision. Contact support.");if(!s.exists)tx.create(codeRef,{uid,role:user.role,createdAt:require("firebase-admin/firestore").FieldValue.serverTimestamp()});});
+ const [refs,walletSnap]=await Promise.all([db.collection("hireHubReferrals").where("referrerUid","==",uid).limit(100).get(),db.collection("hireHubReferralWallets").doc(uid).get()]);
+ return {code,referrals:refs.docs.map(d=>({referredUid:d.id,...d.data(),referredName:d.data().referredName||"New member"})),wallet:walletSnap.exists?walletSnap.data():{available:0,pending:0,paid:0}};
+});
+exports.applyHireHubReferral=onCall({region:"asia-south1"},async request=>{
+ const {db,uid,user}=await requireHireHubUser(request);if(user.role==="admin")throw new HttpsError("permission-denied","Admin accounts cannot apply referrals.");
+ const code=String(request.data?.code||"").trim().toUpperCase();if(!/^NH[A-F0-9]{8}$/.test(code))throw new HttpsError("invalid-argument","Enter a valid HireHub referral code.");
+ const codeSnap=await db.collection("hireHubReferralCodes").doc(code).get();if(!codeSnap.exists)throw new HttpsError("not-found","Referral code not found.");
+ const referrerUid=String(codeSnap.data()?.uid||"");if(!referrerUid||referrerUid===uid)throw new HttpsError("failed-precondition","Self-referrals are not allowed.");
+ const ref=db.collection("hireHubReferrals").doc(uid);
+ await db.runTransaction(async tx=>{const existing=await tx.get(ref);if(existing.exists)throw new HttpsError("already-exists","A referral code has already been applied to this account.");tx.create(ref,{referrerUid,referredUid:uid,referredName:String(user.name||"").slice(0,100),role:user.role,status:"pending_qualification",rewardAmount:0,createdAt:require("firebase-admin/firestore").FieldValue.serverTimestamp()});});
+ return {status:"pending_qualification"};
+});
+exports.requestHireHubReferralPayout=onCall({region:"asia-south1"},async request=>{
+ const {db,uid,user}=await requireHireHubUser(request);if(user.role==="admin")throw new HttpsError("permission-denied","Not available for Admin accounts.");
+ const amount=Number(request.data?.amount),upiId=String(request.data?.upiId||"").trim();
+ if(!Number.isFinite(amount)||amount<1||amount>100000)throw new HttpsError("invalid-argument","Enter a payout amount between ₹1 and ₹100,000.");
+ if(!/^[A-Za-z0-9._-]{2,256}@[A-Za-z0-9.-]{2,64}$/.test(upiId))throw new HttpsError("invalid-argument","Enter a valid UPI ID.");
+ const wallet=db.collection("hireHubReferralWallets").doc(uid),payout=db.collection("hireHubReferralPayouts").doc();
+ await db.runTransaction(async tx=>{const s=await tx.get(wallet),w=s.data()||{available:0,pending:0,paid:0};if(Number(w.available||0)<amount)throw new HttpsError("failed-precondition","Insufficient available wallet balance.");tx.set(wallet,{available:Number(w.available||0)-amount,pending:Number(w.pending||0)+amount,paid:Number(w.paid||0),updatedAt:require("firebase-admin/firestore").FieldValue.serverTimestamp()},{merge:true});tx.create(payout,{uid,userName:String(user.name||"").slice(0,100),amount,upiId,status:"pending",createdAt:require("firebase-admin/firestore").FieldValue.serverTimestamp()});});
+ return {status:"pending",payoutId:payout.id};
+});
+exports.adminGetHireHubReferralQueue=onCall({region:"asia-south1"},async request=>{
+ const {db,uid}=await requireHireHubUser(request);await requireHireHubSuperAdmin(db,uid);
+ const [r,p]=await Promise.all([db.collection("hireHubReferrals").where("status","==","pending_qualification").limit(200).get(),db.collection("hireHubReferralPayouts").where("status","==","pending").limit(200).get()]);
+ return {referrals:r.docs.map(d=>({referredUid:d.id,...d.data()})),payouts:p.docs.map(d=>({id:d.id,...d.data()}))};
+});
+exports.adminApproveHireHubReferral=onCall({region:"asia-south1"},async request=>{
+ const {db,uid}=await requireHireHubUser(request);await requireHireHubSuperAdmin(db,uid);
+ const referredUid=String(request.data?.referredUid||""),amount=Number(request.data?.amount),note=String(request.data?.note||"").trim();
+ if(!referredUid||!Number.isFinite(amount)||amount<=0||amount>100000||note.length<3||note.length>500)throw new HttpsError("invalid-argument","Valid user, reward amount and review note are required.");
+ const ref=db.collection("hireHubReferrals").doc(referredUid);
+ await db.runTransaction(async tx=>{const s=await tx.get(ref);if(!s.exists||s.data()?.status!=="pending_qualification")throw new HttpsError("failed-precondition","Referral is not awaiting review.");const r=s.data(),wallet=db.collection("hireHubReferralWallets").doc(String(r.referrerUid));const w=await tx.get(wallet),v=w.data()||{available:0,pending:0,paid:0};tx.set(wallet,{available:Number(v.available||0)+amount,pending:Number(v.pending||0),paid:Number(v.paid||0),updatedAt:require("firebase-admin/firestore").FieldValue.serverTimestamp()},{merge:true});tx.update(ref,{status:"approved",rewardAmount:amount,reviewNote:note,reviewedBy:uid,reviewedAt:require("firebase-admin/firestore").FieldValue.serverTimestamp()});tx.create(db.collection("hireHubReferralLedger").doc(),{uid:r.referrerUid,referredUid,amount,type:"referral_reward",createdAt:require("firebase-admin/firestore").FieldValue.serverTimestamp(),approvedBy:uid});});
+ return {status:"approved",amount};
+});
+exports.adminReviewHireHubPayout=onCall({region:"asia-south1"},async request=>{
+ const {db,uid}=await requireHireHubUser(request);await requireHireHubSuperAdmin(db,uid);
+ const payoutId=String(request.data?.payoutId||""),decision=String(request.data?.decision||""),utr=String(request.data?.utr||"").trim(),note=String(request.data?.note||"").trim();
+ if(!payoutId||!["paid","rejected"].includes(decision)||(decision==="paid"&&utr.length<6)||(decision==="rejected"&&note.length<3))throw new HttpsError("invalid-argument","Payout decision requires a UTR or rejection reason.");
+ const ref=db.collection("hireHubReferralPayouts").doc(payoutId);
+ await db.runTransaction(async tx=>{const s=await tx.get(ref);if(!s.exists||s.data()?.status!=="pending")throw new HttpsError("failed-precondition","Payout is not pending.");const p=s.data(),wallet=db.collection("hireHubReferralWallets").doc(String(p.uid)),w=await tx.get(wallet),v=w.data()||{available:0,pending:0,paid:0};const pending=Math.max(0,Number(v.pending||0)-Number(p.amount||0));tx.set(wallet,{available:Number(v.available||0)+(decision==="rejected"?Number(p.amount||0):0),pending,paid:Number(v.paid||0)+(decision==="paid"?Number(p.amount||0):0),updatedAt:require("firebase-admin/firestore").FieldValue.serverTimestamp()},{merge:true});tx.update(ref,{status:decision,utr:decision==="paid"?utr:"",reviewNote:decision==="rejected"?note:"",reviewedBy:uid,reviewedAt:require("firebase-admin/firestore").FieldValue.serverTimestamp()});});
+ return {status:decision};
+});
