@@ -8,6 +8,20 @@ const { getStorage } = require("firebase-admin/storage");
 
 initializeApp();
 
+function englishPushText(notification, field) {
+  const value = String(notification?.[field] || "");
+  if (!/[\\u0C80-\\u0CFF]/.test(value)) return value;
+  const type = String(notification?.eventType || "");
+  if (field === "title") {
+    if (type === "job_posted") return "New job opportunity available";
+    if (type === "nearby_booking") return "New nearby work booking";
+    return "NEXVADORAQ HireHub update";
+  }
+  if (type === "job_posted") return "A new job is available near you. Open HireHub to view the details and apply.";
+  if (type === "nearby_booking") return "A new work booking is available nearby. Open HireHub to review and accept.";
+  return "You have a new update. Open HireHub to view the details.";
+}
+
 exports.sendHireHubPush = onDocumentCreated(
   { document: "notifications/{notificationId}", region: "asia-south1" },
   async (event) => {
@@ -41,8 +55,8 @@ exports.sendHireHubPush = onDocumentCreated(
     const result = await getMessaging().sendEachForMulticast({
       tokens: unique.map(x => x.token),
       notification: {
-        title: String(notification.title || "NEXVADORAQ HireHub").slice(0, 120),
-        body: String(notification.message || "You have a new update.").slice(0, 300)
+        title: englishPushText(notification, "title").slice(0, 120),
+        body: englishPushText(notification, "message").slice(0, 300)
       },
       data: {
         notificationId: String(event.params.notificationId),
