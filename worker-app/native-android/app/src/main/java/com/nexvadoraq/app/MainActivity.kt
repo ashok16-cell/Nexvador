@@ -8,6 +8,10 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.net.Uri
+import android.webkit.ValueCallback
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
 import android.widget.FrameLayout
 import android.widget.ProgressBar
 import androidx.activity.ComponentActivity
@@ -15,6 +19,8 @@ import androidx.activity.OnBackPressedCallback
 
 class MainActivity : ComponentActivity() {
     private lateinit var webView: WebView
+    private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private lateinit var resumePickerLauncher: ActivityResultLauncher<String>
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -22,6 +28,11 @@ class MainActivity : ComponentActivity() {
 
         window.statusBarColor = Color.rgb(9, 43, 58)
         window.navigationBarColor = Color.rgb(9, 43, 58)
+
+        resumePickerLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            filePathCallback?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
+            filePathCallback = null
+        }
 
         val container = FrameLayout(this)
         webView = WebView(this).apply {
@@ -42,7 +53,18 @@ class MainActivity : ComponentActivity() {
                     return url.scheme != "https" && url.scheme != "http"
                 }
             }
-            webChromeClient = WebChromeClient()
+            webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(
+                    webView: WebView?,
+                    filePathCallback: ValueCallback<Array<Uri>>?,
+                    fileChooserParams: FileChooserParams?
+                ): Boolean {
+                    this@MainActivity.filePathCallback?.onReceiveValue(null)
+                    this@MainActivity.filePathCallback = filePathCallback
+                    resumePickerLauncher.launch("*/*")
+                    return true
+                }
+            }
         }
 
         val progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal)
@@ -56,6 +78,12 @@ class MainActivity : ComponentActivity() {
             override fun onProgressChanged(view: WebView?, newProgress: Int) {
                 progress.progress = newProgress
                 progress.visibility = if (newProgress >= 100) View.GONE else View.VISIBLE
+            }
+            override fun onShowFileChooser(view: WebView?, callback: ValueCallback<Array<Uri>>?, params: FileChooserParams?): Boolean {
+                filePathCallback?.onReceiveValue(null)
+                filePathCallback = callback
+                resumePickerLauncher.launch("*/*")
+                return true
             }
         }
 
