@@ -25,6 +25,21 @@ service firebase.storage {
       allow delete: if signedInOwner(uid);
     }
 
+    // Private resumes: only the owning signed-in job seeker can read/write/delete.
+    match /resumes/{uid}/{fileName} {
+      allow read: if signedInOwner(uid);
+      allow create, update: if signedInOwner(uid)
+        && request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType in [
+          'application/pdf',
+          'application/msword',
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        ];
+      allow delete: if signedInOwner(uid);
+    }
+
     // Deny every unlisted storage path by default.
     match /{allPaths=**} {
       allow read, write: if false;
