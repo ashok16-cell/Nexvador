@@ -649,11 +649,23 @@ async function requireHireHubSuperAdmin(db,uid){
  if(!snap.exists||u.role!=="admin"||u.adminLevel!=="super"||u.active===false)throw new HttpsError("permission-denied","Super Admin access required.");
 }
 exports.getHireHubReferralInfo=onCall({region:"asia-south1"},async request=>{
- const {db,uid,user}=await requireHireHubUser(request);if(user.role==="admin")throw new HttpsError("permission-denied","Referral accounts are for customers, workers and companies.");
- const code=referralCodeFor(uid),codeRef=db.collection("hireHubReferralCodes").doc(code);
- await db.runTransaction(async tx=>{const s=await tx.get(codeRef);if(s.exists&&s.data()?.uid!==uid)throw new HttpsError("already-exists","Referral code collision. Contact support.");if(!s.exists)tx.create(codeRef,{uid,role:user.role,createdAt:require("firebase-admin/firestore").FieldValue.serverTimestamp()});});
- const [refs,walletSnap]=await Promise.all([db.collection("hireHubReferrals").where("referrerUid","==",uid).limit(100).get(),db.collection("hireHubReferralWallets").doc(uid).get()]);
- return {code,referrals:refs.docs.map(d=>({referredUid:d.id,...d.data(),referredName:d.data().referredName||"New member"})),wallet:walletSnap.exists?walletSnap.data():{available:0,pending:0,paid:0}};
+ const {db,uid,user}=await requireHireHubUser(request);
+ if(user.role==="admin")throw new HttpsError("permission-denied","Referral accounts are for customers, workers and companies.");
+ try{
+  const code=referralCodeFor(uid),codeRef=db.collection("hireHubReferralCodes").doc(code);
+  const existing=await codeRef.get();
+  if(existing.exists&&existing.data()?.uid!==uid)throw new HttpsError("already-exists","Referral code collision. Contact support.");
+  if(!existing.exists)await codeRef.create({uid,role:user.role,createdAt:require("firebase-admin/firestore").FieldValue.serverTimestamp()});
+  const [refs,walletSnap]=await Promise.all([
+   db.collection("hireHubReferrals").where("referrerUid","==",uid).limit(100).get(),
+   db.collection("hireHubReferralWallets").doc(uid).get()
+  ]);
+  return {code,referrals:refs.docs.map(d=>({referredUid:d.id,...d.data(),referredName:d.data().referredName||"New member"})),wallet:walletSnap.exists?walletSnap.data():{available:0,pending:0,paid:0}};
+ }catch(error){
+  console.error("getHireHubReferralInfo failed",{uid,code:error?.code,message:error?.message,stack:error?.stack});
+  if(error instanceof HttpsError)throw error;
+  throw new HttpsError("internal","Referral account could not be loaded. Please retry or contact support.");
+ }
 });
 exports.applyHireHubReferral=onCall({region:"asia-south1"},async request=>{
  const {db,uid,user}=await requireHireHubUser(request);if(user.role==="admin")throw new HttpsError("permission-denied","Admin accounts cannot apply referrals.");
