@@ -451,6 +451,43 @@ input::placeholder,textarea::placeholder{color:#96a1b2!important}select option{b
 @media(max-width:380px){#dashboardOverview{grid-template-columns:1fr 1fr!important}.dash-stat strong{font-size:21px!important}.portal-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+
+/* SOFT GREY FINAL PALETTE — neutral, calm, premium */
+:root{
+ --hh-bg:#f1f2f4;--hh-bg2:#e9ebee;--hh-panel:#ffffff;--hh-panel2:#f7f8f9;
+ --hh-line:#e1e3e6;--hh-text:#25282d;--hh-muted:#747981;
+ --hh-blue:#555d68;--hh-blue2:#737b86;--hh-violet:#777d86;--hh-green:#477b68;
+ --hh-shadow:0 7px 24px rgba(34,39,45,.055);--hh-radius:16px
+}
+body{background:#f1f2f4!important;color:#25282d!important}
+.top{background:rgba(255,255,255,.97)!important;border-bottom:1px solid #e1e3e6!important}
+#dash>.brand,.portal-heading,.portal-promo,#panel .hero{
+ background:linear-gradient(120deg,#f5f6f7,#e9ebee)!important;
+ border:1px solid #e0e2e5!important;color:#30343a!important;box-shadow:none!important
+}
+#dash>.brand small,.portal-heading p,.portal-promo h2,.portal-promo p,
+.portal-promo .promo-kicker,.portal-promo .promo-points,#panel .hero h2,
+#panel .hero h3,#panel .hero p{color:#62676f!important}
+.portal-heading h1,.portal-role h2,#panel .hero h2{color:#292d33!important}
+.portal-heading h1 span,.portal-promo h2 span{color:#555d68!important}
+button.primary,.primary,#panel .primary{
+ background:linear-gradient(110deg,#515861,#707781)!important;
+ color:#fff!important;border:1px solid #515861!important;
+ box-shadow:0 4px 12px rgba(50,56,64,.14)!important
+}
+button.primary:hover,.primary:hover,#panel .primary:hover{background:#424850!important}
+.pill,.portal-brandmark,.portal-icon,.maplink{
+ background:#eceef0!important;color:#50565e!important;border:1px solid #dfe2e5!important
+}
+#nav .tab.active{background:#e8eaed!important;color:#343a42!important;border-color:#d8dce0!important}
+#nav .tab{background:#f5f6f7!important;color:#626a73!important;border-color:#e8eaed!important}
+.notice,.dash-welcome{background:#f0f2f3!important;color:#515860!important;border-color:#dfe2e5!important}
+#panel a,footer a{color:#505963!important}
+.field input:focus,.field select:focus,.field textarea:focus,input:focus,select:focus,textarea:focus{border-color:#aeb4bb!important;box-shadow:0 0 0 3px rgba(120,128,138,.10)!important}
+.portal-shortcuts>div{background:#fff!important}
+.dash-stat strong{color:#292d33!important}
+
 </style>
 </head><body><header class="top"><div class="row" style="margin:0"><div class="brand"><img src="./icons/brand-logo.svg" alt="NEXVADORAQ HireHub" style="display:block;width:min(260px,58vw);height:auto;max-height:66px;object-fit:contain;object-position:left center"></div><div class="language-control" style="display:flex;align-items:center;gap:7px;color:#fff;font-size:13px;font-weight:700"><label for="appLanguage">Language</label><select id="appLanguage" aria-label="Select language" onchange="setAppLanguage(this.value)" style="padding:9px 10px;border-radius:9px;border:1px solid #b7d1d8;background:#fff;color:#173744;font:inherit"><option value="en">English</option><option value="kn">ಕನ್ನಡ</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option></select></div></div></header><main class="wrap">
 <section id="landing" class="portal-home">
