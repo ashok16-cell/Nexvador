@@ -595,6 +595,12 @@ input,select,textarea,.field input,.field select,.field textarea,#panel input,#p
 @media(max-width:899px){#dash{display:flex!important;flex-direction:column!important}#dash>.brand,#dash>.row,#dashboardOverview,#nav,#panel{width:100%!important}#nav{position:sticky;top:0;z-index:35;display:flex!important;flex-direction:row!important;overflow-x:auto!important;white-space:nowrap;scrollbar-width:thin;padding:8px!important}#nav button{flex:0 0 auto!important;min-height:40px!important;padding:9px 12px!important}#nav button:before{width:auto;min-width:18px}#dashboardOverview{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:560px){.wrap{padding:12px!important}.top{padding:10px 12px!important}.top .brand img{max-height:46px!important;max-width:180px!important}#dash>.brand{padding:15px!important}#dash>.row{padding:13px!important}.dash-stat{padding:12px!important;min-height:82px}.dash-stat strong{font-size:23px!important}#panel .card,#panel .job{padding:14px!important}.portal-heading{padding:17px!important}.portal-promo{border-radius:18px!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Fix: keep the signed-in dashboard completely hidden on the public homepage.
+   #dash has a dashboard layout rule with display:...!important, so the generic
+   .hidden utility alone cannot hide it. This preserves the existing login flow. */
+#dash.hidden{display:none!important}
 </style>
 </head><body><header class="top"><div class="row" style="margin:0"><div class="brand"><img src="./icons/brand-logo.svg" alt="NEXVADORAQ HireHub" style="display:block;width:min(260px,58vw);height:auto;max-height:66px;object-fit:contain;object-position:left center"></div><div class="language-control" style="display:flex;align-items:center;gap:7px;color:#fff;font-size:13px;font-weight:700"><label for="appLanguage">Language</label><select id="appLanguage" aria-label="Select language" onchange="setAppLanguage(this.value)" style="padding:9px 10px;border-radius:9px;border:1px solid #b7d1d8;background:#fff;color:#173744;font:inherit"><option value="en">English</option><option value="kn">ಕನ್ನಡ</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option></select></div></div></header><main class="wrap">
 <section id="landing" class="portal-home">
