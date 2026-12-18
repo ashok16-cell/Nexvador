@@ -695,6 +695,49 @@ body{background:linear-gradient(180deg,#f8f9fd 0%,#f1f3fa 100%)!important;color:
  .portal-shortcuts span{font-size:8px!important}
 }
 </style>
+
+<style id="hh-mobile-header-hero-correction">
+/* Correct mobile header and hero proportions only; preserve app behavior. */
+header.top>.row{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:10px!important;min-height:54px!important;width:100%!important}
+header.top .brand{flex:0 1 auto!important;min-width:0!important}
+header.top .brand img{display:block!important;width:118px!important;max-width:42vw!important;height:auto!important;max-height:48px!important;object-fit:contain!important;object-position:left center!important}
+header.top .language-control{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;flex:0 0 auto!important;gap:7px!important;font-size:12px!important;white-space:nowrap!important}
+header.top .language-control label{display:inline!important;font-size:12px!important}
+header.top .language-control select{width:auto!important;min-width:90px!important;max-width:118px!important;padding:8px 10px!important;border-radius:9px!important;font-size:13px!important;line-height:1.2!important}
+@media(max-width:760px){
+ header.top{padding:8px 13px!important}
+ header.top>.row{min-height:48px!important}
+ header.top .brand img{width:102px!important;max-width:38vw!important;max-height:42px!important}
+ header.top .language-control{gap:6px!important;font-size:11px!important}
+ header.top .language-control label{display:inline!important;font-size:11px!important}
+ header.top .language-control select{min-width:86px!important;max-width:105px!important;padding:7px 9px!important;font-size:12px!important;border-radius:9px!important}
+ #landing.portal-home{margin:12px auto 24px!important;padding:0!important}
+ #landing.portal-home .portal-promo{display:grid!important;grid-template-columns:minmax(0,1fr) 86px!important;align-items:center!important;gap:7px!important;min-height:0!important;padding:18px 14px!important;margin:0 0 14px!important;border-radius:18px!important}
+ #landing.portal-home .promo-copy{min-width:0!important;max-width:none!important}
+ #landing.portal-home .promo-kicker{font-size:8px!important;letter-spacing:1px!important;line-height:1.35!important}
+ #landing.portal-home .promo-copy h2{font-size:23px!important;line-height:1.12!important;letter-spacing:-.45px!important;margin:9px 0!important}
+ #landing.portal-home .promo-copy h2 span{display:inline!important}
+ #landing.portal-home .promo-copy p{font-size:12px!important;line-height:1.45!important;margin:0 0 10px!important}
+ #landing.portal-home .promo-points{gap:5px 8px!important}
+ #landing.portal-home .promo-points span{font-size:9px!important;line-height:1.3!important;white-space:normal!important}
+ #landing.portal-home .promo-art{width:86px!important;min-width:86px!important;min-height:105px!important}
+ #landing.portal-home .art-orbit{width:104px!important;height:104px!important}
+ #landing.portal-home .art-person{width:31px!important;height:61px!important;bottom:7px!important;font-size:13px!important;border-width:1px!important}
+ #landing.portal-home .person-one{left:2%!important}
+ #landing.portal-home .person-two{left:32%!important;width:39px!important;height:78px!important}
+ #landing.portal-home .person-three{right:0!important}
+ #landing.portal-home .art-caption{font-size:6px!important;letter-spacing:.5px!important;right:0!important}
+}
+@media(max-width:380px){
+ header.top .brand img{width:88px!important;max-width:34vw!important}
+ header.top .language-control label{font-size:10px!important}
+ header.top .language-control select{min-width:80px!important;max-width:92px!important;font-size:11px!important}
+ #landing.portal-home .portal-promo{grid-template-columns:minmax(0,1fr) 72px!important;padding:16px 12px!important;gap:5px!important}
+ #landing.portal-home .promo-copy h2{font-size:21px!important}
+ #landing.portal-home .promo-art{width:72px!important;min-width:72px!important}
+ #landing.portal-home .promo-kicker{font-size:7px!important}
+}
+</style>
 </head><body><header class="top"><div class="row" style="margin:0"><div class="brand"><img src="./icons/brand-logo.svg" alt="NEXVADORAQ HireHub" style="display:block;width:min(260px,58vw);height:auto;max-height:66px;object-fit:contain;object-position:left center"></div><div class="language-control" style="display:flex;align-items:center;gap:7px;color:#fff;font-size:13px;font-weight:700"><label for="appLanguage">Language</label><select id="appLanguage" aria-label="Select language" onchange="setAppLanguage(this.value)" style="padding:9px 10px;border-radius:9px;border:1px solid #b7d1d8;background:#fff;color:#173744;font:inherit"><option value="en">English</option><option value="kn">ಕನ್ನಡ</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option></select></div></div></header><main class="wrap">
 <section id="landing" class="portal-home">
  <div class="portal-heading"><div><h1>NEXVADORAQ <span>HIREHUB</span></h1><p>Select your account to continue</p></div></div>
