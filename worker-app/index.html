@@ -2007,4 +2007,16 @@ window.authOpen=authOpen;window.authOpenAdmin=authOpenAdmin;window.closeAuth=clo
 [['openCustomerAuth','customer'],['openWorkerAuth','worker'],['openCompanyAuth','company']].forEach(([id,r])=>{const el=document.getElementById(id);if(el&&!el.dataset.bound){el.dataset.bound='1';el.addEventListener('click',e=>{e.preventDefault();authOpen(r);document.getElementById('auth').scrollIntoView({behavior:'smooth',block:'start'})})}});
 // Website keeps its offline service worker. The Android APK uses its freshly bundled website files directly, avoiding stale WebView service-worker caches after an app update.
 if('serviceWorker' in navigator && location.protocol==='https:' && !window.Capacitor?.isNativePlatform?.()){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'})}).catch(err=>console.warn('Offline app setup unavailable:',err.message)))}
-</script></body></html>
+</script>
+<style id="nexvadoraq-whatsapp-support-style">
+#nexvadoraq-whatsapp-support{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:2147483000;width:58px;height:58px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#25D366;color:#fff;box-shadow:0 5px 18px rgba(0,0,0,.24);text-decoration:none;border:2px solid rgba(255,255,255,.9);transition:transform .18s ease,box-shadow .18s ease}
+#nexvadoraq-whatsapp-support:hover,#nexvadoraq-whatsapp-support:focus-visible{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.3);outline:3px solid rgba(37,211,102,.25);outline-offset:3px}
+#nexvadoraq-whatsapp-support svg{width:32px;height:32px;display:block;fill:currentColor}
+#nexvadoraq-whatsapp-support .wa-label{position:absolute;right:68px;white-space:nowrap;background:#fff;color:#173744;padding:7px 11px;border-radius:10px;font:600 12px/1.2 system-ui,sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.12)}
+@media(max-width:480px){#nexvadoraq-whatsapp-support{right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:54px;height:54px}}
+</style>
+<a id="nexvadoraq-whatsapp-support" href="https://wa.me/919148681120?text=Hello%20NEXVADORAQ%20HireHub%2C%20I%20need%20support." target="_blank" rel="noopener noreferrer" aria-label="Chat with NEXVADORAQ HireHub support on WhatsApp" title="WhatsApp Support">
+  <span class="wa-label" aria-hidden="true">WhatsApp Support</span>
+  <svg viewBox="0 0 32 32" role="img" aria-hidden="true"><path d="M16.02 3.2C9.02 3.2 3.33 8.85 3.33 15.82c0 2.23.59 4.41 1.72 6.32L3.2 28.8l6.84-1.79a12.8 12.8 0 0 0 5.97 1.48h.01c6.99 0 12.68-5.66 12.68-12.63 0-3.38-1.32-6.56-3.72-8.95a12.6 12.6 0 0 0-8.96-3.71Zm0 23.13h-.01a10.6 10.6 0 0 1-5.4-1.48l-.39-.23-4.06 1.06 1.08-3.95-.25-.41a10.5 10.5 0 0 1-1.62-5.5c0-5.88 4.79-10.66 10.68-10.66 2.85 0 5.53 1.11 7.54 3.12a10.58 10.58 0 0 1 3.13 7.54c0 5.88-4.79 10.66-10.7 10.66Zm5.86-7.98c-.32-.16-1.9-.94-2.2-1.05-.3-.11-.51-.16-.73.16-.22.32-.84 1.05-1.03 1.27-.19.21-.38.24-.7.08-.32-.16-1.36-.5-2.59-1.6-.96-.85-1.61-1.9-1.8-2.22-.19-.32-.02-.49.14-.65.14-.14.32-.38.48-.57.16-.19.21-.32.32-.54.11-.21.05-.4-.03-.56-.08-.16-.73-1.75-1-2.4-.26-.63-.53-.55-.73-.56h-.62c-.22 0-.57.08-.86.4-.3.32-1.13 1.1-1.13 2.67 0 1.58 1.16 3.1 1.32 3.31.16.22 2.28 3.48 5.52 4.88.77.33 1.37.53 1.84.68.77.24 1.47.21 2.02.13.62-.09 1.9-.78 2.17-1.53.27-.75.27-1.39.19-1.53-.08-.13-.3-.21-.62-.37Z"/></svg>
+</a>
+</body></html>
