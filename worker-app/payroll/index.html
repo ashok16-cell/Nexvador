@@ -84,7 +84,8 @@ const roleAccess={
  "Payroll Operations":["overview","employees","attendance","calculator","runs","reports","payslips"],
  "Employee Self-Service":["overview","leave","payslips"]
 };
-let payrollRole=null;\nfunction canAccess(p){return !!payrollRole && (roleAccess[payrollRole]||[]).includes(p)}
+let payrollRole=null;
+function canAccess(p){return !!payrollRole && (roleAccess[payrollRole]||[]).includes(p)}
 function applyRole(){document.querySelectorAll('#nav button[data-page]').forEach(b=>{const allowed=(roleAccess[payrollRole]||[]).includes(b.dataset.page);b.style.display=allowed?'block':'none'});}
 
 function addCompany(){const n=prompt('Demo company name?');if(!n)return;const tr=document.createElement('tr');tr.innerHTML='<td>NX-DEMO</td><td></td><td>Trial</td><td>0</td><td><span class="status">Demo</span></td>';tr.children[1].textContent=n;document.getElementById('companyRows').appendChild(tr)}
