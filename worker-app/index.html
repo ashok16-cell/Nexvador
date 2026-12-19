@@ -1180,7 +1180,7 @@ function renderDashboardOverview(){
   const apps=(d.apps||[]).filter(x=>x.worker===me.id||x.workerId===me.id),requests=(d.workerBookings||[]).filter(x=>x.workerId===me.id||(Array.isArray(x.acceptedWorkerIds)&&x.acceptedWorkerIds.includes(me.id)));
   stats=[['Job Applications',apps.length,'Your Job Applications'],['Accepted Work',requests.length,'Accepted Work'],['Open Jobs',(d.jobs||[]).filter(x=>x.status==='published').length,'Open Jobs'],['Notifications',(d.notifications||[]).filter(x=>(x.recipientId===me.id&&!x.read)||(me.role==='admin'&&x.audience==='admins'&&!(x.readBy||[]).includes(me.id))).length,'New Messages']];
  }
- box.innerHTML='<div class="dash-welcome">Welcome back, '+esc(me.name||'User')+' — Your NEXVADORAQ Dashboard</div>'+stats.map(x=>'<div class="dash-stat"><span>'+esc(x[0])+'</span><strong>'+esc(x[1])+'</strong><small>'+esc(x[2])+'</small></div>').join('');
+ box.innerHTML=stats.map(x=>'<div class="dash-stat"><span>'+esc(x[0])+'</span><strong>'+esc(x[1])+'</strong><small>'+esc(x[2])+'</small></div>').join('');
 }
 function watchCompanyBookingTracking(rows){
  if(window.companyBookingTrackUnsubs){window.companyBookingTrackUnsubs.forEach(fn=>{try{fn()}catch(_){}})}
