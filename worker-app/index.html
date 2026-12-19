@@ -1109,6 +1109,7 @@ const authForm=document.getElementById('authForm');if(authForm)authForm.onsubmit
    }catch(notifyError){console.warn('Super Admin registration notification could not be saved:',notifyError);}
    me={id:user.uid,...profile};localStorage.setItem(SK,user.uid);enter();
    const pendingRole=profile.role;
+   if(pendingRole==='company'){setAuthStage('Opening Company HR Payroll');setTimeout(()=>{window.location.assign('/payroll/');},700);}
    callHireHubApi('getOrCreateHireHubDisplayId',{newAccount:true}).then(async idResult=>{
     const assigned=String(idResult?.displayId||'');
     const prefix=pendingRole==='worker'?'1':pendingRole==='company'?'2':pendingRole==='customer'?'3':'';
