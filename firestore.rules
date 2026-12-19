@@ -167,6 +167,12 @@ match /workerBookings/{id}{
    allow read:if admin()||staffCan('users');
    allow create,update,delete:if false;
   }
+  // Payroll accounts: users may read only their own role record; only an existing Super Admin can provision or change roles.
+  match /payrollUsers/{uid}{
+   allow read:if signedIn()&&request.auth.uid==uid||admin();
+   allow create,update:if admin()&&request.resource.data.role in ['Super Admin','Company HR','Payroll Operations','Employee Self-Service']&&request.resource.data.active is bool&&request.resource.data.keys().hasOnly(['role','active','companyId','email','displayName','createdAt','updatedAt']);
+   allow delete:if admin();
+  }
   match /{document=**}{allow read,write:if false;}
  }
 }
