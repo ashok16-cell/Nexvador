@@ -40,6 +40,18 @@ service firebase.storage {
       allow delete: if signedInOwner(uid);
     }
 
+    // Private salary PDFs, accessible only to the linked company and worker after approval.
+    match /salarySlips/{companyId}/{workerId}/{fileName} {
+      function approvedLink() {
+        return firestore.exists(/databases/(default)/documents/hireCompanyWorkerLinks/$(companyId + '_' + workerId))
+          && firestore.get(/databases/(default)/documents/hireCompanyWorkerLinks/$(companyId + '_' + workerId)).data.status == 'accepted';
+      }
+      allow read: if request.auth != null && (request.auth.uid == companyId || request.auth.uid == workerId) && approvedLink();
+      allow create, update: if request.auth != null && request.auth.uid == companyId && approvedLink()
+        && request.resource != null && request.resource.size > 0 && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType == 'application/pdf' && fileName.matches('[A-Za-z0-9_-]+[.]pdf');
+      allow delete: if request.auth != null && request.auth.uid == companyId && approvedLink();
+    }
     // Deny every unlisted storage path by default.
     match /{allPaths=**} {
       allow read, write: if false;
