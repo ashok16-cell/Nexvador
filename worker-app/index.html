@@ -2035,7 +2035,7 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !window.Capac
  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
  const launch=document.createElement('button');launch.id='hh0-launch';launch.type='button';launch.textContent='✦ Free HireHub Assistant';
  const panel=document.createElement('section');panel.id='hh0-panel';panel.hidden=true;panel.setAttribute('aria-label','HireHub free assistant');
- panel.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><h3>HireHub Smart Assistant</h3><button type="button" id="hh0-close" aria-label="Close">✕</button></div><p>ಉಚಿತ smart tools · No paid API · Booking ಅಥವಾ hiring ಸ್ವಯಂಚಾಲಿತವಾಗಿ confirm ಆಗುವುದಿಲ್ಲ.</p><div class="hh0-tabs"><button data-tab="hire">Hire Help</button><button data-tab="match">Worker Match</button><button data-tab="hr">HR Resume</button><button data-tab="voice">Voice</button><button data-tab="admin">Admin Report</button></div><div id="hh0-content"></div><div class="hh0-out" id="hh0-result" aria-live="polite">ಒಂದು tool ಆಯ್ಕೆಮಾಡಿ.</div>';
+ panel.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><h3>HireHub Smart Assistant</h3><button type="button" id="hh0-close" aria-label="Close">✕</button></div><p>ಉಚಿತ smart tools · No paid API · Booking ಅಥವಾ hiring ಸ್ವಯಂಚಾಲಿತವಾಗಿ confirm ಆಗುವುದಿಲ್ಲ.</p><div class="hh0-tabs"><button data-tab="hire">Hire Help</button><button data-tab="match">Worker Match</button><button data-tab="jobs">Worker Job Match</button><button data-tab="lead">Company Enquiry</button><button data-tab="hr">HR Resume</button><button data-tab="voice">Voice</button><button data-tab="admin">Admin Report</button></div><div id="hh0-content"></div><div class="hh0-out" id="hh0-result" aria-live="polite">ಒಂದು tool ಆಯ್ಕೆಮಾಡಿ.</div>';
  document.body.append(launch,panel);
  const out=()=>document.getElementById('hh0-result'),content=()=>document.getElementById('hh0-content');
  function safeDb(){try{return typeof window.db==='function'?window.db():{}}catch(e){return {}}}
@@ -2044,6 +2044,8 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !window.Capac
   const role=currentRole();
   if(tab==='hire')content().innerHTML='<label>ಯಾವ ಕೆಲಸ ಬೇಕು? (ಉದಾ: 2 plumbers, Tumkur, tomorrow)</label><textarea id="hh0-job" rows="3" placeholder="ಕೆಲಸದ ವಿವರ ಬರೆಯಿರಿ"></textarea><button class="primary" id="hh0-draft">Job draft ತಯಾರಿಸಿ</button><p>ಇದು draft ಮಾತ್ರ. ಪರಿಶೀಲಿಸಿ ನಿಮ್ಮ ಸಾಮಾನ್ಯ Job Post ಮೂಲಕ submit ಮಾಡಿ.</p>';
   if(tab==='match')content().innerHTML='<label>Skill / ಕೆಲಸದ ಹೆಸರು</label><input id="hh0-skill" placeholder="ಉದಾ: electrician, plumber"><button class="primary" id="hh0-match">Nearby workers ಹುಡುಕಿ</button><p>Location permission ಮತ್ತು public worker profiles ಲಭ್ಯವಿದ್ದರೆ ಮಾತ್ರ ಫಲಿತಾಂಶ ಬರುತ್ತದೆ.</p>';
+  if(tab==='jobs')content().innerHTML='<label>ನಿಮ್ಮ skill</label><input id="hh0-jobskill" placeholder="ಉದಾ: electrician, driver"><button class="primary" id="hh0-jobfind">ನನಗೆ ಹೊಂದುವ jobs ಹುಡುಕಿ</button><p>ಪ್ರಕಟಿತ jobs ಮಾತ್ರ. Apply ಮಾಡಲು ಸಾಮಾನ್ಯ Job flow ಬಳಸಿ.</p>';
+  if(tab==='lead')content().innerHTML='<label>Manpower / hiring requirement</label><input id="hh0-leadtitle" placeholder="ಉದಾ: 10 helpers required"><label>Workers count</label><input id="hh0-leadcount" type="number" min="1" max="500" value="1"><label>City</label><input id="hh0-leadcity" placeholder="ಉದಾ: Peenya, Bengaluru"><label>Requirement details</label><textarea id="hh0-leaddetails" rows="3" placeholder="Skill, shift, pay, start date..."></textarea><button class="primary" id="hh0-leadsave">Save company requirement</button><p>Company account ಮಾತ್ರ. ಇದು hireRequirements collection‌ಗೆ save ಆಗುತ್ತದೆ; admin/staff job permissions ಇರುವವರು ಪರಿಶೀಲಿಸಬಹುದು.</p>';
   if(tab==='hr')content().innerHTML='<label>Resume text ಇಲ್ಲಿ paste ಮಾಡಿ</label><textarea id="hh0-resume" rows="4" placeholder="Resume text..."></textarea><label>Required skill</label><input id="hh0-required" placeholder="ಉದಾ: electrician"><button class="primary" id="hh0-hr">Skills ಪರಿಶೀಲಿಸಿ</button><p>Resume ಈ browser‌ನಲ್ಲೇ process ಆಗುತ್ತದೆ; server‌ಗೆ upload ಆಗುವುದಿಲ್ಲ.</p>';
   if(tab==='voice')content().innerHTML='<p>ನಿಮ್ಮ browser speech recognition ಬೆಂಬಲಿಸಿದರೆ ಧ್ವನಿಯನ್ನು text ಆಗಿ ಪಡೆಯಬಹುದು.</p><button class="primary" id="hh0-listen">🎙 Start voice input</button><textarea id="hh0-voice-text" rows="3" placeholder="Voice text ಇಲ್ಲಿ ಬರುತ್ತದೆ"></textarea>';
   if(tab==='admin')content().innerHTML='<p>ನಿಮ್ಮ role: '+(role||'Not signed in')+'</p><button class="primary" id="hh0-report">Local summary ತೋರಿಸಿ</button><p>ಈ report ಈಗಾಗಲೇ ಲಭ್ಯವಿರುವ local app data ಮಾತ್ರ ಬಳಸುತ್ತದೆ.</p>';
@@ -2065,6 +2067,28 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !window.Capac
     if(!rows.length){out().textContent='ಈ skill‌ಗೆ available public profile ಸಿಗಲಿಲ್ಲ. ಇದು booking ಅಲ್ಲ; worker ಸ್ವೀಕಾರ ಕಡ್ಡಾಯ.';return}
     out().textContent='ಹೊಂದಾಣಿಕೆಯ available profiles: '+rows.length+'\n'+rows.slice(0,10).map((w,i)=>(i+1)+'. '+(w.name||'Worker')+' · '+(w.city||w.location||'Location not listed')).join('\n')+'\n\nWorker availability ಬದಲಾಗಬಹುದು. Booking ಅನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ confirm ಮಾಡಿ.';
    }catch(e){out().textContent='Worker search ಲಭ್ಯವಿಲ್ಲ: '+(e.code||e.message)}
+  };
+  const jobFind=document.getElementById('hh0-jobfind');if(jobFind)jobFind.onclick=async()=>{
+   const skill=document.getElementById('hh0-jobskill').value.trim().toLowerCase();if(!skill){out().textContent='Skill ನಮೂದಿಸಿ.';return}
+   if(!window.firebase?.firestore){out().textContent='Job directory ಈಗ ಲಭ್ಯವಿಲ್ಲ.';return}
+   if(role!=='worker'){out().textContent='ಈ recommendation worker account‌ಗಾಗಿ ಮಾತ್ರ.';return}
+   out().textContent='Published jobs ಹುಡುಕಲಾಗುತ್ತಿದೆ…';
+   try{
+    const snap=await firebase.firestore().collection('jobs').where('status','==','published').limit(100).get();
+    const rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(j=>JSON.stringify([j.title,j.skills,j.desc,j.details,j.city]).toLowerCase().includes(skill));
+    out().textContent=rows.length?'ನಿಮ್ಮ skill‌ಗೆ ಹೊಂದುವ jobs: '+rows.length+'\\n'+rows.slice(0,12).map((j,i)=>(i+1)+'. '+(j.title||'Job')+' · '+(j.city||'Location not listed')+' · '+(j.pay||'Pay not listed')).join('\\n')+'\\n\\nಇದು recommendation ಮಾತ್ರ. Apply ಮಾಡಲು job details ಪರಿಶೀಲಿಸಿ.':'ಈ skill‌ಗೆ published job ಸಿಗಲಿಲ್ಲ. ನಿಮ್ಮ profile skills update ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+   }catch(e){out().textContent='Job matching ಲಭ್ಯವಿಲ್ಲ: '+(e.code||e.message)}
+  };
+  const leadSave=document.getElementById('hh0-leadsave');if(leadSave)leadSave.onclick=async()=>{
+   const title=document.getElementById('hh0-leadtitle').value.trim(),count=Number(document.getElementById('hh0-leadcount').value),city=document.getElementById('hh0-leadcity').value.trim(),details=document.getElementById('hh0-leaddetails').value.trim();
+   const user=window.firebase?.auth?.().currentUser;
+   if(role!=='company'||!user){out().textContent='Company account ಮೂಲಕ sign in ಮಾಡಿ.';return}
+   if(!title||!city||!Number.isInteger(count)||count<1||count>500){out().textContent='Title, city ಮತ್ತು 1–500 workers count ಸರಿಯಾಗಿ ನಮೂದಿಸಿ.';return}
+   out().textContent='Requirement save ಆಗುತ್ತಿದೆ…';
+   try{
+    await firebase.firestore().collection('hireRequirements').add({companyId:user.uid,title,count,city,details,status:'New',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    out().textContent='Company requirement save ಆಯಿತು. Admin / permitted staff dashboard‌ನಲ್ಲಿ ಪರಿಶೀಲಿಸಬಹುದು.';
+   }catch(e){out().textContent='Save ಆಗಲಿಲ್ಲ: '+(e.code||e.message)+' — Firestore permission ಪರಿಶೀಲಿಸಿ.'}
   };
   const hr=document.getElementById('hh0-hr');if(hr)hr.onclick=()=>{
    const txt=document.getElementById('hh0-resume').value.toLowerCase(),req=document.getElementById('hh0-required').value.trim().toLowerCase();
