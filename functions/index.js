@@ -319,7 +319,7 @@ exports.lookupHireHubWorkerByEmail = onCall({ region: "asia-south1" }, async (re
     throw new HttpsError("permission-denied", "Active Company account is required.");
   }
   const email = String(request.data?.email || "").trim().toLowerCase();
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw new HttpsError("invalid-argument", "Enter a valid registered worker email address.");
   }
   const matches = await db.collection("users").where("email", "==", email).where("role", "==", "worker").limit(2).get();
