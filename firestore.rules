@@ -168,6 +168,12 @@ match /workerBookings/{id}{
    allow read:if admin()||staffCan('users');
    allow create,update,delete:if false;
   }
+  match /payrollRuns/{runId}{
+   allow create:if company()&&request.resource.data.companyId==request.auth.uid&&request.resource.data.status=='Submitted'&&request.resource.data.employeeName is string&&request.resource.data.month is string&&request.resource.data.netPay is number&&request.resource.data.netPay>=0&&request.resource.data.submittedBy==request.auth.uid;
+   allow read:if admin()||payrollSuperAdmin()||(company()&&resource.data.companyId==request.auth.uid)||staffCan('payroll');
+   allow update:if (admin()||payrollSuperAdmin())&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedBy','reviewNote','reviewedAt','updatedAt'])&&request.resource.data.status in ['Approved','Rejected']&&request.resource.data.reviewedBy==request.auth.uid;
+   allow delete:if admin()||payrollSuperAdmin();
+  }
   // Payroll accounts: users may read only their own role record; only an existing Super Admin can provision or change roles.
   match /payrollUsers/{uid}{
    allow read:if signedIn()&&request.auth.uid==uid||admin();
