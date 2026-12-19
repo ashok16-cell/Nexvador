@@ -33,11 +33,11 @@
  <header class="top"><div><div class="eyebrow">Workforce finance suite</div><h1 id="pageTitle">Payroll Overview</h1><div class="muted">Manage employees, attendance and monthly payroll.</div></div>
  <div class="role" id="signedInRole">Signed out</div><button class="btn alt" id="signOutButton" type="button">Sign out</button></header>
  <section id="overview" class="page">
-  <div class="grid">
-   <div class="card"><div class="metric">Total Employees</div><div class="value" id="employeeCount">—</div><div class="hint" id="employeeHint">Loading company records…</div></div>
-   <div class="card"><div class="metric">Payroll This Month</div><div class="value" id="payrollTotal">—</div><div class="hint">No approved payroll total yet</div></div>
-   <div class="card"><div class="metric">Pending Approvals</div><div class="value" id="pendingApprovals">—</div><div class="hint">Live leave requests</div></div>
-   <div class="card"><div class="metric">PF / ESI Status</div><div class="value" id="statutoryStatus">Not configured</div><div class="hint">Review company statutory setup</div></div>
+  <div class="grid" id="overviewMetrics">
+   <div class="card"><div class="metric" id="employeeMetricLabel">Total Employees</div><div class="value" id="employeeCount">—</div><div class="hint" id="employeeHint">Loading company records…</div></div>
+   <div class="card"><div class="metric" id="payrollMetricLabel">Payroll This Month</div><div class="value" id="payrollTotal">—</div><div class="hint" id="payrollHint">Approved payroll amount not available</div></div>
+   <div class="card"><div class="metric" id="pendingMetricLabel">Pending Approvals</div><div class="value" id="pendingApprovals">—</div><div class="hint" id="pendingHint">Live leave requests</div></div>
+   <div class="card"><div class="metric" id="statutoryMetricLabel">PF / ESI Status</div><div class="value" id="statutoryStatus">Not configured</div><div class="hint" id="statutoryHint">Review company statutory setup</div></div>
   </div>
   <div class="two section">
    <div class="card"><div class="sectionhead"><h2>Payroll workflow</h2><span class="tag">Monthly cycle</span></div>
@@ -130,9 +130,22 @@ async function loadCompanyWorkspace(){
   document.getElementById('workspaceLabel').textContent='● SUPER ADMIN · ALL COMPANIES';
   document.getElementById('signedInRole').textContent='Super Admin · Global Payroll Access';
   document.getElementById('companyRows').innerHTML=companyDocs.length?companyDocs.map(d=>{const x=d.data();const n=x.companyName||x.company||x.name||'Company';const count=links?links.docs.filter(z=>z.data().companyId===d.id&&(z.data().status||'').toLowerCase()==='accepted').length:0;return '<tr><td>'+escapeHtml(d.id)+'</td><td>'+escapeHtml(n)+'</td><td>Company</td><td>'+count+'</td><td><span class="status">Registered</span></td></tr>'}).join(''):'<tr><td colspan="5" class="muted">No Company accounts found or Company list unavailable.</td></tr>';
-  document.getElementById('companyDataNotice').textContent='Super Admin view: company-wide HireHub records across all registered companies. Payroll amounts are shown only when approved payroll records are available.';
-  document.getElementById('employeeHint').textContent='Accepted worker links across all companies';
-  document.getElementById('employeeCount').textContent=links?links.docs.filter(d=>(d.data().status||'').toLowerCase()==='accepted').length:'—';
+  const acceptedLinks=links?links.docs.filter(d=>(d.data().status||'').toLowerCase()==='accepted'):[];
+  const approvedSlips=slips?slips.docs.filter(d=>['approved','published','paid'].includes(String(d.data().status||'').toLowerCase())):[];
+  document.getElementById('employeeMetricLabel').textContent='Registered Companies';
+  document.getElementById('employeeCount').textContent=companies?companyDocs.length:'—';
+  document.getElementById('employeeHint').textContent=companies?'HireHub Company accounts':'Company directory unavailable';
+  document.getElementById('payrollMetricLabel').textContent='Approved Payslip Records';
+  document.getElementById('payrollTotal').textContent=slips?approvedSlips.length:'—';
+  document.getElementById('payrollHint').textContent=slips?'Approved / published / paid records; amount total needs verified payroll schema':'Payroll records unavailable';
+  document.getElementById('pendingMetricLabel').textContent='Accepted Worker Links';
+  document.getElementById('pendingApprovals').textContent=links?acceptedLinks.length:'—';
+  document.getElementById('pendingHint').textContent=links?'Across all companies':'Worker links unavailable';
+  document.getElementById('statutoryMetricLabel').textContent='Company PF / ESI Setup';
+  document.getElementById('statutoryStatus').textContent='Review required';
+  document.getElementById('statutoryHint').textContent='Company-wise statutory configuration not yet connected';
+  document.getElementById('companyDataNotice').textContent='SUPER ADMIN · Global overview. Companies: '+(companies?companyDocs.length:'data unavailable')+' · Accepted worker links: '+(links?acceptedLinks.length:'data unavailable')+' · Approved payslip records: '+(slips?approvedSlips.length:'data unavailable')+'. Total payroll value and PF / ESI compliance require verified company payroll records and statutory settings.';
+
   employeeRows.innerHTML=links&&links.size?links.docs.filter(d=>(d.data().status||'').toLowerCase()==='accepted').map(d=>{const x=d.data();const co=companyMap.get(x.companyId)||{};return '<tr><td>'+escapeHtml(x.workerId||d.id)+'</td><td>'+escapeHtml(x.workerName||'Worker')+'</td><td>'+escapeHtml(co.companyName||co.company||co.name||x.companyId||'Company')+'</td><td>—</td><td><span class="status">Linked</span></td></tr>'}).join(''):'<tr><td colspan="5" class="muted">No accepted worker links found across companies.</td></tr>';
   document.getElementById('payrollTotal').textContent='—';
  }else if(links){const accepted=links.docs.filter(d=>(d.data().status||'').toLowerCase()==='accepted');document.getElementById('employeeCount').textContent=accepted.length;document.getElementById('employeeHint').textContent='Accepted HireHub worker links';employeeRows.innerHTML=accepted.length?accepted.map(d=>{const x=d.data();return '<tr><td>'+escapeHtml(x.workerId||d.id)+'</td><td>'+escapeHtml(x.workerName||'Worker')+'</td><td>'+escapeHtml(x.skill||x.category||'—')+'</td><td>—</td><td><span class="status">Linked</span></td></tr>'}).join(''):'<tr><td colspan="5" class="muted">No accepted worker links found for this company.</td></tr>';}else{document.getElementById('employeeCount').textContent='—';document.getElementById('employeeHint').textContent='Could not load worker links';employeeRows.innerHTML='<tr><td colspan="5" class="muted">Company worker records could not be loaded. Check Firestore permissions.</td></tr>';}
