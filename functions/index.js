@@ -309,6 +309,31 @@ exports.lookupHireHubWorkerByNumericId = onCall({ region: "asia-south1" }, async
   return { workerUid, workerId: numericId, workerName: String(worker.name || "Worker") };
 });
 
+// Securely resolve an active worker account by registered email for company link requests.
+exports.lookupHireHubWorkerByEmail = onCall({ region: "asia-south1" }, async (request) => {
+  if (!request.auth?.uid) throw new HttpsError("unauthenticated", "Company login is required.");
+  const db = getFirestore();
+  const companySnap = await db.collection("users").doc(String(request.auth.uid)).get();
+  const company = companySnap.exists ? companySnap.data() || {} : {};
+  if (company.role !== "company" || company.active === false) {
+    throw new HttpsError("permission-denied", "Active Company account is required.");
+  }
+  const email = String(request.data?.email || "").trim().toLowerCase();
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    throw new HttpsError("invalid-argument", "Enter a valid registered worker email address.");
+  }
+  const matches = await db.collection("users").where("email", "==", email).where("role", "==", "worker").limit(2).get();
+  if (matches.empty) throw new HttpsError("not-found", "No worker account found with this registered email.");
+  if (matches.size > 1) throw new HttpsError("failed-precondition", "More than one worker account uses this email. Contact support.");
+  const workerDoc = matches.docs[0], worker = workerDoc.data() || {};
+  if (worker.active === false) throw new HttpsError("failed-precondition", "Worker account is inactive.");
+  const authUser = await getAuth().getUser(workerDoc.id);
+  if (!authUser.email || authUser.email.toLowerCase() !== email || !authUser.emailVerified) {
+    throw new HttpsError("failed-precondition", "Worker must verify this email address before a company link request.");
+  }
+  return { workerUid: workerDoc.id, email, workerName: String(worker.name || "Worker") };
+});
+
 // Assign a unique numeric public HireHub ID to newly registered Worker, Company and Customer accounts.
 exports.getOrCreateHireHubDisplayId = onCall({ region: "asia-south1" }, async (request) => {
   if (!request.auth?.uid) throw new HttpsError("unauthenticated", "Login ಅಗತ್ಯ.");
