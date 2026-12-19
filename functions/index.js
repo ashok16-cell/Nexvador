@@ -282,6 +282,33 @@ exports.confirmCustomerWorkCompletion = onCall(
 
 
 // Deployment marker: ensure getOrCreateHireHubDisplayId is deployed to asia-south1 with the current HireHub backend.
+// Resolve a worker by their official numeric HireHub User ID. Never expose users collection to client reads.
+exports.lookupHireHubWorkerByNumericId = onCall({ region: "asia-south1" }, async (request) => {
+  if (!request.auth?.uid) throw new HttpsError("unauthenticated", "Company login is required.");
+  const db = getFirestore(), companySnap = await db.collection("users").doc(String(request.auth.uid)).get();
+  const company = companySnap.exists ? companySnap.data() || {} : {};
+  if (company.role !== "company" || company.active === false) {
+    throw new HttpsError("permission-denied", "Active Company account is required.");
+  }
+  const numericId = String(request.data?.workerId || "").trim();
+  if (!/^1[0-9]{5,}$/.test(numericId)) throw new HttpsError("invalid-argument", "Enter the worker's numeric HireHub User ID.");
+  const registrySnap = await db.collection("hireHubNumericIds").doc(numericId).get();
+  if (!registrySnap.exists || String(registrySnap.data()?.role || "") !== "worker") {
+    throw new HttpsError("not-found", "Worker numeric User ID was not found.");
+  }
+  const workerUid = String(registrySnap.data()?.uid || "");
+  if (!workerUid) throw new HttpsError("not-found", "Worker account is not linked to this numeric ID.");
+  const workerSnap = await db.collection("users").doc(workerUid).get();
+  if (!workerSnap.exists || workerSnap.data()?.role !== "worker" || workerSnap.data()?.active === false) {
+    throw new HttpsError("not-found", "Active worker account was not found for this numeric ID.");
+  }
+  const worker = workerSnap.data() || {};
+  if (String(worker.workerId || worker.displayId || "") !== numericId) {
+    throw new HttpsError("failed-precondition", "Worker numeric ID verification failed. Contact support.");
+  }
+  return { workerUid, workerId: numericId, workerName: String(worker.name || "Worker") };
+});
+
 // Assign a unique numeric public HireHub ID to newly registered Worker, Company and Customer accounts.
 exports.getOrCreateHireHubDisplayId = onCall({ region: "asia-south1" }, async (request) => {
   if (!request.auth?.uid) throw new HttpsError("unauthenticated", "Login ಅಗತ್ಯ.");
