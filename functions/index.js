@@ -310,6 +310,7 @@ exports.lookupHireHubWorkerByNumericId = onCall({ region: "asia-south1" }, async
 });
 
 // Securely resolve an active worker account by registered email for company link requests.
+// Deployment trigger revision: 2026-12-19.
 exports.lookupHireHubWorkerByEmail = onCall({ region: "asia-south1" }, async (request) => {
   if (!request.auth?.uid) throw new HttpsError("unauthenticated", "Company login is required.");
   const db = getFirestore();
