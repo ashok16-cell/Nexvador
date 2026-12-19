@@ -12,7 +12,7 @@
 </style>
 </head>
 <body>
-<div class="auth-wall" id="authWall"><div class="auth-card"><div class="auth-tag">SECURE PAYROLL SIGN IN</div><h2>NEXVADORAQ Payroll</h2><p>ನಿಮ್ಮ ಸಂಸ್ಥೆ ನೀಡಿದ Email ಮತ್ತು Password ಬಳಸಿ Login ಮಾಡಿ. ನಿಮ್ಮ Payroll Role ಅನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ.</p><form id="payrollLogin"><div class="field"><label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="username" required placeholder="name@company.com"></div><div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Password"></div><button class="btn" id="loginButton" type="submit" style="width:100%">Sign in securely</button><p id="loginMessage" aria-live="polite"></p></form><p class="muted" style="font-size:11px">Account creation is restricted. Super Admin must provision Payroll access.</p></div></div><div class="app" id="payrollApp" style="display:none">
+<div class="auth-wall" id="authWall"><div class="auth-card"><div class="auth-tag">SECURE PAYROLL SIGN IN</div><h2>NEXVADORAQ Payroll</h2><p>HireHub ನಲ್ಲಿ ಈಗಾಗಲೇ Company ಆಗಿ Registration ಮಾಡಿಕೊಂಡಿದ್ದರೆ ಅದೇ Email ಮತ್ತು Password ಬಳಸಿ Login ಮಾಡಿ. ನಿಮ್ಮ Company Account ಪರಿಶೀಲಿಸಿ Company HR Dashboard ತೆರೆಯಲಾಗುತ್ತದೆ.</p><form id="payrollLogin"><div class="field"><label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="username" required placeholder="name@company.com"></div><div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Password"></div><button class="btn" id="loginButton" type="submit" style="width:100%">Sign in securely</button><p id="loginMessage" aria-live="polite"></p></form><p class="muted" style="font-size:11px">HireHub Company accounts use the same Firebase login. Super Admin, Payroll Operations ಮತ್ತು Employee accounts ಗೆ Payroll access ಪ್ರತ್ಯೇಕವಾಗಿ ಅನುಮೋದಿಸಬೇಕು.</p></div></div><div class="app" id="payrollApp" style="display:none">
 <aside class="side">
  <div class="brand">NEXVADORAQ<br>PAYROLL<small>POWERED BY MARUTHI ENTERPRISES</small></div>
  <div class="pill">● PAYROLL DEMO WORKSPACE</div>
@@ -115,13 +115,26 @@ try { if(!cfg) throw new Error('Firebase config not found.'); const app=initiali
 catch(e){msg.textContent='Firebase setup error: '+e.message;}
 function showLogin(message=''){wall.style.display='grid';appRoot.style.display='none';msg.textContent=message;}
 async function verifyPayrollUser(user){
- const snap=await getDoc(doc(db,'payrollUsers',user.uid));
- if(!snap.exists()) throw new Error('ಈ account ಗೆ Payroll access provision ಆಗಿಲ್ಲ. Super Admin ಅನ್ನು ಸಂಪರ್ಕಿಸಿ.');
- const p=snap.data(), valid=['Super Admin','Company HR','Payroll Operations','Employee Self-Service'];
- if(p.active!==true||!valid.includes(p.role)) throw new Error('Payroll role inactive ಅಥವಾ invalid ಆಗಿದೆ.');
- window.payrollRole=p.role; window.payrollCompanyId=p.companyId||null;
- payrollRole=p.role;
- document.getElementById('signedInRole').textContent=p.role;
+ let roleRecord=null, companyId=null, companyName='';
+ const payrollSnap=await getDoc(doc(db,'payrollUsers',user.uid));
+ if(payrollSnap.exists()){
+  const p=payrollSnap.data(), valid=['Super Admin','Company HR','Payroll Operations','Employee Self-Service'];
+  if(p.active!==true||!valid.includes(p.role)) throw new Error('Payroll role inactive ಅಥವಾ invalid ಆಗಿದೆ.');
+  roleRecord=p;companyId=p.companyId||null;companyName=p.companyName||'';
+ }
+ if(!roleRecord){
+  const profileSnap=await getDoc(doc(db,'users',user.uid));
+  if(profileSnap.exists()){
+   const profile=profileSnap.data();
+   if(profile.role==='company'&&(!('active' in profile)||profile.active===true)){
+    roleRecord={role:'Company HR',active:true};companyId=user.uid;companyName=profile.companyName||profile.company||profile.name||'';
+   }
+  }
+ }
+ if(!roleRecord) throw new Error('ಈ account ಗೆ Payroll access ಇಲ್ಲ. HireHub Company ಆಗಿ Registration ಆಗಿರಬೇಕು ಅಥವಾ Super Admin Payroll access ನೀಡಿರಬೇಕು.');
+ window.payrollRole=roleRecord.role;window.payrollCompanyId=companyId;window.payrollCompanyName=companyName;
+ payrollRole=roleRecord.role;
+ document.getElementById('signedInRole').textContent=roleRecord.role+(companyName?' · '+companyName:'');
  wall.style.display='none';appRoot.style.display='grid';
  applyRole();showPage('overview');
 }
