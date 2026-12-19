@@ -105,13 +105,13 @@ function addEmployee(){const n=prompt('Demo employee name?');if(!n)return;const 
 
 </script>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { initializeApp, getApp, getApps } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const cfg=window.NEXVADORAQ_FIREBASE;
 const wall=document.getElementById('authWall'), appRoot=document.getElementById('payrollApp'), form=document.getElementById('payrollLogin'), msg=document.getElementById('loginMessage'), btn=document.getElementById('loginButton');
 let auth,db;
-try { if(!cfg) throw new Error('Firebase config not found.'); const app=initializeApp(cfg,'NEXVADORAQ-Payroll'); auth=getAuth(app); db=getFirestore(app); }
+try { if(!cfg) throw new Error('Firebase config not found.'); const app=getApps().find(x=>x.name==='[DEFAULT]')||initializeApp(cfg); auth=getAuth(app); db=getFirestore(app); }
 catch(e){msg.textContent='Firebase setup error: '+e.message;}
 function showLogin(message=''){wall.style.display='grid';appRoot.style.display='none';msg.textContent=message;}
 async function verifyPayrollUser(user){
