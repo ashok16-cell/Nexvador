@@ -94,11 +94,13 @@ function setLeaveStatus(btn){if(!['Company HR','Super Admin'].includes(payrollRo
 function exportTableCSV(tbodyId,filename){const tbody=document.getElementById(tbodyId);if(!tbody){alert('Table not available.');return}const rows=[...tbody.querySelectorAll('tr')].map(tr=>[...tr.children].map(td=>'\"'+td.innerText.trim().replace(/\"/g,'\"\"')+'\"').join(','));if(!rows.length){alert('No rows to export.');return}const blob=new Blob([rows.join('\r\n')],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)}
 function val(id){return Math.max(0,Number(document.getElementById(id).value)||0)}
 function money(n){return '₹'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+window.lastPayrollCalculation=null;
 function calculate(){
  const gross=val('gross'),sched=Math.max(1,val('scheduled')),paid=Math.min(sched,val('paid')),prorated=gross*paid/sched,ot=val('ot');
  const pfWage=Math.min(val('pfWage'),prorated),esiWage=Math.min(val('esiWage'),prorated);
  const epf=pfWage*val('epf')/100,eesi=esiWage*val('eesi')/100,pt=val('pt'),other=val('other');
  const employerPf=pfWage*12/100,employerEsi=esiWage*3.25/100,net=Math.max(0,prorated+ot-epf-eesi-pt-other);
+ window.lastPayrollCalculation={gross,scheduledDays:sched,paidDays:paid,attendanceAdjustedGross:prorated,overtime:ot,pfWage,esiWage,employeePf:epf,employeeEsi:eesi,professionalTax:pt,otherDeductions:other,employerPf,employerEsi,netPay:net};
  document.getElementById('result').innerHTML='<div class="kpirow"><span>Attendance-adjusted gross</span><b>'+money(prorated)+'</b></div><div class="kpirow"><span>Overtime pay</span><b>'+money(ot)+'</b></div><div class="kpirow"><span>Employee PF</span><b>− '+money(epf)+'</b></div><div class="kpirow"><span>Employee ESI</span><b>− '+money(eesi)+'</b></div><div class="kpirow"><span>PT + TDS / other</span><b>− '+money(pt+other)+'</b></div><div class="result"><div class="metric">Estimated take-home</div><strong>'+money(net)+'</strong></div><h3 style="font-size:13px;margin:18px 0 8px">Employer contribution estimate</h3><div class="kpirow"><span>Employer PF (illustrative 12%)</span><b>'+money(employerPf)+'</b></div><div class="kpirow"><span>Employer ESI (illustrative 3.25%)</span><b>'+money(employerEsi)+'</b></div><div class="kpirow"><span>Estimated employer cost</span><b>'+money(prorated+ot+employerPf+employerEsi)+'</b></div>';
 }
 function resetCalc(){['gross','pfWage','esiWage','scheduled','paid','ot','epf','eesi','pt','other'].forEach((id,i)=>document.getElementById(id).value=[18000,15000,18000,26,26,0,12,.75,0,0][i]);document.getElementById('result').textContent='Enter payroll details and select Calculate Payroll.'}
@@ -119,9 +121,12 @@ async function loadCompanyWorkspace(){
  const cid=window.payrollCompanyId, isSuper=window.payrollRole==='Super Admin';
  if(!isSuper&&(!cid||window.payrollRole!=='Company HR')) return;
  const safeLoad=async(name)=>{try{return await getDocs(isSuper?collection(db,name):query(collection(db,name),where('companyId','==',cid)));}catch(e){console.warn('Payroll collection unavailable:',name,e);return null;}};
- const [links,attendance,leaves,slips]=await Promise.all([
-  safeLoad('hireCompanyWorkerLinks'),safeLoad('hireAttendance'),safeLoad('hireLeaveRequests'),safeLoad('hireSalarySlips')
+ const [links,attendance,leaves,slips,runs]=await Promise.all([
+  safeLoad('hireCompanyWorkerLinks'),safeLoad('hireAttendance'),safeLoad('hireLeaveRequests'),safeLoad('hireSalarySlips'),safeLoad('payrollRuns')
  ]);
+ const runRows=document.getElementById('payrollRunRows');
+ if(runs){runRows.innerHTML=runs.size?runs.docs.map(d=>{const x=d.data();const action=isSuper&&x.status==='Submitted'?'<button onclick="reviewPayrollRun(\''+d.id+'\',\'Approved\')">Approve</button> <button onclick="reviewPayrollRun(\''+d.id+'\',\'Rejected\')">Reject</button>':'—';return '<tr><td>'+escapeHtml(x.companyName||x.companyId||'Company')+'</td><td>'+escapeHtml(x.employeeName||'Employee')+'</td><td>'+escapeHtml(x.month||'—')+'</td><td>'+money(Number(x.netPay)||0)+'</td><td>'+escapeHtml(x.status||'Submitted')+'</td><td>'+action+'</td></tr>'}).join(''):'<tr><td colspan="6">No payroll submissions yet.</td></tr>';}
+ else{runRows.innerHTML='<tr><td colspan="6">Payroll submissions unavailable.</td></tr>';}
  const employeeRows=document.getElementById('employeeRows');
  if(isSuper){
   const companies=await safeLoad('users');
@@ -156,6 +161,23 @@ async function loadCompanyWorkspace(){
 }
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
+window.submitPayrollRun=async function(){
+ const message=document.getElementById('submitPayrollMessage');
+ if(window.payrollRole!=='Company HR'){message.textContent='Company HR ಮಾತ್ರ Payroll Submit ಮಾಡಬಹುದು.';return;}
+ if(!window.lastPayrollCalculation){calculate();}
+ const month=document.getElementById('month').value,employee=document.getElementById('empName').value.trim(),user=window.payrollAuthUser;
+ if(!month||!employee||!user||!window.payrollCompanyId){message.textContent='Employee, month ಅಥವಾ Company Login ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ.';return;}
+ try{document.getElementById('submitPayrollButton').disabled=true;
+ await addDoc(collection(db,'payrollRuns'),{companyId:window.payrollCompanyId,companyName:window.payrollCompanyName||'',employeeName:employee,month:month,...window.lastPayrollCalculation,status:'Submitted',submittedBy:user.uid,submittedAt:serverTimestamp(),createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+ message.textContent='Payroll Super Admin approvalಗೆ Submit ಆಗಿದೆ.';await loadCompanyWorkspace();
+ }catch(e){message.textContent='Submit ವಿಫಲ: '+e.message;}finally{document.getElementById('submitPayrollButton').disabled=false;}
+};
+window.reviewPayrollRun=async function(id,status){
+ if(window.payrollRole!=='Super Admin'||!['Approved','Rejected'].includes(status))return;
+ const note=status==='Rejected'?prompt('Rejection reason (required):'):'';if(status==='Rejected'&&!note)return;
+ try{await updateDoc(doc(db,'payrollRuns',id),{status:status,reviewedBy:window.payrollAuthUser.uid,reviewNote:note||'',reviewedAt:serverTimestamp(),updatedAt:serverTimestamp()});await loadCompanyWorkspace();}
+ catch(e){alert('Review failed: '+e.message);}
+};
 async function verifyPayrollUser(user){
  let roleRecord=null, companyId=null, companyName='';
  const payrollSnap=await getDoc(doc(db,'payrollUsers',user.uid));
@@ -176,7 +198,7 @@ async function verifyPayrollUser(user){
   }
  }
  if(!roleRecord) throw new Error('ಈ account ಗೆ Payroll access ಇಲ್ಲ. HireHub Company ಆಗಿ Registration ಆಗಿರಬೇಕು ಅಥವಾ Super Admin account ಆಗಿರಬೇಕು.');
- window.payrollRole=roleRecord.role;window.payrollCompanyId=companyId;window.payrollCompanyName=companyName;
+ window.payrollRole=roleRecord.role;window.payrollCompanyId=companyId;window.payrollCompanyName=companyName;window.payrollAuthUser=user;
  payrollRole=roleRecord.role;
  document.getElementById('signedInRole').textContent=roleRecord.role+(companyName?' · '+companyName:'');
  wall.style.display='none';appRoot.style.display='grid';
