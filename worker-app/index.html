@@ -1371,6 +1371,7 @@ function renderWorkerResumeCard(panel,profile){
 function customerQuickBook(skill,type){
  try{localStorage.setItem('nex_customer_quick_skill',skill||'');localStorage.setItem('nex_customer_quick_type',type||'Hourly')}catch(_){}
  go('booking');
+ window.setTimeout(()=>{const c=document.getElementById('bc'),t=document.getElementById('btype');if(c&&skill){if(!Array.from(c.options).some(o=>o.value===skill))c.add(new Option(skill,skill));c.value=skill;}if(t)t.value=type||'Hourly';},0);
 }
 function renderCustomerDashboardHome(el,d){
  const rows=(d.workerBookings||[]).filter(x=>String(x.customerId||x.requesterId||x.user||'')===String(me.id));
