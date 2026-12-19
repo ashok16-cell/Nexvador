@@ -1,10 +1,11 @@
-name: NEXVADORAQ Payroll Build
+name: NEXVADORAQ HireHub + Payroll Build
 on:
   push:
     branches:
       - payroll-initial-build
     paths:
       - "payroll/**"
+      - "worker-app/**"
       - ".github/workflows/payroll-build.yml"
   workflow_dispatch:
 permissions:
@@ -15,24 +16,27 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
-      - name: Validate Payroll entry point
+      - name: Validate Payroll integration
         run: |
           test -s payroll/index.html
           grep -q "NEXVADORAQ" payroll/index.html
           grep -q "applyRole" payroll/index.html
-      - name: Assemble static website
+          test -s worker-app/index.html
+          test -s worker-app/payroll/index.html
+          grep -q "nexvadoraqPayrollLaunch" worker-app/index.html
+      - name: Assemble HireHub hosting directory
         run: |
           mkdir -p dist
-          cp payroll/index.html dist/index.html
-          cp payroll/README.md dist/README.md
-          printf '%s\n' "NEXVADORAQ Payroll static build" > dist/BUILD.txt
-          zip -r nexvadoraq-payroll-build.zip dist
+          cp -a worker-app/. dist/
+          cp payroll/README.md dist/PAYROLL-README.md
+          printf '%s\n' "NEXVADORAQ HireHub + Payroll static integration build" > dist/BUILD.txt
+          zip -r nexvadoraq-hirehub-payroll-build.zip dist
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: nexvadoraq-payroll-static-build
+          name: nexvadoraq-hirehub-payroll-static-build
           path: |
             dist/
-            nexvadoraq-payroll-build.zip
+            nexvadoraq-hirehub-payroll-build.zip
           if-no-files-found: error
           retention-days: 14
