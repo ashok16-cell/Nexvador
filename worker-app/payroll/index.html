@@ -21,7 +21,7 @@
  <button data-page="employees"><span>♙</span>Employees</button>
  <button data-page="attendance"><span>◷</span>Attendance</button>
  <button data-page="calculator"><span>₹</span>Salary Calculator</button>
- <button data-page="runs"><span>▤</span>Payroll Runs</button>
+ <button data-page="runs"><span>▤</span>Payroll Runs <b id="payrollNavPending" style="display:none;margin-left:6px;background:#c94b55;color:#fff;border-radius:12px;padding:2px 7px;font-size:10px">0</b></button>
  <button data-page="reports" data-roles="Super Admin,Payroll Operations"><span>▥</span>PF / ESI Reports</button>
  <button data-page="companies" data-roles="Super Admin"><span>▣</span>Companies</button>
  <button data-page="leave" data-roles="Company HR,Employee Self-Service"><span>◷</span>Leave Requests</button>
@@ -30,6 +30,7 @@
  <div class="sidefoot">Company-scoped workspace<br>Live HireHub records where available</div>
 </aside>
 <main class="main">
+ <div id="payrollAlert" role="status" aria-live="polite" style="display:none;margin:0 0 14px;padding:12px 15px;border:1px solid #3c6b65;border-radius:10px;background:#15352f;color:#bdf5df"></div>
  <header class="top"><div><div class="eyebrow">Workforce finance suite</div><h1 id="pageTitle">Payroll Overview</h1><div class="muted">Manage employees, attendance and monthly payroll.</div></div>
  <div class="role" id="signedInRole">Signed out</div><button class="btn alt" id="signOutButton" type="button">Sign out</button></header>
  <section id="overview" class="page">
@@ -110,13 +111,43 @@ function addEmployee(){const n=prompt('Demo employee name?');if(!n)return;const 
 <script type="module">
 import { initializeApp, getApp, getApps } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, collection, query, where, getDocs, addDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, collection, query, where, getDocs, addDoc, updateDoc, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const cfg=window.NEXVADORAQ_FIREBASE;
 const wall=document.getElementById('authWall'), appRoot=document.getElementById('payrollApp'), form=document.getElementById('payrollLogin'), msg=document.getElementById('loginMessage'), btn=document.getElementById('loginButton');
 let auth,db;
+let payrollRunsUnsubscribe=null, knownSubmittedRunIds=new Set();
 try { if(!cfg) throw new Error('Firebase config not found.'); const app=getApps().find(x=>x.name==='[DEFAULT]')||initializeApp(cfg); auth=getAuth(app); db=getFirestore(app); }
 catch(e){msg.textContent='Firebase setup error: '+e.message;}
 function showLogin(message=''){wall.style.display='grid';appRoot.style.display='none';msg.textContent=message;}
+
+function renderPayrollRunSnapshot(snapshot,isSuper){
+ const rows=document.getElementById('payrollRunRows');
+ const docs=snapshot.docs;
+ const pending=docs.filter(d=>(d.data().status||'Submitted')==='Submitted');
+ const count=document.getElementById('payrollNavPending');
+ count.textContent=String(pending.length);count.style.display=pending.length?'inline-block':'none';
+ const metric=document.getElementById('pendingApprovals');
+ if(metric)metric.textContent=String(pending.length);
+ const hint=document.getElementById('pendingHint');
+ if(hint)hint.textContent=isSuper?'Payroll submissions awaiting your review':'Your payroll submissions awaiting review';
+ rows.innerHTML=docs.length?docs.map(d=>{const x=d.data();const action=isSuper&&x.status==='Submitted'?'<button onclick="reviewPayrollRun(\''+d.id+'\',\'Approved\')">Approve</button> <button onclick="reviewPayrollRun(\''+d.id+'\',\'Rejected\')">Reject</button>':'—';return '<tr><td>'+escapeHtml(x.companyName||x.companyId||'Company')+'</td><td>'+escapeHtml(x.employeeName||'Employee')+'</td><td>'+escapeHtml(x.month||'—')+'</td><td>'+money(Number(x.netPay)||0)+'</td><td>'+escapeHtml(x.status||'Submitted')+'</td><td>'+action+'</td></tr>'}).join(''):'<tr><td colspan="6">No payroll submissions yet.</td></tr>';
+ if(isSuper){
+  const current=new Set(pending.map(d=>d.id));
+  for(const d of pending){if(!knownSubmittedRunIds.has(d.id)){const x=d.data();const alert=document.getElementById('payrollAlert');alert.textContent='New Payroll submitted: '+(x.companyName||'Company')+' · '+(x.employeeName||'Employee')+' · '+(x.month||'');alert.style.display='block';}}
+  knownSubmittedRunIds=current;
+ }
+}
+function startPayrollRunWatcher(){
+ if(payrollRunsUnsubscribe)payrollRunsUnsubscribe();
+ const isSuper=window.payrollRole==='Super Admin', cid=window.payrollCompanyId;
+ if(!isSuper&&(!cid||window.payrollRole!=='Company HR'))return;
+ const ref=isSuper?collection(db,'payrollRuns'):query(collection(db,'payrollRuns'),where('companyId','==',cid));
+ payrollRunsUnsubscribe=onSnapshot(ref,snapshot=>renderPayrollRunSnapshot(snapshot,isSuper),error=>{
+  console.error('Payroll live updates unavailable:',error);
+  const alert=document.getElementById('payrollAlert');alert.textContent='Live Payroll updates unavailable. Check Firestore permissions and connection.';alert.style.display='block';
+ });
+}
+
 async function loadCompanyWorkspace(){
  const cid=window.payrollCompanyId, isSuper=window.payrollRole==='Super Admin';
  if(!isSuper&&(!cid||window.payrollRole!=='Company HR')) return;
@@ -124,9 +155,8 @@ async function loadCompanyWorkspace(){
  const [links,attendance,leaves,slips,runs]=await Promise.all([
   safeLoad('hireCompanyWorkerLinks'),safeLoad('hireAttendance'),safeLoad('hireLeaveRequests'),safeLoad('hireSalarySlips'),safeLoad('payrollRuns')
  ]);
- const runRows=document.getElementById('payrollRunRows');
- if(runs){runRows.innerHTML=runs.size?runs.docs.map(d=>{const x=d.data();const action=isSuper&&x.status==='Submitted'?'<button onclick="reviewPayrollRun(\''+d.id+'\',\'Approved\')">Approve</button> <button onclick="reviewPayrollRun(\''+d.id+'\',\'Rejected\')">Reject</button>':'—';return '<tr><td>'+escapeHtml(x.companyName||x.companyId||'Company')+'</td><td>'+escapeHtml(x.employeeName||'Employee')+'</td><td>'+escapeHtml(x.month||'—')+'</td><td>'+money(Number(x.netPay)||0)+'</td><td>'+escapeHtml(x.status||'Submitted')+'</td><td>'+action+'</td></tr>'}).join(''):'<tr><td colspan="6">No payroll submissions yet.</td></tr>';}
- else{runRows.innerHTML='<tr><td colspan="6">Payroll submissions unavailable.</td></tr>';}
+ // Payroll Runs are rendered by the realtime Firestore listener.
+
  const employeeRows=document.getElementById('employeeRows');
  if(isSuper){
   const companies=await safeLoad('users');
@@ -209,6 +239,7 @@ async function verifyPayrollUser(user){
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page==='overview'));
  document.getElementById('pageTitle').textContent='Payroll Overview';
  await loadCompanyWorkspace();
+ startPayrollRunWatcher();
 }
 onAuthStateChanged(auth,async user=>{
  if(!user){showLogin();return;}
@@ -221,7 +252,7 @@ form.addEventListener('submit',async e=>{
  catch(e){msg.textContent=e.message.includes('auth/invalid-credential')?'Email ಅಥವಾ Password ತಪ್ಪಾಗಿದೆ.':e.message;}
  finally{btn.disabled=false;btn.textContent='Sign in securely';}
 });
-document.getElementById('signOutButton').addEventListener('click',()=>signOut(auth));
+document.getElementById('signOutButton').addEventListener('click',()=>{if(payrollRunsUnsubscribe){payrollRunsUnsubscribe();payrollRunsUnsubscribe=null;}signOut(auth);});
 </script>
 <script src="../firebase-config.js"></script>
 </body></html>
