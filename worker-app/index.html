@@ -767,6 +767,25 @@ header.top .language-control select{width:auto!important;min-width:90px!importan
   <span class="wa-label" aria-hidden="true">WhatsApp Support</span>
   <svg viewBox="0 0 32 32" role="img" aria-hidden="true"><path d="M16.02 3.2C9.02 3.2 3.33 8.85 3.33 15.82c0 2.23.59 4.41 1.72 6.32L3.2 28.8l6.84-1.79a12.8 12.8 0 0 0 5.97 1.48h.01c6.99 0 12.68-5.66 12.68-12.63 0-3.38-1.32-6.56-3.72-8.95a12.6 12.6 0 0 0-8.96-3.71Zm0 23.13h-.01a10.6 10.6 0 0 1-5.4-1.48l-.39-.23-4.06 1.06 1.08-3.95-.25-.41a10.5 10.5 0 0 1-1.62-5.5c0-5.88 4.79-10.66 10.68-10.66 2.85 0 5.53 1.11 7.54 3.12a10.58 10.58 0 0 1 3.13 7.54c0 5.88-4.79 10.66-10.7 10.66Zm5.86-7.98c-.32-.16-1.9-.94-2.2-1.05-.3-.11-.51-.16-.73.16-.22.32-.84 1.05-1.03 1.27-.19.21-.38.24-.7.08-.32-.16-1.36-.5-2.59-1.6-.96-.85-1.61-1.9-1.8-2.22-.19-.32-.02-.49.14-.65.14-.14.32-.38.48-.57.16-.19.21-.32.32-.54.11-.21.05-.4-.03-.56-.08-.16-.73-1.75-1-2.4-.26-.63-.53-.55-.73-.56h-.62c-.22 0-.57.08-.86.4-.3.32-1.13 1.1-1.13 2.67 0 1.58 1.16 3.1 1.32 3.31.16.22 2.28 3.48 5.52 4.88.77.33 1.37.53 1.84.68.77.24 1.47.21 2.02.13.62-.09 1.9-.78 2.17-1.53.27-.75.27-1.39.19-1.53-.08-.13-.3-.21-.62-.37Z"/></svg>
 </a>
+<script id="nexvadoraq-whatsapp-visibility">
+(function(){
+  function syncWhatsAppVisibility(){
+    var support=document.getElementById('nexvadoraq-whatsapp-support');
+    var home=document.getElementById('landing');
+    if(!support)return;
+    var homeVisible=!!(home && home.getClientRects().length && getComputedStyle(home).display!=='none' && getComputedStyle(home).visibility!=='hidden');
+    support.style.display=homeVisible?'none':'flex';
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',syncWhatsAppVisibility);
+  else syncWhatsAppVisibility();
+  var home=document.getElementById('landing');
+  if(home && window.MutationObserver){
+    new MutationObserver(syncWhatsAppVisibility).observe(home,{attributes:true,attributeFilter:['style','class','hidden']});
+  }
+  window.addEventListener('hashchange',syncWhatsAppVisibility);
+  window.addEventListener('pageshow',syncWhatsAppVisibility);
+})();
+</script>
 <script>
 window.addEventListener('error',function(e){try{let p=document.getElementById('runtimeDiagnostic');if(!p){p=document.createElement('div');p.id='runtimeDiagnostic';p.style.cssText='position:fixed;z-index:999999;left:10px;right:10px;bottom:10px;background:#7f1d1d;color:white;padding:14px;border-radius:12px;font:13px system-ui;white-space:pre-wrap;max-height:35vh;overflow:auto';document.body.appendChild(p)}const target=e.target&&e.target!==window?(e.target.src||e.target.href||e.target.tagName):'';const detail=e.error?.stack||e.error?.message||'';p.textContent='App error: '+(e.message||'Resource load error')+' | '+(e.filename||target||'Unknown source')+':'+(e.lineno||0)+' col '+(e.colno||0)+(detail?'\\n'+detail.slice(0,900):'');}catch(_){ }} ,true);
 window.addEventListener('unhandledrejection',function(e){try{let p=document.getElementById('runtimeDiagnostic');if(!p){p=document.createElement('div');p.id='runtimeDiagnostic';p.style.cssText='position:fixed;z-index:999999;left:10px;right:10px;bottom:10px;max-height:42vh;overflow:auto;background:#7f1d1d;color:white;padding:14px;border-radius:12px;font:13px system-ui;white-space:pre-wrap';document.body.appendChild(p)}const reason=e.reason,stack=reason&&reason.stack?String(reason.stack):'';p.textContent='App async error: '+(reason?.message||String(reason||'Unknown error'))+(stack?'\\n\\nStack:\\n'+stack.slice(0,1800):'');console.error('Unhandled HireHub async rejection:',reason);}catch(_){ }});
