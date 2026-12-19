@@ -2278,4 +2278,23 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !window.Capac
 
 </script>
 
+
+<!-- NEXVADORAQ_PAYROLL_LAUNCH_INTEGRATION -->
+<script>
+(function(){
+ const payrollRoles=['company','admin'];
+ function addPayrollEntry(){
+  if(!window.me||!payrollRoles.includes(String(window.me.role||'')))return;
+  if(document.getElementById('nexvadoraqPayrollLaunch'))return;
+  const dash=document.getElementById('dash');if(!dash||dash.classList.contains('hidden'))return;
+  const entry=document.createElement('div');entry.id='nexvadoraqPayrollLaunch';entry.className='card';entry.style.cssText='margin:12px 0;padding:16px;border:1px solid #e5dff0;border-radius:14px;background:linear-gradient(120deg,#f7f1fc,#fff)';
+  entry.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b style="font-size:16px;color:#32145c">NEXVADORAQ Payroll</b><div class="muted" style="font-size:12px;margin-top:4px">Powered by Maruthi Enterprises · Payroll workspace</div></div><a href="/payroll/" style="display:inline-block;padding:11px 16px;border-radius:10px;background:linear-gradient(105deg,#54208f,#873bd0);color:#fff;text-decoration:none;font-weight:750">Open Payroll →</a></div>';
+  const top=dash.querySelector('.row');if(top)top.insertAdjacentElement('afterend',entry);else dash.prepend(entry);
+ }
+ const watch=new MutationObserver(addPayrollEntry);
+ watch.observe(document.body,{childList:true,subtree:true});
+ document.addEventListener('DOMContentLoaded',addPayrollEntry);
+ setTimeout(addPayrollEntry,0);
+})();
+</script>
 </body></html>
