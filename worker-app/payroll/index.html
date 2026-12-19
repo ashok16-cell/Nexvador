@@ -12,7 +12,7 @@
 </style>
 </head>
 <body>
-<div class="auth-wall" role="alert"><div class="auth-card"><div class="auth-tag">SECURE ACCESS REQUIRED</div><h2>NEXVADORAQ Payroll</h2><p>Demo Role Selector ತೆಗೆದುಹಾಕಲಾಗಿದೆ. Payroll dashboard ಪ್ರವೇಶಿಸಲು verified account ಮತ್ತು server-side role permission ಅಗತ್ಯವಿದೆ.</p><p>Secure sign-in ವ್ಯವಸ್ಥೆ ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ. ಆದ್ದರಿಂದ Super Admin, Company HR, Payroll Operations ಮತ್ತು Employee Self-Service ಪ್ರವೇಶವನ್ನು ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಾಕ್ ಮಾಡಲಾಗಿದೆ.</p><p><strong>ಗಮನಿಸಿ:</strong> browser dropdown ಅಥವಾ local storage ಆಧಾರದಲ್ಲಿ role ನಿಗದಿಪಡಿಸುವುದು ಸುರಕ್ಷಿತವಲ್ಲ. Firebase Authentication, Firestore Security Rules ಮತ್ತು server-side authorization ಸಂಪರ್ಕಿಸಿದ ನಂತರವೇ dashboard ತೆರೆಯಬೇಕು.</p></div></div><div class="app">
+<div class="auth-wall" id="authWall"><div class="auth-card"><div class="auth-tag">SECURE PAYROLL SIGN IN</div><h2>NEXVADORAQ Payroll</h2><p>ನಿಮ್ಮ ಸಂಸ್ಥೆ ನೀಡಿದ Email ಮತ್ತು Password ಬಳಸಿ Login ಮಾಡಿ. ನಿಮ್ಮ Payroll Role ಅನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ.</p><form id="payrollLogin"><div class="field"><label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="username" required placeholder="name@company.com"></div><div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Password"></div><button class="btn" id="loginButton" type="submit" style="width:100%">Sign in securely</button><p id="loginMessage" aria-live="polite"></p></form><p class="muted" style="font-size:11px">Account creation is restricted. Super Admin must provision Payroll access.</p></div></div><div class="app" id="payrollApp" style="display:none">
 <aside class="side">
  <div class="brand">NEXVADORAQ<br>PAYROLL<small>POWERED BY MARUTHI ENTERPRISES</small></div>
  <div class="pill">● PAYROLL DEMO WORKSPACE</div>
@@ -31,7 +31,7 @@
 </aside>
 <main class="main">
  <header class="top"><div><div class="eyebrow">Workforce finance suite</div><h1 id="pageTitle">Payroll Overview</h1><div class="muted">Manage employees, attendance and monthly payroll.</div></div>
- <div class="role" aria-label="Account status">Secure sign-in required</div></header>
+ <div class="role" id="signedInRole">Signed out</div><button class="btn alt" id="signOutButton" type="button">Sign out</button></header>
  <section id="overview" class="page">
   <div class="grid">
    <div class="card"><div class="metric">Total Employees</div><div class="value" id="employeeCount">128</div><div class="hint">Across demo company</div></div>
@@ -84,12 +84,12 @@ const roleAccess={
  "Payroll Operations":["overview","employees","attendance","calculator","runs","reports","payslips"],
  "Employee Self-Service":["overview","leave","payslips"]
 };
-function canAccess(p){return false}
-function applyRole(){document.querySelectorAll('#nav button[data-page]').forEach(b=>{b.style.display='none'});}
+let payrollRole=null;\nfunction canAccess(p){return !!payrollRole && (roleAccess[payrollRole]||[]).includes(p)}
+function applyRole(){document.querySelectorAll('#nav button[data-page]').forEach(b=>{const allowed=(roleAccess[payrollRole]||[]).includes(b.dataset.page);b.style.display=allowed?'block':'none'});}
 
 function addCompany(){const n=prompt('Demo company name?');if(!n)return;const tr=document.createElement('tr');tr.innerHTML='<td>NX-DEMO</td><td></td><td>Trial</td><td>0</td><td><span class="status">Demo</span></td>';tr.children[1].textContent=n;document.getElementById('companyRows').appendChild(tr)}
 function submitLeave(){const n=document.getElementById('leaveName').value.trim(),a=document.getElementById('leaveFrom').value,b=document.getElementById('leaveTo').value;if(!n||!a||!b){alert('Employee name ಮತ್ತು leave dates ನಮೂದಿಸಿ.');return}if(b<a){alert('To date, From date ಗಿಂತ ಹಿಂದಿರಬಾರದು.');return}const tr=document.createElement('tr');tr.innerHTML='<td></td><td></td><td></td><td><button class="btn alt" onclick="setLeaveStatus(this)">Pending</button></td>';tr.children[0].textContent=n;tr.children[1].textContent=document.getElementById('leaveType').value;tr.children[2].textContent=a+' – '+b;document.getElementById('leaveRows').appendChild(tr);alert('Demo leave request ಸೇರಿಸಲಾಗಿದೆ.')}
-function setLeaveStatus(btn){alert('Verified HR/Admin sign-in ಮತ್ತು server-side authorization ಸಂಪರ್ಕಿಸಿದ ನಂತರ ಮಾತ್ರ ಈ action ಲಭ್ಯ.');returnbtn.textContent=btn.textContent==='Pending'?'Approved':'Pending'}
+function setLeaveStatus(btn){if(!['Company HR','Super Admin'].includes(payrollRole)){alert('HR/Admin permission ಅಗತ್ಯ.');return}btn.textContent=btn.textContent==='Pending'?'Approved':'Pending'}
 function exportTableCSV(tbodyId,filename){const tbody=document.getElementById(tbodyId);if(!tbody){alert('Table not available.');return}const rows=[...tbody.querySelectorAll('tr')].map(tr=>[...tr.children].map(td=>'\"'+td.innerText.trim().replace(/\"/g,'\"\"')+'\"').join(','));if(!rows.length){alert('No rows to export.');return}const blob=new Blob([rows.join('\r\n')],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)}
 function val(id){return Math.max(0,Number(document.getElementById(id).value)||0)}
 function money(n){return '₹'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
@@ -102,6 +102,41 @@ function calculate(){
 }
 function resetCalc(){['gross','pfWage','esiWage','scheduled','paid','ot','epf','eesi','pt','other'].forEach((id,i)=>document.getElementById(id).value=[18000,15000,18000,26,26,0,12,.75,0,0][i]);document.getElementById('result').textContent='Enter payroll details and select Calculate Payroll.'}
 function addEmployee(){const n=prompt('Demo employee name?');if(!n)return;const row=document.createElement('tr');row.innerHTML='<td>DEMO-'+(document.querySelectorAll('#employeeRows tr').length+1)+'</td><td></td><td>New</td><td>—</td><td><span class="status">Demo</span></td>';row.children[1].textContent=n;document.getElementById('employeeRows').appendChild(row);document.getElementById('employeeCount').textContent=Number(document.getElementById('employeeCount').textContent)+1}
-applyRole();
+
 </script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const cfg=window.NEXVADORAQ_FIREBASE;
+const wall=document.getElementById('authWall'), appRoot=document.getElementById('payrollApp'), form=document.getElementById('payrollLogin'), msg=document.getElementById('loginMessage'), btn=document.getElementById('loginButton');
+let auth,db;
+try { if(!cfg) throw new Error('Firebase config not found.'); const app=initializeApp(cfg,'NEXVADORAQ-Payroll'); auth=getAuth(app); db=getFirestore(app); }
+catch(e){msg.textContent='Firebase setup error: '+e.message;}
+function showLogin(message=''){wall.style.display='grid';appRoot.style.display='none';msg.textContent=message;}
+async function verifyPayrollUser(user){
+ const snap=await getDoc(doc(db,'payrollUsers',user.uid));
+ if(!snap.exists()) throw new Error('ಈ account ಗೆ Payroll access provision ಆಗಿಲ್ಲ. Super Admin ಅನ್ನು ಸಂಪರ್ಕಿಸಿ.');
+ const p=snap.data(), valid=['Super Admin','Company HR','Payroll Operations','Employee Self-Service'];
+ if(p.active!==true||!valid.includes(p.role)) throw new Error('Payroll role inactive ಅಥವಾ invalid ಆಗಿದೆ.');
+ window.payrollRole=p.role; window.payrollCompanyId=p.companyId||null;
+ payrollRole=p.role;
+ document.getElementById('signedInRole').textContent=p.role;
+ wall.style.display='none';appRoot.style.display='grid';
+ applyRole();showPage('overview');
+}
+onAuthStateChanged(auth,async user=>{
+ if(!user){showLogin();return;}
+ try{await verifyPayrollUser(user);}catch(e){await signOut(auth);showLogin(e.message);}
+});
+form.addEventListener('submit',async e=>{
+ e.preventDefault();if(!auth)return;
+ btn.disabled=true;btn.textContent='Signing in…';msg.textContent='';
+ try{const credential=await signInWithEmailAndPassword(auth,document.getElementById('loginEmail').value.trim(),document.getElementById('loginPassword').value);await verifyPayrollUser(credential.user);}
+ catch(e){msg.textContent=e.message.includes('auth/invalid-credential')?'Email ಅಥವಾ Password ತಪ್ಪಾಗಿದೆ.':e.message;}
+ finally{btn.disabled=false;btn.textContent='Sign in securely';}
+});
+document.getElementById('signOutButton').addEventListener('click',()=>signOut(auth));
+</script>
+<script src="../firebase-config.js"></script>
 </body></html>
