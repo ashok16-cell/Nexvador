@@ -157,15 +157,23 @@ async function verifyPayrollUser(user){
    const profile=profileSnap.data();
    if(profile.role==='company'&&(!('active' in profile)||profile.active===true)){
     roleRecord={role:'Company HR',active:true};companyId=user.uid;companyName=profile.companyName||profile.company||profile.name||'';
+   }else if(profile.role==='admin'&&profile.adminLevel==='super'&&(!('active' in profile)||profile.active===true)){
+    roleRecord={role:'Super Admin',active:true};companyId=null;companyName='';
    }
   }
  }
- if(!roleRecord) throw new Error('ಈ account ಗೆ Payroll access ಇಲ್ಲ. HireHub Company ಆಗಿ Registration ಆಗಿರಬೇಕು ಅಥವಾ Super Admin Payroll access ನೀಡಿರಬೇಕು.');
+ if(!roleRecord) throw new Error('ಈ account ಗೆ Payroll access ಇಲ್ಲ. HireHub Company ಆಗಿ Registration ಆಗಿರಬೇಕು ಅಥವಾ Super Admin account ಆಗಿರಬೇಕು.');
  window.payrollRole=roleRecord.role;window.payrollCompanyId=companyId;window.payrollCompanyName=companyName;
  payrollRole=roleRecord.role;
  document.getElementById('signedInRole').textContent=roleRecord.role+(companyName?' · '+companyName:'');
  wall.style.display='none';appRoot.style.display='grid';
- applyRole();showPage('overview');await loadCompanyWorkspace();
+ const allowedPages={ 'Super Admin':['overview','employees','attendance','calculator','runs','reports','companies','payslips'], 'Company HR':['overview','employees','attendance','calculator','runs','leave','payslips'], 'Payroll Operations':['overview','employees','attendance','calculator','runs','reports','payslips'], 'Employee Self-Service':['overview','leave','payslips'] };
+ document.querySelectorAll('#nav button[data-page]').forEach(b=>{b.style.display=(allowedPages[roleRecord.role]||[]).includes(b.dataset.page)?'block':'none';});
+ document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));
+ document.getElementById('overview').classList.remove('hidden');
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page==='overview'));
+ document.getElementById('pageTitle').textContent='Payroll Overview';
+ await loadCompanyWorkspace();
 }
 onAuthStateChanged(auth,async user=>{
  if(!user){showLogin();return;}
