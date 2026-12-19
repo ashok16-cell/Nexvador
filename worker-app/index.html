@@ -774,7 +774,7 @@ header.top .language-control select{width:auto!important;min-width:90px!importan
     var home=document.getElementById('landing');
     if(!support)return;
     var homeVisible=!!(home && home.getClientRects().length && getComputedStyle(home).display!=='none' && getComputedStyle(home).visibility!=='hidden');
-    support.style.display=homeVisible?'none':'flex';
+    support.style.display=homeVisible?'flex':'none';
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',syncWhatsAppVisibility);
   else syncWhatsAppVisibility();
