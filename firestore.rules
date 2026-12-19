@@ -144,8 +144,15 @@ match /workerBookings/{id}{
    allow update:if admin()||(company()&&resource.data.companyId==request.auth.uid&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewNote','updatedAt'])&&request.resource.data.status in ['Approved','Rejected']);
    allow delete:if admin();
   }
+  match /hireCompanyWorkerLinks/{linkId}{
+   allow create:if company()&&request.resource.data.companyId==request.auth.uid&&request.resource.data.workerId is string&&request.resource.data.workerName is string&&request.resource.data.status=='pending'&&linkId==request.auth.uid+'_'+request.resource.data.workerId;
+   allow read:if admin()||(company()&&resource.data.companyId==request.auth.uid)||(worker()&&resource.data.workerId==request.auth.uid);
+   allow update:if worker()&&resource.data.workerId==request.auth.uid&&resource.data.status=='pending'&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','respondedAt'])&&request.resource.data.status in ['accepted','rejected'];
+   allow delete:if admin();
+  }
   match /hireSalarySlips/{id}{
-   allow create:if company()&&request.resource.data.companyId==request.auth.uid&&request.resource.data.workerId is string&&request.resource.data.month is string&&request.resource.data.gross is number&&request.resource.data.net is number&&request.resource.data.pf is number&&request.resource.data.esi is number;
+   function approvedLink(){let linkId=request.resource.data.companyId+'_'+request.resource.data.workerId;return exists(/databases/$(database)/documents/hireCompanyWorkerLinks/$(linkId))&&get(/databases/$(database)/documents/hireCompanyWorkerLinks/$(linkId)).data.status=='accepted';}
+   allow create:if company()&&request.resource.data.companyId==request.auth.uid&&request.resource.data.workerId is string&&request.resource.data.month is string&&request.resource.data.filePath is string&&request.resource.data.filePath.matches('salarySlips/'+request.auth.uid+'/'+request.resource.data.workerId+'/[A-Za-z0-9_-]+[.]pdf')&&request.resource.data.contentType=='application/pdf'&&request.resource.data.status=='published'&&approvedLink();
    allow read:if admin()||staffCan('payroll')||(worker()&&resource.data.workerId==request.auth.uid)||(company()&&resource.data.companyId==request.auth.uid);
    allow update,delete:if admin();
   }
