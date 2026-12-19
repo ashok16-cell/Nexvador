@@ -9,11 +9,12 @@ service cloud.firestore {
   function worker(){return active()&&profile(request.auth.uid).role=='worker';}
   function company(){return active()&&profile(request.auth.uid).role=='company';}
   function admin(){return active()&&profile(request.auth.uid).role=='admin'&&profile(request.auth.uid).adminLevel=='super';}
+  function payrollSuperAdmin(){return signedIn()&&exists(/databases/$(database)/documents/payrollUsers/$(request.auth.uid))&&get(/databases/$(database)/documents/payrollUsers/$(request.auth.uid)).data.role=='Super Admin'&&get(/databases/$(database)/documents/payrollUsers/$(request.auth.uid)).data.active==true;}
   function staffAdmin(){return active()&&profile(request.auth.uid).role=='admin'&&profile(request.auth.uid).adminLevel=='staff';}
   function staffCan(permission){return staffAdmin()&&profile(request.auth.uid).permissions is list&&profile(request.auth.uid).permissions.hasAny([permission]);}
   match /users/{uid}{
    allow create:if signedIn()&&request.auth.uid==uid&&request.resource.data.role in ['worker','company','customer']&&request.resource.data.active==true&&request.resource.data.email is string&&request.resource.data.name is string;
-   allow read:if signedIn()&&(request.auth.uid==uid||admin()||staffCan('users'));
+   allow read:if signedIn()&&(request.auth.uid==uid||admin()||payrollSuperAdmin()||staffCan('users'));
    allow update:if signedIn()&&request.auth.uid==uid&&request.resource.data.role==resource.data.role&&((!('active' in resource.data)&&!('active' in request.resource.data))||('active' in resource.data&&request.resource.data.active==resource.data.active))&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','mobile','city','photoURL','skills','experience','about','preference','state','phone','email','updatedAt','mainSkill','secondSkill','dailyWage','hourlyRate','upiId','workingDays','workingTime','workRange','availability','age','gender','area','pincode','address','emergencyContact','aadhaarLast4','notificationsEnabled','soundEnabled','hidePhone','language','fcmToken','fcmTokens','fcmTokenUpdatedAt','autoOnline']);
    allow update:if admin()&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active','updatedAt']);
    allow delete:if admin();
@@ -140,25 +141,25 @@ match /workerBookings/{id}{
   }
   match /hireLeaveRequests/{id}{
    allow create:if worker()&&request.resource.data.workerId==request.auth.uid&&request.resource.data.status=='Pending'&&request.resource.data.fromDate is string&&request.resource.data.toDate is string;
-   allow read:if admin()||staffCan('users')||(worker()&&resource.data.workerId==request.auth.uid)||(company()&&resource.data.companyId==request.auth.uid);
+   allow read:if admin()||payrollSuperAdmin()||staffCan('users')||(worker()&&resource.data.workerId==request.auth.uid)||(company()&&resource.data.companyId==request.auth.uid);
    allow update:if admin()||(company()&&resource.data.companyId==request.auth.uid&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewNote','updatedAt'])&&request.resource.data.status in ['Approved','Rejected']);
    allow delete:if admin();
   }
   match /hireCompanyWorkerLinks/{linkId}{
    allow create:if company()&&request.resource.data.companyId==request.auth.uid&&request.resource.data.workerId is string&&request.resource.data.workerName is string&&request.resource.data.status=='pending'&&linkId==request.auth.uid+'_'+request.resource.data.workerId;
-   allow read:if admin()||(company()&&resource.data.companyId==request.auth.uid)||(worker()&&resource.data.workerId==request.auth.uid);
+   allow read:if admin()||payrollSuperAdmin()||(company()&&resource.data.companyId==request.auth.uid)||(worker()&&resource.data.workerId==request.auth.uid);
    allow update:if worker()&&resource.data.workerId==request.auth.uid&&resource.data.status=='pending'&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','respondedAt'])&&request.resource.data.status in ['accepted','rejected'];
    allow delete:if admin();
   }
   match /hireSalarySlips/{id}{
    function approvedLink(){let linkId=request.resource.data.companyId+'_'+request.resource.data.workerId;return exists(/databases/$(database)/documents/hireCompanyWorkerLinks/$(linkId))&&get(/databases/$(database)/documents/hireCompanyWorkerLinks/$(linkId)).data.status=='accepted';}
    allow create:if company()&&request.resource.data.companyId==request.auth.uid&&request.resource.data.workerId is string&&request.resource.data.month is string&&request.resource.data.filePath is string&&request.resource.data.filePath.matches('salarySlips/'+request.auth.uid+'/'+request.resource.data.workerId+'/[A-Za-z0-9_-]+[.]pdf')&&request.resource.data.contentType=='application/pdf'&&request.resource.data.status=='published'&&approvedLink();
-   allow read:if admin()||staffCan('payroll')||(worker()&&resource.data.workerId==request.auth.uid)||(company()&&resource.data.companyId==request.auth.uid);
+   allow read:if admin()||payrollSuperAdmin()||staffCan('payroll')||(worker()&&resource.data.workerId==request.auth.uid)||(company()&&resource.data.companyId==request.auth.uid);
    allow update,delete:if admin();
   }
   match /hireInvoices/{id}{
    allow create:if company()&&request.resource.data.companyId==request.auth.uid&&request.resource.data.clientName is string&&request.resource.data.amount is number&&request.resource.data.total is number;
-   allow read:if admin()||staffCan('payroll')||(company()&&resource.data.companyId==request.auth.uid);
+   allow read:if admin()||payrollSuperAdmin()||staffCan('payroll')||(company()&&resource.data.companyId==request.auth.uid);
    allow update,delete:if admin()||(company()&&resource.data.companyId==request.auth.uid);
   }
   // Deletion requests are created only by the authenticated callable using Admin SDK.
