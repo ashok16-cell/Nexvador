@@ -839,7 +839,7 @@ body.customer-mode #panel .customer-map-banner>button{background:linear-gradient
   <article class="portal-role"><div class="portal-icon">⚒</div><div><h2>Worker</h2><p>Find work opportunities and apply.</p></div><button class="primary" type="button" onclick="window.authOpen('worker')">Worker Login / Join</button></article>
   <article class="portal-role"><div class="portal-icon">▦</div><div><h2>Company / HR</h2><p>Post jobs and manage hiring</p></div><button class="primary" type="button" onclick="window.authOpen('company')">Company Login / Join</button></article>
  </div>
- <div class="portal-admin"><button type="button" onclick="authOpenAdmin()">Super Admin Login</button></div>
+
  <section class="portal-jobs"><h2>Latest Job Opportunities <span>/ Latest Jobs</span></h2><div id="publicJobs" class="grid"></div></section>
 
 </section>
@@ -2176,6 +2176,8 @@ fbAuth.onAuthStateChanged(async user=>{
 window.addEventListener('online',()=>{fbDb.enableNetwork().then(()=>console.info('Firestore network restored')).catch(e=>console.warn('Firestore network restore failed',e))});
 window.addEventListener('offline',()=>console.warn('Device went offline; Firestore will reconnect when network returns'));
 publicRender();
+// Private Super Admin entry. Public landing page does not expose this login.
+if(location.pathname.replace(/\/+$/,'')==='/admin-login'){authOpenAdmin();}
 // Expose handlers and bind the three landing choices directly for mobile browsers.
 window.authOpen=authOpen;window.authOpenAdmin=authOpenAdmin;window.closeAuth=closeAuth;window.setMode=setMode;
 [['openCustomerAuth','customer'],['openWorkerAuth','worker'],['openCompanyAuth','company']].forEach(([id,r])=>{const el=document.getElementById(id);if(el&&!el.dataset.bound){el.dataset.bound='1';el.addEventListener('click',e=>{e.preventDefault();authOpen(r);document.getElementById('auth').scrollIntoView({behavior:'smooth',block:'start'})})}});
