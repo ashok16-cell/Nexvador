@@ -853,6 +853,29 @@ body.customer-mode #panel .customer-map-banner>button{background:linear-gradient
 #nexvadoraq-whatsapp-support svg{width:32px;height:32px;display:block;fill:currentColor}
 #nexvadoraq-whatsapp-support .wa-label{position:absolute;right:68px;white-space:nowrap;background:#fff;color:#173744;padding:7px 11px;border-radius:10px;font:600 12px/1.2 system-ui,sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.12)}
 @media(max-width:480px){#nexvadoraq-whatsapp-support{right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:54px;height:54px}}
+
+/* WEBSITE-ONLY MOBILE SIDEBAR DEPLOY TRIGGER */
+
+/* MOBILE JOB SEARCH LAYOUT FIX — scoped to Find Opportunities filter card */
+@media (max-width: 680px){
+ #panel{min-width:0!important;width:100%!important}
+ #panel .card:has(#jobSearch){
+  display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  box-sizing:border-box!important;padding:16px!important;margin:12px 0!important;
+  overflow:visible!important;
+ }
+ #panel .card:has(#jobSearch) .field{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important;min-width:0!important}
+ #panel .card:has(#jobSearch) .grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important;min-width:0!important;gap:12px!important}
+ #panel .card:has(#jobSearch) input,#panel .card:has(#jobSearch) select{
+  display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  box-sizing:border-box!important;padding:13px 14px!important;font-size:16px!important;
+ }
+ #panel .card:has(#jobSearch) label{display:block!important;white-space:normal!important;line-height:1.45!important}
+ #panel #jobResults{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important;min-width:0!important}
+ #panel #jobResults>.job{width:100%!important;min-width:0!important;box-sizing:border-box!important}
+}
+
+}
 </style>
 <a id="nexvadoraq-whatsapp-support" href="https://wa.me/919148681120?text=Hello%20NEXVADORAQ%20HireHub%2C%20I%20need%20support." target="_blank" rel="noopener noreferrer" aria-label="Chat with NEXVADORAQ HireHub support on WhatsApp" title="WhatsApp Support">
   <span class="wa-label" aria-hidden="true">WhatsApp Support</span>
