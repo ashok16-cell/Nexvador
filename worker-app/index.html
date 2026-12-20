@@ -2285,7 +2285,7 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !window.Capac
 (function(){
  const payrollRoles=['company','admin'];
  function addPayrollEntry(){
-  if(typeof me==='undefined'||!me||!payrollRoles.includes(String(me.role||'')))return;
+  if(typeof me==='undefined'||!me||!payrollRoles.includes(String(me.role||''))){const existing=document.getElementById('nexvadoraqPayrollLaunch');if(existing)existing.remove();return;}
   if(document.getElementById('nexvadoraqPayrollLaunch'))return;
   const dash=document.getElementById('dash');if(!dash||dash.classList.contains('hidden'))return;
   const entry=document.createElement('div');entry.id='nexvadoraqPayrollLaunch';entry.className='card';entry.style.cssText='margin:12px 0;padding:16px;border:1px solid #e5dff0;border-radius:14px;background:linear-gradient(120deg,#f7f1fc,#fff)';
