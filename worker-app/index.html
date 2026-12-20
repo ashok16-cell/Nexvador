@@ -863,7 +863,7 @@ body.captain-sidebar-mode #captainMenuToggle{display:none}
  body.captain-sidebar-mode #captainMenuToggle{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 44px!important;width:44px!important;height:44px!important;margin:0!important;padding:0!important;border:1px solid #dce6ef!important;border-radius:11px!important;background:#10263d!important;color:#fff!important;font-size:21px!important}
  body.captain-sidebar-mode #dash>.row>div{flex:1 1 auto!important;min-width:0!important}
  body.captain-sidebar-mode #dash>.row>button[onclick*="logout"]{flex:0 0 auto!important}
- body.captain-sidebar-mode #nav{box-sizing:border-box!important;position:fixed!important;z-index:2147482000!important;left:0!important;top:0!important;right:auto!important;bottom:0!important;width:min(82vw,300px)!important;min-width:0!important;max-width:300px!important;height:100vh!important;height:100dvh!important;max-height:100vh!important;max-height:100dvh!important;overflow-x:hidden!important;overflow-y:auto!important;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;justify-content:flex-start!important;gap:7px!important;margin:0!important;padding:82px 13px 22px!important;border:0!important;border-radius:0 18px 18px 0!important;background:linear-gradient(180deg,#101b2b,#153d5d)!important;box-shadow:0 0 0 100vmax rgba(5,16,29,.48),12px 0 35px rgba(5,16,29,.2)!important;transform:translate3d(-110%,0,0)!important;visibility:hidden!important;transition:transform .22s ease,visibility .22s ease!important}
+ body.captain-sidebar-mode #nav{box-sizing:border-box!important;position:fixed!important;z-index:2147482000!important;left:0!important;top:0!important;right:auto!important;bottom:0!important;width:clamp(190px,30.5vw,240px)!important;min-width:190px!important;max-width:240px!important;height:100vh!important;height:100dvh!important;max-height:100vh!important;max-height:100dvh!important;overflow-x:hidden!important;overflow-y:auto!important;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;justify-content:flex-start!important;gap:7px!important;margin:0!important;padding:82px 13px 22px!important;border:0!important;border-radius:0 18px 18px 0!important;background:linear-gradient(180deg,#101b2b,#153d5d)!important;box-shadow:0 0 0 100vmax rgba(5,16,29,.48),12px 0 35px rgba(5,16,29,.2)!important;transform:translate3d(-110%,0,0)!important;visibility:hidden!important;transition:transform .22s ease,visibility .22s ease!important}
  body.captain-sidebar-mode #nav.captain-sidebar-open{transform:translate3d(0,0,0)!important;visibility:visible!important}
  body.captain-sidebar-mode #nav .tab{display:flex!important;flex:0 0 auto!important;width:100%!important;min-height:45px!important;box-sizing:border-box!important;text-align:left!important;white-space:normal!important;border:1px solid #ffffff18!important;background:#ffffff0b!important;color:#e8f3fb!important;padding:11px 13px!important;font-size:13px!important}
  body.captain-sidebar-mode #nav .tab.active{background:#00bcd9!important;color:#082238!important;border-color:#00bcd9!important}
@@ -888,6 +888,16 @@ body.captain-sidebar-mode #captainMenuToggle{display:none}
  #panel .card:has(#jobSearch) label{display:block!important;white-space:normal!important;line-height:1.45!important}
  #panel #jobResults{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important;min-width:0!important}
  #panel #jobResults>.job{width:100%!important;min-width:0!important;box-sizing:border-box!important}
+}
+
+/* Match supplied mobile drawer reference: compact left overlay, dashboard remains full-width behind it */
+@media screen and (max-width:1024px){
+ body.captain-sidebar-mode #nav{box-sizing:border-box!important;left:0!important;right:auto!important;border-radius:0 14px 14px 0!important}
+ body.captain-sidebar-mode #nav.captain-sidebar-open{box-shadow:0 0 0 100vmax rgba(5,16,29,.48),12px 0 35px rgba(5,16,29,.2)!important}
+ body.captain-sidebar-mode #panel{width:100%!important;max-width:100%!important;min-width:0!important}
+}
+@media screen and (max-width:420px){
+ body.captain-sidebar-mode #nav{width:min(78vw,240px)!important;min-width:190px!important}
 }
 </style>
 <a id="nexvadoraq-whatsapp-support" href="https://wa.me/919148681120?text=Hello%20NEXVADORAQ%20HireHub%2C%20I%20need%20support." target="_blank" rel="noopener noreferrer" aria-label="Chat with NEXVADORAQ HireHub support on WhatsApp" title="WhatsApp Support">
