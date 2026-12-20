@@ -854,20 +854,21 @@ body.customer-mode #panel .customer-map-banner>button{background:linear-gradient
 #nexvadoraq-whatsapp-support .wa-label{position:absolute;right:68px;white-space:nowrap;background:#fff;color:#173744;padding:7px 11px;border-radius:10px;font:600 12px/1.2 system-ui,sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.12)}
 @media(max-width:480px){#nexvadoraq-whatsapp-support{right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:54px;height:54px}}
 
-/* Captain mobile sidebar: navigation-only UI; GPS lifecycle remains untouched */
+/* Captain mobile sidebar: responsive navigation only; GPS lifecycle untouched */
 body.captain-sidebar-mode #captainMenuToggle{display:none}
-@media(max-width:899px){
- body.captain-sidebar-mode #dash>.row{display:flex;align-items:center;gap:10px}
- body.captain-sidebar-mode #captainMenuToggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 42px;width:42px;height:42px;margin:0;padding:0;border:1px solid #dce6ef;border-radius:11px;background:#10263d;color:#fff;font-size:21px}
- body.captain-sidebar-mode #dash>.row>div{flex:1;min-width:0}
- body.captain-sidebar-mode #dash>.row>button[onclick*="logout"]{flex:0 0 auto}
- body.captain-sidebar-mode #nav{position:fixed!important;z-index:2147482000;left:0;top:0;bottom:0;width:min(82vw,300px);height:100dvh;max-height:100dvh;overflow-y:auto;display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:7px;margin:0!important;padding:82px 13px 22px!important;border:0;border-radius:0 18px 18px 0!important;background:linear-gradient(180deg,#101b2b,#153d5d)!important;box-shadow:0 0 0 100vmax rgba(5,16,29,.48),12px 0 35px rgba(5,16,29,.2)!important;transform:translateX(-110%);visibility:hidden;transition:transform .22s ease,visibility .22s ease}
- body.captain-sidebar-mode #nav.captain-sidebar-open{transform:translateX(0);visibility:visible}
- body.captain-sidebar-mode #nav .tab{width:100%;min-height:45px;text-align:left;white-space:normal;border:1px solid #ffffff18;background:#ffffff0b;color:#e8f3fb;padding:11px 13px;font-size:13px}
- body.captain-sidebar-mode #nav .tab.active{background:#00bcd9;color:#082238;border-color:#00bcd9}
- body.captain-sidebar-mode #panel{grid-column:1/-1;grid-row:auto}
+@media screen and (max-width:1024px){
+ body.captain-sidebar-mode #dash{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;min-width:0!important}
+ body.captain-sidebar-mode #dash>.row{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important}
+ body.captain-sidebar-mode #captainMenuToggle{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 44px!important;width:44px!important;height:44px!important;margin:0!important;padding:0!important;border:1px solid #dce6ef!important;border-radius:11px!important;background:#10263d!important;color:#fff!important;font-size:21px!important}
+ body.captain-sidebar-mode #dash>.row>div{flex:1 1 auto!important;min-width:0!important}
+ body.captain-sidebar-mode #dash>.row>button[onclick*="logout"]{flex:0 0 auto!important}
+ body.captain-sidebar-mode #nav{box-sizing:border-box!important;position:fixed!important;z-index:2147482000!important;left:0!important;top:0!important;right:auto!important;bottom:0!important;width:min(82vw,300px)!important;min-width:0!important;max-width:300px!important;height:100vh!important;height:100dvh!important;max-height:100vh!important;max-height:100dvh!important;overflow-x:hidden!important;overflow-y:auto!important;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;justify-content:flex-start!important;gap:7px!important;margin:0!important;padding:82px 13px 22px!important;border:0!important;border-radius:0 18px 18px 0!important;background:linear-gradient(180deg,#101b2b,#153d5d)!important;box-shadow:0 0 0 100vmax rgba(5,16,29,.48),12px 0 35px rgba(5,16,29,.2)!important;transform:translate3d(-110%,0,0)!important;visibility:hidden!important;transition:transform .22s ease,visibility .22s ease!important}
+ body.captain-sidebar-mode #nav.captain-sidebar-open{transform:translate3d(0,0,0)!important;visibility:visible!important}
+ body.captain-sidebar-mode #nav .tab{display:flex!important;flex:0 0 auto!important;width:100%!important;min-height:45px!important;box-sizing:border-box!important;text-align:left!important;white-space:normal!important;border:1px solid #ffffff18!important;background:#ffffff0b!important;color:#e8f3fb!important;padding:11px 13px!important;font-size:13px!important}
+ body.captain-sidebar-mode #nav .tab.active{background:#00bcd9!important;color:#082238!important;border-color:#00bcd9!important}
+ body.captain-sidebar-mode #panel{grid-column:1/-1!important;grid-row:auto!important;min-width:0!important;width:100%!important}
 }
-@media(prefers-reduced-motion:reduce){body.captain-sidebar-mode #nav{transition:none}}
+@media(prefers-reduced-motion:reduce){body.captain-sidebar-mode #nav{transition:none!important}}
 </style>
 <a id="nexvadoraq-whatsapp-support" href="https://wa.me/919148681120?text=Hello%20NEXVADORAQ%20HireHub%2C%20I%20need%20support." target="_blank" rel="noopener noreferrer" aria-label="Chat with NEXVADORAQ HireHub support on WhatsApp" title="WhatsApp Support">
   <span class="wa-label" aria-hidden="true">WhatsApp Support</span>
