@@ -456,6 +456,18 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important}
  body.company-mode .worker-nav-backdrop{display:block!important;position:fixed!important;inset:0!important;z-index:2147482000!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#07142680!important;opacity:0!important;visibility:hidden!important}
  body.company-mode.worker-sidebar-open .worker-nav-backdrop{opacity:1!important;visibility:visible!important}
 }
+
+/* HARD FIX: Company HR navigation must be a vertical off-canvas drawer on mobile */
+@media screen and (max-width: 899px){
+ body.company-mode #dash{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ body.company-mode #nav{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;justify-content:flex-start!important;position:fixed!important;inset:0 auto 0 0!important;width:min(82vw,310px)!important;max-width:310px!important;height:100dvh!important;max-height:100dvh!important;overflow-x:hidden!important;overflow-y:auto!important;gap:8px!important;padding:20px 14px calc(24px + env(safe-area-inset-bottom))!important;margin:0!important;background:#fff!important;color:#1b3150!important;border:0!important;border-radius:0 18px 18px 0!important;box-shadow:12px 0 38px #071d2b38!important;z-index:2147483000!important;transform:translateX(-110%)!important;visibility:hidden!important;transition:transform .24s ease,visibility .24s ease!important}
+ body.company-mode.worker-sidebar-open #nav{transform:translateX(0)!important;visibility:visible!important}
+ body.company-mode #nav button,body.company-mode #nav .tab{display:flex!important;flex:0 0 auto!important;width:100%!important;min-height:48px!important;white-space:normal!important;text-align:left!important;justify-content:flex-start!important;align-items:center!important;padding:12px 14px!important;margin:0!important;background:#f5f7fb!important;color:#1b3150!important;border:1px solid #e6eaf0!important;border-radius:10px!important}
+ body.company-mode #nav button.tab.active{background:linear-gradient(110deg,#6123a7,#8438c7)!important;color:#fff!important}
+ body.company-mode .worker-menu-toggle{display:inline-flex!important}
+ body.company-mode .worker-nav-backdrop{display:block!important;position:fixed!important;inset:0!important;z-index:2147482999!important;background:#07142680!important;opacity:0!important;visibility:hidden!important}
+ body.company-mode.worker-sidebar-open .worker-nav-backdrop{opacity:1!important;visibility:visible!important}
+}
 </style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script crossorigin="anonymous" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><!-- Firebase Hosting deploy trigger: Firestore long-polling connectivity fix -->
 <script type="application/ld+json">
 {
