@@ -468,6 +468,17 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important}
  body.company-mode .worker-nav-backdrop{display:block!important;position:fixed!important;inset:0!important;z-index:2147482999!important;background:#07142680!important;opacity:0!important;visibility:hidden!important}
  body.company-mode.worker-sidebar-open .worker-nav-backdrop{opacity:1!important;visibility:visible!important}
 }
+
+/* Company HR mobile dashboard: prevent job cards from overlapping summary statistics */
+@media screen and (max-width:899px){
+ body.company-mode #dash{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:14px!important;min-height:0!important}
+ body.company-mode #dash>.brand,body.company-mode #dash>.row,body.company-mode #dashboardOverview,body.company-mode #panel{position:relative!important;inset:auto!important;float:none!important;clear:both!important;transform:none!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;margin:0!important}
+ body.company-mode #dashboardOverview{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(105px,auto)!important;gap:10px!important;align-items:stretch!important;overflow:visible!important;padding:0!important;z-index:1!important}
+ body.company-mode .dash-stat{position:relative!important;display:flex!important;flex-direction:column!important;justify-content:center!important;min-width:0!important;min-height:105px!important;height:auto!important;box-sizing:border-box!important;overflow-wrap:anywhere!important;padding:13px!important}
+ body.company-mode .dash-stat span{font-size:12px!important;line-height:1.35!important;white-space:normal!important}
+ body.company-mode .dash-stat strong{font-size:25px!important;line-height:1.25!important}
+ body.company-mode #panel{display:block!important;min-height:0!important;overflow:visible!important;margin-top:4px!important;z-index:0!important}
+}
 </style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script crossorigin="anonymous" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><!-- Firebase Hosting deploy trigger: Firestore long-polling connectivity fix -->
 <script type="application/ld+json">
 {
