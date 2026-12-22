@@ -479,6 +479,16 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important}
  body.company-mode .dash-stat strong{font-size:25px!important;line-height:1.25!important}
  body.company-mode #panel{display:block!important;min-height:0!important;overflow:visible!important;margin-top:4px!important;z-index:0!important}
 }
+
+/* Company dashboard final mobile flow reset: explicit normal document flow */
+@media only screen and (max-width:899px){
+ body.company-mode #dash{display:block!important;position:relative!important;overflow:visible!important;min-height:0!important;padding-bottom:24px!important}
+ body.company-mode #dash>.brand,body.company-mode #dash>.row{display:flex!important;position:relative!important;float:none!important;clear:both!important;width:100%!important;height:auto!important;min-height:0!important;margin:0 0 14px!important;transform:none!important}
+ body.company-mode #dashboardOverview{display:grid!important;position:relative!important;float:none!important;clear:both!important;width:100%!important;height:auto!important;min-height:0!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-auto-flow:row!important;grid-auto-rows:minmax(100px,auto)!important;gap:10px!important;margin:0 0 16px!important;padding:0!important;overflow:visible!important;transform:none!important}
+ body.company-mode #dashboardOverview>.dash-stat{display:flex!important;position:relative!important;float:none!important;inset:auto!important;width:auto!important;height:auto!important;min-width:0!important;min-height:100px!important;margin:0!important;transform:none!important;box-sizing:border-box!important;overflow:hidden!important}
+ body.company-mode #panel{display:block!important;position:relative!important;float:none!important;clear:both!important;inset:auto!important;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;transform:none!important;overflow:visible!important;box-sizing:border-box!important}
+ body.company-mode #panel>.card,body.company-mode #panel .job,body.company-mode #panel .item{position:relative!important;float:none!important;inset:auto!important;transform:none!important;max-width:100%!important;box-sizing:border-box!important}
+}
 </style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script crossorigin="anonymous" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><!-- Firebase Hosting deploy trigger: Firestore long-polling connectivity fix -->
 <script type="application/ld+json">
 {
