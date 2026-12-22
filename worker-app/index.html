@@ -168,7 +168,21 @@ body.admin-mode #panel summary{cursor:pointer;font-weight:750;color:#24566b}
 body.admin-mode #panel .admin-page-head{background:#fff;border:1px solid #e1e8ef;border-radius:15px;padding:17px 19px;box-shadow:0 3px 14px #10283f08}
 @media(max-width:600px){body.admin-mode .wrap{padding:12px}body.admin-mode #dash>.row{padding:13px}body.admin-mode #panel .hero{padding:19px}body.admin-mode #nav{border-radius:11px;padding:8px}body.admin-mode #nav .tab{padding:9px 12px;font-size:12px}}
 
-\n/* Worker-only mobile side navigation; company, customer and admin navigation remain unchanged */\n.worker-menu-toggle{display:none;background:#10283f!important;color:#fff!important;border:1px solid #28476c!important;border-radius:10px!important;padding:10px 14px!important;margin:0!important;font-weight:800!important}\n.worker-nav-backdrop{display:none}\n@media(max-width:899px){body.worker-mode #dash{display:grid;grid-template-columns:minmax(0,1fr);gap:13px}body.worker-mode #nav{position:fixed;z-index:1002;left:0;top:0;bottom:0;width:min(82vw,320px);height:100dvh;max-height:100dvh;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:5px;overflow-y:auto;overscroll-behavior:contain;padding:18px 13px calc(22px + env(safe-area-inset-bottom));margin:0;border-radius:0 18px 18px 0;background:#fff;box-shadow:12px 0 38px #071d2b38;transform:translateX(-110%);transition:transform .24s ease;scrollbar-width:thin}body.worker-mode.worker-sidebar-open #nav{transform:translateX(0)}body.worker-mode #nav button{flex:0 0 auto;width:100%;min-height:46px;text-align:left;padding:12px 14px;border-radius:10px;border:1px solid transparent;background:#f5f7fb;color:#1b3150;font-size:14px}body.worker-mode #nav button.tab.active{background:linear-gradient(110deg,#6123a7,#8438c7);color:#fff}body.worker-mode .worker-menu-toggle{display:inline-flex;align-items:center;gap:8px}body.worker-mode .worker-nav-backdrop{display:block;position:fixed;z-index:1001;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:#07142680;opacity:0;visibility:hidden;transition:opacity .24s ease}body.worker-mode.worker-sidebar-open .worker-nav-backdrop{opacity:1;visibility:visible}body.worker-mode #panel{grid-column:1;grid-row:auto}}\n\n/* Super Admin premium workspace refinement */
+
+/* Worker-only mobile side navigation; company, customer and admin navigation remain unchanged */
+.worker-menu-toggle{display:none;background:#10283f!important;color:#fff!important;border:1px solid #28476c!important;border-radius:10px!important;padding:10px 14px!important;margin:0!important;font-weight:800!important}
+.worker-nav-backdrop{display:none}
+@media(max-width:899px){
+ body.worker-mode #dash{display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
+ body.worker-mode #nav{position:fixed;z-index:1002;left:0;top:0;bottom:0;width:min(82vw,320px);height:100dvh;max-height:100dvh;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:5px;overflow-y:auto;overscroll-behavior:contain;padding:18px 13px calc(22px + env(safe-area-inset-bottom));margin:0;border-radius:0 18px 18px 0;background:#fff;box-shadow:12px 0 38px #071d2b38;transform:translateX(-110%);transition:transform .24s ease;scrollbar-width:thin}
+ body.worker-mode.worker-sidebar-open #nav{transform:translateX(0)}
+ body.worker-mode #nav button{flex:0 0 auto;width:100%;min-height:46px;text-align:left;padding:12px 14px;border-radius:10px;border:1px solid transparent;background:#f5f7fb;color:#1b3150;font-size:14px}
+ body.worker-mode #nav button.tab.active{background:linear-gradient(110deg,#6123a7,#8438c7);color:#fff}
+ body.worker-mode .worker-menu-toggle{display:inline-flex;align-items:center;gap:8px}
+ body.worker-mode .worker-nav-backdrop{display:block;position:fixed;z-index:1001;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:#07142680;opacity:0;visibility:hidden;transition:opacity .24s ease}
+ body.worker-mode.worker-sidebar-open .worker-nav-backdrop{opacity:1;visibility:visible}
+ body.worker-mode #panel{grid-column:1;grid-row:auto}
+}\n/* Super Admin premium workspace refinement */
 body.admin-mode .brand{font-size:18px;font-weight:900;letter-spacing:.6px;color:#087f89!important;padding:5px 2px 12px}
 body.admin-mode .brand small{display:block;font-size:10px;font-weight:750;letter-spacing:1.5px;margin-top:5px;color:#8292a4!important}
 body.admin-mode #dash>.row{position:relative;align-items:center;min-height:76px}
