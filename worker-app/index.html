@@ -867,6 +867,37 @@ body.customer-mode #panel .customer-map-banner>button{background:linear-gradient
 #nexvadoraq-whatsapp-support svg{width:32px;height:32px;display:block;fill:currentColor}
 #nexvadoraq-whatsapp-support .wa-label{position:absolute;right:68px;white-space:nowrap;background:#fff;color:#173744;padding:7px 11px;border-radius:10px;font:600 12px/1.2 system-ui,sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.12)}
 @media(max-width:480px){#nexvadoraq-whatsapp-support{right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:54px;height:54px}}
+
+/* FINAL OVERRIDE: worker-only mobile drawer must win over legacy dashboard nav styles */
+@media (max-width: 899px){
+ body.worker-mode #nav{
+  position:fixed!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;
+  z-index:2147482001!important;width:min(82vw,310px)!important;max-width:310px!important;
+  height:100vh!important;height:100dvh!important;max-height:100dvh!important;
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+  flex-wrap:nowrap!important;gap:7px!important;overflow-x:hidden!important;overflow-y:auto!important;
+  padding:18px 13px calc(22px + env(safe-area-inset-bottom))!important;margin:0!important;
+  background:#fff!important;color:#1b3150!important;border:0!important;border-radius:0 18px 18px 0!important;
+  box-shadow:12px 0 38px #071d2b38!important;transform:translateX(-110%)!important;
+  visibility:hidden!important;transition:transform .24s ease,visibility .24s ease!important;
+ }
+ body.worker-mode.worker-sidebar-open #nav{transform:translateX(0)!important;visibility:visible!important}
+ body.worker-mode #nav button{
+  display:flex!important;flex:0 0 auto!important;width:100%!important;min-height:46px!important;
+  align-items:center!important;justify-content:flex-start!important;text-align:left!important;
+  white-space:normal!important;padding:12px 14px!important;margin:0!important;
+  background:#f5f7fb!important;color:#1b3150!important;border:1px solid #e6eaf0!important;
+  border-radius:10px!important;font-size:14px!important;
+ }
+ body.worker-mode #nav button.tab.active{background:linear-gradient(110deg,#6123a7,#8438c7)!important;color:#fff!important;border-color:#a45cf0!important}
+ body.worker-mode .worker-menu-toggle{display:inline-flex!important}
+ body.worker-mode .worker-nav-backdrop{
+  display:block!important;position:fixed!important;inset:0!important;z-index:2147482000!important;
+  width:100%!important;height:100%!important;margin:0!important;padding:0!important;border:0!important;
+  border-radius:0!important;background:#07142680!important;opacity:0!important;visibility:hidden!important;
+ }
+ body.worker-mode.worker-sidebar-open .worker-nav-backdrop{opacity:1!important;visibility:visible!important}
+}
 </style>
 <a id="nexvadoraq-whatsapp-support" href="https://wa.me/919148681120?text=Hello%20NEXVADORAQ%20HireHub%2C%20I%20need%20support." target="_blank" rel="noopener noreferrer" aria-label="Chat with NEXVADORAQ HireHub support on WhatsApp" title="WhatsApp Support">
   <span class="wa-label" aria-hidden="true">WhatsApp Support</span>
