@@ -2377,8 +2377,6 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !window.Capac
  window.render=function(){
   oldRender();
   if(!window.me||me.role!=='company')return;
-  const nav=document.getElementById('nav');
-  if(nav&&!nav.querySelector('[data-company-payroll-calc]'))nav.insertAdjacentHTML('beforeend','<button data-company-payroll-calc="1" class="'+(page==='companyPayroll'?'tab active':'tab')+'" onclick="go(&quot;companyPayroll&quot;)">Payroll Management</button>');
   if(page!=='companyPayroll')return;
   const panel=document.getElementById('panel');if(!panel)return;
   panel.innerHTML=`<div class="card">
