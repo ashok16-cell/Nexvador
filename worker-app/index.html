@@ -2382,6 +2382,12 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !window.Capac
   panel.innerHTML=`<div class="card">
    <h3>Monthly Payroll Calculation</h3>
    <p class="muted">Monthly salary only. Enter the salary breakup and attendance for the selected month. PF, ESI and other deductions are entered by the company according to the applicable rules.</p>
+   <h4>Link Worker</h4>
+   <p class="muted">Enter the Worker ID shown on the worker's HireHub profile. The worker must approve the request before payroll can be processed.</p>
+   <div class="field"><label>Worker ID</label><input id="mpLinkWorkerId" inputmode="numeric" autocomplete="off" placeholder="Enter numeric Worker ID"></div>
+   <button type="button" class="primary" id="mpSendLink">Send Worker Link Request</button>
+   <p id="mpLinkMessage" class="muted"></p>
+   <hr>
    <form id="nexMonthlyPayrollForm">
     <div class="field"><label>Approved Worker</label><select id="mpWorker" required><option value="">Loading workers…</option></select></div>
     <div class="field"><label>Salary Month</label><input id="mpMonth" type="month" required value="${new Date().toISOString().slice(0,7)}"></div>
@@ -2415,6 +2421,7 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !window.Capac
    <hr><p class="muted">This calculation uses the values entered by the company. Verify statutory deductions and attendance before saving. Saving payroll does not transfer salary or submit statutory returns.</p>
   </div>`;
   nexMpLoadWorkers();nexMpLoadSaved();
+  const linkButton=document.getElementById('mpSendLink');if(linkButton&&!linkButton.dataset.bound){linkButton.dataset.bound='1';linkButton.addEventListener('click',nexMpSendWorkerLink);}
   const form=document.getElementById('nexMonthlyPayrollForm');
   if(form&&!form.dataset.bound){form.dataset.bound='1';form.addEventListener('input',nexMpCalculate);form.addEventListener('submit',nexMpSave);}
   document.getElementById('mpCalculate').onclick=nexMpCalculate;
@@ -2445,6 +2452,28 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !window.Capac
   try{const q=await fbDb.collection('hireCompanyWorkerLinks').where('companyId','==',me.id).where('status','==','accepted').limit(200).get();
    s.innerHTML='<option value="">Select approved worker</option>'+q.docs.map(d=>d.data()).map(w=>'<option value="'+esc(w.workerId)+'" data-name="'+esc(w.workerName||'Worker')+'">'+esc(w.workerName||w.workerId)+' — '+esc(w.workerId)+'</option>').join('');
   }catch(e){s.innerHTML='<option value="">Could not load workers</option>';}
+ }
+ async function nexMpSendWorkerLink(){
+  const input=document.getElementById('mpLinkWorkerId'),msg=document.getElementById('mpLinkMessage');
+  const workerId=(input?.value||'').trim();
+  if(!/^1[0-9]{5,}$/.test(workerId)){msg.textContent='ಸರಿಯಾದ numeric Worker ID ನಮೂದಿಸಿ.';return;}
+  if(workerId===String(me.id)){msg.textContent='ನಿಮ್ಮದೇ ID ಬಳಸಲು ಸಾಧ್ಯವಿಲ್ಲ.';return;}
+  msg.textContent='Worker ID ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…';
+  try{
+   const q=await fbDb.collection('workerPublicProfiles').where('workerId','==',workerId).limit(1).get();
+   if(q.empty)throw new Error('ಈ Worker ID ಸಿಗಲಿಲ್ಲ. Worker ತಮ್ಮ Profile save ಮಾಡಿ Worker ID sync ಆಗಿದೆಯೇ ಪರಿಶೀಲಿಸಲಿ.');
+   const profile=q.docs[0].data(),uid=q.docs[0].id;
+   if(!uid||!profile.workerId||String(profile.workerId)!==workerId)throw new Error('Worker ID ಪರಿಶೀಲನೆ ವಿಫಲವಾಗಿದೆ.');
+   const ref=fbDb.collection('hireCompanyWorkerLinks').doc(me.id+'_'+uid),existing=await ref.get();
+   if(existing.exists){
+    const status=String(existing.data().status||'pending');
+    msg.textContent=status==='accepted'?'ಈ Worker ಈಗಾಗಲೇ Approved ಆಗಿದ್ದಾರೆ.':status==='pending'?'ಈ Worker‌ಗೆ Request ಈಗಾಗಲೇ ಕಳುಹಿಸಲಾಗಿದೆ.':'ಹಿಂದಿನ Request Rejected ಆಗಿದೆ. Admin ಸಹಾಯ ಅಗತ್ಯ.';
+    nexMpLoadWorkers();return;
+   }
+   await ref.set({companyId:me.id,companyName:me.name||'',workerId:uid,workerDisplayId:workerId,workerName:String(profile.name||'Worker'),status:'pending',requestedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   msg.textContent='Worker ID ಪರಿಶೀಲಿಸಲಾಗಿದೆ. Worker‌ಗೆ Company Link Request ಕಳುಹಿಸಲಾಗಿದೆ. ಅವರು Approve ಮಾಡಿದ ನಂತರ Payroll Dropdown‌ನಲ್ಲಿ ಹೆಸರು ಬರುತ್ತದೆ.';
+   input.value='';
+  }catch(e){msg.textContent='Request ವಿಫಲ: '+(e.code||e.message);}
  }
  async function nexMpLoadSaved(){
   const box=document.getElementById('mpSavedRows');if(!box)return;
