@@ -9,5 +9,5 @@ window.NEXVADORAQ_FIREBASE = {
   measurementId: "G-6Q4R34EDRP"
 };
 // Public Firebase Web Push VAPID key: add from Firebase Console → Project settings → Cloud Messaging.
-window.NEXVADORAQ_WEB_VAPID_KEY = "";
+window.NEXVADORAQ_WEB_VAPID_KEY = "BKrUx11fS1SauOR-hlP2DyW50xkeR4eJqP2GOXoQKbrtepwkWHRIioZvVxN9gCRRFnXLMcQw13Vrti_k6VSVmjs";
 
