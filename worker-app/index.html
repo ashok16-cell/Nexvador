@@ -2369,4 +2369,103 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !window.Capac
 
 </script>
 
+
+<script>
+/* Monthly payroll calculation - Company workspace */
+(function(){
+ const oldRender=window.render;
+ window.render=function(){
+  oldRender();
+  if(!window.me||me.role!=='company')return;
+  const nav=document.getElementById('nav');
+  if(nav&&!nav.querySelector('[data-company-payroll-calc]'))nav.insertAdjacentHTML('beforeend','<button data-company-payroll-calc="1" class="'+(page==='companyPayroll'?'tab active':'tab')+'" onclick="go(&quot;companyPayroll&quot;)">Payroll Management</button>');
+  if(page!=='companyPayroll')return;
+  const panel=document.getElementById('panel');if(!panel)return;
+  panel.innerHTML=`<div class="card">
+   <h3>Monthly Payroll Calculation</h3>
+   <p class="muted">Monthly salary only. Enter the salary breakup and attendance for the selected month. PF, ESI and other deductions are entered by the company according to the applicable rules.</p>
+   <form id="nexMonthlyPayrollForm">
+    <div class="field"><label>Approved Worker</label><select id="mpWorker" required><option value="">Loading workers…</option></select></div>
+    <div class="field"><label>Salary Month</label><input id="mpMonth" type="month" required value="${new Date().toISOString().slice(0,7)}"></div>
+    <h4>Monthly Salary Structure (₹)</h4>
+    <div class="grid">
+     <div class="field"><label>Basic Salary</label><input id="mpBasic" type="number" min="0" step="0.01" required value="0"></div>
+     <div class="field"><label>HRA</label><input id="mpHra" type="number" min="0" step="0.01" value="0"></div>
+     <div class="field"><label>DA</label><input id="mpDa" type="number" min="0" step="0.01" value="0"></div>
+     <div class="field"><label>Other Allowances</label><input id="mpAllowance" type="number" min="0" step="0.01" value="0"></div>
+    </div>
+    <h4>Monthly Attendance</h4>
+    <div class="grid">
+     <div class="field"><label>Working Days</label><input id="mpWorking" type="number" min="1" max="31" step="1" required value="26"></div>
+     <div class="field"><label>Present Days</label><input id="mpPresent" type="number" min="0" max="31" step="0.5" required value="26"></div>
+     <div class="field"><label>Half Days</label><input id="mpHalf" type="number" min="0" max="31" step="0.5" value="0"></div>
+     <div class="field"><label>Paid Leave Days</label><input id="mpPaid" type="number" min="0" max="31" step="0.5" value="0"></div>
+     <div class="field"><label>Unpaid Leave / Absent Days</label><input id="mpUnpaid" type="number" min="0" max="31" step="0.5" value="0"></div>
+    </div>
+    <h4>Deductions (₹)</h4>
+    <div class="grid">
+     <div class="field"><label>PF Deduction</label><input id="mpPf" type="number" min="0" step="0.01" value="0"></div>
+     <div class="field"><label>ESI Deduction</label><input id="mpEsi" type="number" min="0" step="0.01" value="0"></div>
+     <div class="field"><label>Professional Tax</label><input id="mpPt" type="number" min="0" step="0.01" value="0"></div>
+     <div class="field"><label>Other Deductions</label><input id="mpOther" type="number" min="0" step="0.01" value="0"></div>
+    </div>
+    <div class="notice" id="mpSummary">Enter salary and attendance to calculate monthly net salary.</div>
+    <div class="row"><button type="button" id="mpCalculate" class="primary">Calculate Salary</button><button type="submit" class="primary">Save Monthly Payroll</button></div>
+    <p id="mpMessage" class="muted"></p>
+   </form>
+   <hr><h3>Saved Monthly Payroll</h3><div id="mpSavedRows">Loading…</div>
+   <hr><p class="muted">This calculation uses the values entered by the company. Verify statutory deductions and attendance before saving. Saving payroll does not transfer salary or submit statutory returns.</p>
+  </div>`;
+  nexMpLoadWorkers();nexMpLoadSaved();
+  const form=document.getElementById('nexMonthlyPayrollForm');
+  if(form&&!form.dataset.bound){form.dataset.bound='1';form.addEventListener('input',nexMpCalculate);form.addEventListener('submit',nexMpSave);}
+  document.getElementById('mpCalculate').onclick=nexMpCalculate;
+ };
+ function mpNum(id){const v=Number(document.getElementById(id).value);return Number.isFinite(v)&&v>=0?v:NaN;}
+ function nexMpValues(){
+  const ids=['mpBasic','mpHra','mpDa','mpAllowance','mpWorking','mpPresent','mpHalf','mpPaid','mpUnpaid','mpPf','mpEsi','mpPt','mpOther'];
+  const v={};ids.forEach(id=>v[id]=mpNum(id));
+  if(ids.some(id=>!Number.isFinite(v[id]))||v.mpWorking<1||v.mpWorking>31)return null;
+  const attendance=v.mpPresent+v.mpHalf+v.mpPaid+v.mpUnpaid;
+  if(attendance>v.mpWorking+0.001||v.mpPresent+v.mpHalf+v.mpPaid>v.mpWorking)return null;
+  const gross=v.mpBasic+v.mpHra+v.mpDa+v.mpAllowance;
+  const payable=v.mpPresent+(v.mpHalf*0.5)+v.mpPaid;
+  const lop=Math.max(0,v.mpWorking-payable);
+  const earned=Math.round((gross*payable/v.mpWorking)*100)/100;
+  const deductions=v.mpPf+v.mpEsi+v.mpPt+v.mpOther;
+  return {gross,payable,lop,earned,deductions,net:Math.round((earned-deductions)*100)/100,attendance,parts:v};
+ }
+ function nexMpCalculate(){
+  const box=document.getElementById('mpSummary');if(!box)return;
+  const x=nexMpValues();if(!x){box.textContent='Attendance / salary values ಪರಿಶೀಲಿಸಿ. Total attendance working days ಮೀರಬಾರದು; deductions ಮತ್ತು salary ಶೂನ್ಯಕ್ಕಿಂತ ಕಡಿಮೆ ಇರಬಾರದು.';return;}
+  if(x.net<0){box.textContent='Deductions earned salaryಗಿಂತ ಹೆಚ್ಚಿವೆ. ದಯವಿಟ್ಟು ಪರಿಶೀಲಿಸಿ.';return;}
+  box.innerHTML='<b>Gross Monthly Salary:</b> ₹'+x.gross.toFixed(2)+'<br><b>Payable Days:</b> '+x.payable+' / '+x.parts.mpWorking+'<br><b>LOP Days:</b> '+x.lop+'<br><b>Earned Salary:</b> ₹'+x.earned.toFixed(2)+'<br><b>Total Deductions:</b> ₹'+x.deductions.toFixed(2)+'<br><b>Net Payable Salary:</b> ₹'+x.net.toFixed(2);
+  return x;
+ }
+ async function nexMpLoadWorkers(){
+  const s=document.getElementById('mpWorker');if(!s)return;
+  try{const q=await fbDb.collection('hireCompanyWorkerLinks').where('companyId','==',me.id).where('status','==','accepted').limit(200).get();
+   s.innerHTML='<option value="">Select approved worker</option>'+q.docs.map(d=>d.data()).map(w=>'<option value="'+esc(w.workerId)+'" data-name="'+esc(w.workerName||'Worker')+'">'+esc(w.workerName||w.workerId)+' — '+esc(w.workerId)+'</option>').join('');
+  }catch(e){s.innerHTML='<option value="">Could not load workers</option>';}
+ }
+ async function nexMpLoadSaved(){
+  const box=document.getElementById('mpSavedRows');if(!box)return;
+  try{const q=await fbDb.collection('hireMonthlyPayroll').where('companyId','==',me.id).limit(100).get();
+   const rows=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.month||'').localeCompare(String(a.month||'')));
+   box.innerHTML=rows.length?rows.map(x=>'<article class="card"><b>'+esc(x.workerName)+' — '+esc(x.month)+'</b><p>Net Payable: ₹'+Number(x.netSalary||0).toFixed(2)+' | Gross: ₹'+Number(x.grossSalary||0).toFixed(2)+'</p><span class="pill">Saved</span></article>').join(''):'<p class="muted">No monthly payroll saved yet.</p>';
+  }catch(e){box.textContent='Payroll load failed: '+(e.code||e.message);}
+ }
+ async function nexMpSave(e){
+  e.preventDefault();const msg=document.getElementById('mpMessage'),s=document.getElementById('mpWorker'),workerId=s.value,workerName=s.selectedOptions[0]?.textContent.split(' — ')[0]||'Worker',month=document.getElementById('mpMonth').value,x=nexMpCalculate();
+  if(!workerId||!month||!x||x.net<0){msg.textContent='Worker, month, attendance ಮತ್ತು salary details ಪರಿಶೀಲಿಸಿ.';return;}
+  msg.textContent='Saving monthly payroll…';
+  try{
+   const link=await fbDb.collection('hireCompanyWorkerLinks').doc(me.id+'_'+workerId).get();if(!link.exists||link.data().status!=='accepted')throw new Error('Worker company approval missing');
+   const ref=fbDb.collection('hireMonthlyPayroll').doc(me.id+'_'+workerId+'_'+month);
+   await ref.set({companyId:me.id,workerId,workerName,month,grossSalary:x.gross,earnedSalary:x.earned,totalDeductions:x.deductions,netSalary:x.net,payableDays:x.payable,lopDays:x.lop,workingDays:x.parts.mpWorking,salaryBreakup:{basic:x.parts.mpBasic,hra:x.parts.mpHra,da:x.parts.mpDa,allowances:x.parts.mpAllowance},attendance:{present:x.parts.mpPresent,halfDays:x.parts.mpHalf,paidLeave:x.parts.mpPaid,unpaidLeave:x.parts.mpUnpaid},deductions:{pf:x.parts.mpPf,esi:x.parts.mpEsi,professionalTax:x.parts.mpPt,other:x.parts.mpOther},status:'calculated',updatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
+   msg.textContent='Monthly payroll saved successfully.';nexMpLoadSaved();
+  }catch(err){msg.textContent='Save failed: '+(err.code||err.message);}
+ }
+})();
+</script>
 </body></html>
