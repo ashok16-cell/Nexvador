@@ -1,4 +1,4 @@
-name: NEXVADORAQ HireHub
+name: NEXVADOR HIREHUB
 
 on:
   workflow_dispatch:
@@ -96,7 +96,7 @@ jobs:
           cat > capacitor.config.json <<'EOF'
           {
             "appId": "com.nexvadoraq.app",
-            "appName": "NEXVADORAQ HireHub",
+            "appName": "NEXVADOR HIREHUB",
             "webDir": "www",
             "bundledWebRuntime": false,
             "android": { "useLegacyBridge": true },
@@ -246,7 +246,7 @@ jobs:
       - name: Build debug APK
         working-directory: worker-app/android
         run: ./gradlew assembleDebug
-      - name: Upload NEXVADORAQ HireHub APK
+      - name: Upload NEXVADOR HIREHUB APK
         uses: actions/upload-artifact@v4
         with:
           name: NEXVADORAQ-HireHub-APK
