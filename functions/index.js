@@ -15,7 +15,7 @@ function englishPushText(notification, field) {
   if (field === "title") {
     if (type === "job_posted") return "New job opportunity available";
     if (type === "nearby_booking") return "New nearby work booking";
-    return "NEXVADORAQ HireHub update";
+    return "NEXVADOR HIREHUB update";
   }
   if (type === "job_posted") return "A new job is available near you. Open HireHub to view the details and apply.";
   if (type === "nearby_booking") return "A new work booking is available nearby. Open HireHub to review and accept.";
