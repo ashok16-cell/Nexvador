@@ -11,7 +11,7 @@ firebase.initializeApp({
 const messaging=firebase.messaging();
 messaging.onBackgroundMessage(payload=>{
  const n=payload.notification||{};
- self.registration.showNotification(n.title||'NEXVADORAQ HireHub',{
+ self.registration.showNotification(n.title||'NEXVADOR HIREHUB',{
   body:n.body||'You have a new update.',
   icon:'/icons/icon.svg',
   badge:'/icons/icon.svg',
