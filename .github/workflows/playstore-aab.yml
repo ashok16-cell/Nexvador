@@ -1,4 +1,4 @@
-name: NEXVADORAQ HireHub - Play Store AAB
+name: NEXVADOR HIREHUB - Play Store AAB
 
 on:
   workflow_dispatch:
@@ -111,7 +111,7 @@ jobs:
           cat > capacitor.config.json <<'EOF'
           {
             "appId": "com.nexvadoraq.app",
-            "appName": "NEXVADORAQ HireHub",
+            "appName": "NEXVADOR HIREHUB",
             "webDir": "www",
             "bundledWebRuntime": false,
             "android": { "useLegacyBridge": true },
