@@ -1,15 +1,15 @@
-# NEXVADORAQ HireHub — Google Play Store Listing (English — United Kingdom)
+# NEXVADOR HIREHUB — Google Play Store Listing (English — United Kingdom)
 
 > Prepared for Play Console entry. This is listing copy, not proof that every feature has passed release testing. Publish only after matching it against the signed release build.
 
 ## App name
-NEXVADORAQ HireHub
+NEXVADOR HIREHUB
 
 ## Short description
 Find jobs, connect with workers and manage service bookings.
 
 ## Full description
-NEXVADORAQ HireHub helps workers, customers and companies connect for job opportunities and worker booking requests.
+NEXVADOR HIREHUB helps workers, customers and companies connect for job opportunities and worker booking requests.
 
 **For workers**
 - Create a profile and add your skills and work experience.
