@@ -1,7 +1,7 @@
 {
-  "name": "NEXVADORAQ HireHub",
-  "short_name": "NEXVADORAQ",
-  "description": "Find work, apply for jobs and book skilled workers with NEXVADORAQ HireHub.",
+  "name": "NEXVADOR HIREHUB",
+  "short_name": "NEXVADOR",
+  "description": "Find work, apply for jobs and book skilled workers with NEXVADOR HIREHUB.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
