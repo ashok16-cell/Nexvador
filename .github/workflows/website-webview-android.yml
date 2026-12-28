@@ -68,12 +68,12 @@ jobs:
           EOF
           mkdir -p www
           cat > www/index.html <<'EOF'
-          <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>Opening NEXVADORAQ HireHub…</body></html>
+          <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>Opening NEXVADOR HIREHUB…</body></html>
           EOF
           cat > capacitor.config.json <<'EOF'
           {
             "appId": "com.nexvadoraq.app",
-            "appName": "NEXVADORAQ HireHub",
+            "appName": "NEXVADOR HIREHUB",
             "webDir": "www",
             "server": {
               "url": "https://nexvadoraq.web.app",
@@ -98,7 +98,7 @@ jobs:
           APPS_JSON="$(firebase apps:list ANDROID --project nexvadoraq --json)"
           APP_ID="$(printf '%s' "$APPS_JSON" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);const a=(j.result||j).filter(x=>x.platform==="ANDROID" && x.packageName==="com.nexvadoraq.app");if(a.length)process.stdout.write(a[0].appId);});')"
           if [ -z "$APP_ID" ]; then
-            CREATE_JSON="$(firebase apps:create ANDROID "NEXVADORAQ HireHub" --package-name com.nexvadoraq.app --project nexvadoraq --json)"
+            CREATE_JSON="$(firebase apps:create ANDROID "NEXVADOR HIREHUB" --package-name com.nexvadoraq.app --project nexvadoraq --json)"
             APP_ID="$(printf '%s' "$CREATE_JSON" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);process.stdout.write((j.result||j).appId||"");});')"
           fi
           if [ -z "$APP_ID" ]; then echo "Could not register Firebase Android app"; exit 1; fi
@@ -177,7 +177,7 @@ jobs:
                           "HireHub Updates",
                           NotificationManager.IMPORTANCE_DEFAULT
                       );
-                      channel.setDescription("Booking and job updates from NEXVADORAQ HireHub");
+                      channel.setDescription("Booking and job updates from NEXVADOR HIREHUB");
                       NotificationManager manager = getSystemService(NotificationManager.class);
                       if (manager != null) manager.createNotificationChannel(channel);
                   }
