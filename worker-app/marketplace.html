@@ -175,6 +175,7 @@
  document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open')));
  document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
  function showAuth(signup=false,role='buyer'){modal('authModal');$('accountType').value=role;$('authToggle').textContent=signup?'Sign in':'Create account';$('authTitle').textContent=signup?'Create marketplace account':'Sign in';$('signupName').classList.toggle('hidden',!signup);$('authSubmit').textContent=signup?'Create account':'Sign in';$('authStatus').textContent='';window.marketSignup=signup}
+ window.showMarketplaceAuth=showAuth;
  $('buyerNav').onclick=()=>{if(auth?.currentUser&&mpRole==='buyer'){enterDashboard('buyer',mpProfile)}else showAuth(false,'buyer')};$('sellerNav').onclick=()=>{if(auth?.currentUser&&mpRole==='seller'){enterDashboard('seller',mpProfile)}else showAuth(false,'seller')};$('loginOpen').onclick=()=>{if(auth?.currentUser&&mpRole){enterDashboard(mpRole,mpProfile)}else showAuth(false)};$('buyerHero').onclick=()=>showAuth(false,'buyer');$('sellerHero').onclick=()=>showAuth(false,'seller');$('sellSide').onclick=()=>{if(auth?.currentUser&&mpRole==='seller')modal('productModal');else showAuth(false,'seller')};
  $('authToggle').onclick=()=>showAuth(!window.marketSignup,$('accountType').value);
 
