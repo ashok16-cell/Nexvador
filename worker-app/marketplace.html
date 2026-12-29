@@ -198,4 +198,47 @@
  $('publishProduct').onclick=async()=>{const u=auth?.currentUser;if(!u){$('pStatus').textContent='Sign in as a seller first.';return}const name=$('pName').value.trim(),priceText=$('pPrice').value.trim(),quantity=$('pQty').value.trim(),location=$('pLocation').value.trim(),category=$('pCategory').value,subcategory=$('pSubcategory').value,description=$('pDesc').value.trim();if(!name||!priceText||!quantity||!location){$('pStatus').textContent='Product, price, quantity and location are required.';return}try{const profile=await db.collection('users').doc(u.uid).get(),supplierName=profile.exists?(profile.data().name||'Supplier'):'Supplier';await db.collection('marketplaceProducts').add({sellerUid:u.uid,supplierName,name:name.slice(0,120),category,subcategory,priceText:priceText.slice(0,80),quantity:quantity.slice(0,80),location:location.slice(0,120),description:description.slice(0,1500),status:'active',createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});$('pStatus').textContent='Product published.';['pName','pPrice','pQty','pLocation','pDesc'].forEach(id=>$(id).value='');await load();setTimeout(()=>modal('productModal',false),800)}catch(e){$('pStatus').textContent='Publish failed: '+(e.code||e.message)}};
  load();updateAuth();
 })();
-</script></body></html>
+</script>
+<!-- NEXVADORAQ AI Trade Assistant: guided UI; live AI endpoint can be connected separately -->
+<button id="nexAiLauncher" class="nex-ai-launcher" type="button" aria-controls="nex-ai-trade-assistant" aria-expanded="false"><span class="nex-ai-spark">✦</span><span>AI Trade Assistant</span></button>
+<section id="nex-ai-trade-assistant" class="nex-ai-panel" aria-label="NEXVADORAQ AI Trade Assistant" aria-hidden="true">
+  <header class="nex-ai-head"><div><strong>✦ NEXVADORAQ Assistant</strong><small>Buyer & Seller business guide</small></div><button type="button" id="nexAiClose" aria-label="Close assistant">×</button></header>
+  <div class="nex-ai-body" id="nexAiMessages" aria-live="polite"><div class="nex-ai-msg bot">ನಮಸ್ಕಾರ! ನಿಮಗೆ Online Business ಅನುಭವ ಇಲ್ಲದಿದ್ದರೂ ನಾನು ಹಂತ ಹಂತವಾಗಿ ಮಾರ್ಗದರ್ಶನ ನೀಡುವಂತೆ ವಿನ್ಯಾಸಗೊಳಿಸಲಾಗಿದೆ. ನೀವು ಏನು ಮಾಡಲು ಬಯಸುತ್ತೀರಿ?</div>
+    <div class="nex-ai-choices"><button type="button" data-ai-choice="buyer">ನಾನು ಉತ್ಪನ್ನ ಖರೀದಿಸಬೇಕು</button><button type="button" data-ai-choice="seller">ನಾನು ಉತ್ಪನ್ನ ಮಾರಾಟ ಮಾಡಬೇಕು</button><button type="button" data-ai-choice="register">Account ರಚಿಸಬೇಕು</button><button type="button" data-ai-choice="trade">Import / Export ತಿಳಿಯಬೇಕು</button></div>
+  </div>
+  <form id="nexAiForm" class="nex-ai-input"><input id="nexAiQuestion" maxlength="500" placeholder="ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ಬರೆಯಿರಿ…" aria-label="Ask the assistant"><button type="submit">Send</button></form>
+  <div class="nex-ai-note">ಪ್ರಸ್ತುತ Guided Preview. ನೈಜ AI ಉತ್ತರಗಳಿಗೆ ಸುರಕ್ಷಿತ AI backend ಸಂಪರ್ಕ ಅಗತ್ಯ.</div>
+</section>
+<style id="nex-ai-trade-assistant">
+.nex-ai-launcher{position:fixed;right:16px;bottom:18px;z-index:70;display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:28px;background:#123e34;color:#fff;box-shadow:0 8px 28px #102e2638;font-size:13px;font-weight:800}
+.nex-ai-spark{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#f2ad38;color:#15382f;font-size:16px}
+.nex-ai-panel{position:fixed;right:16px;bottom:76px;z-index:71;display:none;flex-direction:column;width:min(390px,calc(100vw - 28px));height:min(570px,calc(100dvh - 115px));background:#fff;border:1px solid #dce8e1;border-radius:20px;box-shadow:0 20px 65px #102e2633;overflow:hidden}
+.nex-ai-panel.open{display:flex}.nex-ai-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 17px;background:linear-gradient(110deg,#103d33,#18775b);color:#fff}.nex-ai-head strong{display:block;font-size:14px}.nex-ai-head small{display:block;color:#d5eee1;font-size:11px;margin-top:3px}.nex-ai-head button{background:#ffffff20;color:#fff;border-radius:50%;width:32px;height:32px;font-size:22px}
+.nex-ai-body{flex:1;overflow:auto;padding:15px;background:#f6faf7}.nex-ai-msg{max-width:95%;padding:12px 13px;border-radius:13px;margin:0 0 10px;font-size:13px;line-height:1.55;white-space:pre-wrap}.nex-ai-msg.bot{background:#fff;border:1px solid #e0eae3;color:#203b30}.nex-ai-msg.user{margin-left:auto;background:#176b50;color:#fff}.nex-ai-choices{display:grid;gap:7px;margin:8px 0 12px}.nex-ai-choices button{background:#fff;border:1px solid #cfe0d4;color:#18543e;border-radius:10px;text-align:left;padding:10px 12px;font-size:12px;font-weight:750}
+.nex-ai-input{display:flex;gap:7px;padding:10px;border-top:1px solid #e3ebe5;background:#fff}.nex-ai-input input{min-width:0;flex:1;border:1px solid #d4e0d8;border-radius:10px;padding:11px;font-size:13px}.nex-ai-input button{background:#176b50;color:#fff;border-radius:10px;padding:0 15px;font-weight:800}.nex-ai-note{padding:7px 12px;background:#f8faf8;color:#748278;font-size:10px;text-align:center}
+@media(max-width:600px){.nex-ai-launcher{right:12px;bottom:13px;padding:10px 13px}.nex-ai-panel{right:10px;bottom:65px;width:calc(100vw - 20px);height:min(560px,calc(100dvh - 85px))}}
+</style>
+<script id="nex-ai-trade-assistant-script">
+(function(){
+ const launcher=document.getElementById('nexAiLauncher'),panel=document.getElementById('nex-ai-trade-assistant'),close=document.getElementById('nexAiClose'),body=document.getElementById('nexAiMessages'),form=document.getElementById('nexAiForm'),input=document.getElementById('nexAiQuestion');
+ if(!launcher||!panel||!body||!form||!input)return;
+ const open=()=>{panel.classList.add('open');panel.setAttribute('aria-hidden','false');launcher.setAttribute('aria-expanded','true')};
+ const shut=()=>{panel.classList.remove('open');panel.setAttribute('aria-hidden','true');launcher.setAttribute('aria-expanded','false')};
+ launcher.addEventListener('click',()=>panel.classList.contains('open')?shut():open());close.addEventListener('click',shut);
+ function say(text,who){const d=document.createElement('div');d.className='nex-ai-msg '+who;d.textContent=text;body.appendChild(d);body.scrollTop=body.scrollHeight}
+ function choices(items){const box=document.createElement('div');box.className='nex-ai-choices';items.forEach(([label,action])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',()=>respond(action,label));box.appendChild(b)});body.appendChild(box);body.scrollTop=body.scrollHeight}
+ function respond(action,label){
+  say(label,'user');
+  if(action==='buyer'){say('ಖರೀದಿಸಲು: 1) Product Search ಬಳಸಿ. 2) Product ಮತ್ತು supplier ವಿವರ ಪರಿಶೀಲಿಸಿ. 3) Contact Supplier ಮೂಲಕ ನಿಮ್ಮ quantity ಮತ್ತು delivery location ಕಳುಹಿಸಿ. 4) Quote ಮತ್ತು terms ಪರಿಶೀಲಿಸಿ ನಂತರವೇ order/payment ನಿರ್ಧರಿಸಿ.','bot');choices([['Products ಹುಡುಕಿ','browse'],['Buyer account ರಚಿಸಿ','registerBuyer']]);}
+  else if(action==='seller'){say('ಮಾರಾಟ ಆರಂಭಿಸಲು: Seller account ರಚಿಸಿ. Business name ಮತ್ತು contact ವಿವರ ನೀಡಿ. ನಂತರ Add Product‌ನಲ್ಲಿ ಸರಿಯಾದ product name, category, grade/specification, price, quantity, location ಮತ್ತು photos ಸೇರಿಸಿ. Buyer enquiry ಬಂದಾಗ ಪರಿಶೀಲಿಸಿ ಉತ್ತರಿಸಿ.','bot');choices([['Seller account ರಚಿಸಿ','registerSeller'],['Product publish ಮಾಡುವುದು','listProduct']]);}
+  else if(action==='register'||action==='registerBuyer'||action==='registerSeller'){say('Registration ಮಾಡಲು Sign in ತೆರೆಯಿರಿ → Create account ಆಯ್ಕೆಮಾಡಿ → Buyer ಅಥವಾ Seller ಆಯ್ಕೆಮಾಡಿ → ಹೆಸರು, email ಮತ್ತು password ನೀಡಿ. ನಿಮ್ಮ account ವಿವರಗಳನ್ನು ನಿಖರವಾಗಿ ನಮೂದಿಸಿ.','bot');const role=action==='registerSeller'?'seller':'buyer';if(window.showMarketplaceAuth)window.showMarketplaceAuth(true,role);else document.getElementById('loginOpen')?.click();}
+  else if(action==='trade'){say('Import/Export ಆರಂಭಿಸುವ ಮೊದಲು product HS code, destination country, buyer/supplier verification, applicable IEC ಮತ್ತು product-specific licences, customs duty, shipping cost, payment terms ಹಾಗೂ insurance ಪರಿಶೀಲಿಸಿ. AI ಸಹಾಯ ಮಾಹಿತಿ ಮಾತ್ರ; ಅಧಿಕೃತ ನಿಯಮಗಳನ್ನು ಸಂಬಂಧಿತ ಸರ್ಕಾರಿ ಮೂಲಗಳಲ್ಲಿ ದೃಢಪಡಿಸಿ.','bot');}
+  else if(action==='browse'){document.getElementById('products')?.scrollIntoView({behavior:'smooth'});say('Products ವಿಭಾಗಕ್ಕೆ ಕರೆದೊಯ್ಯುತ್ತಿದ್ದೇನೆ. Search box‌ನಲ್ಲಿ product ಹೆಸರನ್ನು ನಮೂದಿಸಿ.','bot');}
+  else if(action==='listProduct'){say('Seller account ಮೂಲಕ Sign in ಆದ ನಂತರ Dashboard → Add Product ತೆರೆಯಿರಿ. Product ವಿವರಗಳನ್ನು ತುಂಬಿ Publish ಮಾಡಿ.','bot');document.getElementById('loginOpen')?.click();}
+  else {say('ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ಸ್ವಲ್ಪ ವಿವರವಾಗಿ ಬರೆಯಿರಿ.','bot');}
+ }
+ body.querySelectorAll('[data-ai-choice]').forEach(b=>b.addEventListener('click',()=>respond(b.dataset.aiChoice,b.textContent)));
+ form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;say(q,'user');input.value='';say('ಈ Guided Preview‌ನಲ್ಲಿ ಸಾಮಾನ್ಯ Buyer/Seller ಹಂತಗಳನ್ನು ಮಾತ್ರ ತೋರಿಸಬಹುದು. ನಿಮ್ಮ ಪ್ರಶ್ನೆಗೆ ನೈಜ, ಸಂದರ್ಭಾನುಸಾರ AI ಉತ್ತರ ನೀಡಲು secure AI backend ಸಂಪರ್ಕಿಸಬೇಕಾಗಿದೆ. ಈಗ Buyer ಅಥವಾ Seller ಆಯ್ಕೆಮಾಡಿ, ನಾನು ಸಂಬಂಧಿಸಿದ ಹಂತಗಳನ್ನು ತೋರಿಸುತ್ತೇನೆ.','bot');choices([['Buyer ಮಾರ್ಗದರ್ಶನ','buyer'],['Seller ಮಾರ್ಗದರ್ಶನ','seller'],['Import / Export','trade']]);});
+})();
+</script>
+</body></html>
