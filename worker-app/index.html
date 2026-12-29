@@ -24,7 +24,7 @@
 </style></head><body>
 <header class="top"><div class="wrap toprow">
 <a class="logo" href="/">NEXVADOR<span>AQ</span></a>
-<form class="search desktop" id="topSearch"><input id="searchInput" placeholder="Search products, suppliers and manufacturers" aria-label="Search"><select id="searchCat"><option value="all">All categories</option><option>Agriculture</option><option>MSME</option></select><button>Search</button></form>
+<form class="search desktop" id="topSearch"><input id="searchInput" placeholder="Search products, suppliers and manufacturers" aria-label="Search"><select id="searchCat" aria-label="Choose product category"><option value="all">All categories</option><option value="Agriculture">Agriculture</option><option value="MSME">MSME &amp; Industry</option></select><button>Search</button></form>
 <nav class="navlinks"><a href="#categories">Categories</a><a href="#products">Products</a><a href="#how">How it works</a><button id="buyerNav">Buyer</button><button id="sellerNav">Seller</button><button class="primary" id="loginOpen">Dashboard</button></nav>
 <form class="search mobile-search" id="mobileSearch"><input id="mobileSearchInput" placeholder="Search products and suppliers"><button>Search</button></form>
 </div></header>
@@ -105,8 +105,8 @@
  }
  async function load(){if(!db){$('productGrid').innerHTML='<div class="empty">Marketplace database is not connected.</div>';return}try{const s=await db.collection('marketplaceProducts').where('status','==','active').limit(100).get();items=s.docs.map(d=>({id:d.id,...d.data()}));render()}catch(e){$('productGrid').innerHTML='<div class="empty">Unable to load listings: '+esc(e.code||e.message)+'</div>'}}
  async function enquire(id){if(!auth?.currentUser){showAuth(false,'buyer');return}const p=items.find(x=>x.id===id);if(!p)return;const msg=prompt('Tell the supplier your quantity or requirement:');if(!msg?.trim())return;try{await db.collection('marketplaceEnquiries').add({productId:id,productName:p.name,sellerUid:p.sellerUid,buyerUid:auth.currentUser.uid,message:msg.trim().slice(0,1000),status:'new',createdAt:firebase.firestore.FieldValue.serverTimestamp()});alert('Enquiry sent to supplier.')}catch(e){alert('Enquiry failed: '+(e.code||e.message))}}
- function doSearch(value,cat){search=(value||'').trim().toLowerCase();if(cat)filter=cat;$('searchInput').value=value||'';$('mobileSearchInput').value=value||'';document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));render();$('products').scrollIntoView({behavior:'smooth'})}
- $('topSearch').onsubmit=e=>{e.preventDefault();doSearch($('searchInput').value,$('searchCat').value)};$('mobileSearch').onsubmit=e=>{e.preventDefault();doSearch($('mobileSearchInput').value,'all')};
+ function doSearch(value,cat){search=(value||'').trim().toLowerCase();filter=cat||'all';$('searchInput').value=value||'';$('mobileSearchInput').value=value||'';$('searchCat').value=filter;document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));render();$('products').scrollIntoView({behavior:'smooth'})}
+ $('searchCat').onchange=()=>doSearch($('searchInput').value,$('searchCat').value);$('topSearch').onsubmit=e=>{e.preventDefault();doSearch($('searchInput').value,$('searchCat').value)};$('mobileSearch').onsubmit=e=>{e.preventDefault();doSearch($('mobileSearchInput').value,'all')};
  document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>doSearch($('searchInput').value,b.dataset.filter));
  document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>doSearch('',b.dataset.cat));
  $('refreshProducts').onclick=load;
