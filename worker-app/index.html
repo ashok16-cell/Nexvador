@@ -2648,7 +2648,7 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !window.Capac
    nexBmNotice('Product published to the live marketplace. Listing ID: '+ref.id);await nexBmLoad();
   }catch(e){nexBmNotice('Product publish failed: '+(e.code||e.message))}
  };
- document.addEventListener('DOMContentLoaded',function(){const landing=document.getElementById('landing');if(landing&&document.getElementById('nex-bm-launch'))landing.insertAdjacentElement('afterend',document.getElementById('nex-bm-page'))});
+ document.addEventListener('DOMContentLoaded',function(){const landing=document.getElementById('landing'),launch=document.getElementById('nex-bm-launch'),page=document.getElementById('nex-bm-page');if(landing&&launch&&page){landing.insertAdjacentElement('afterend',launch);launch.insertAdjacentElement('afterend',page)}});
 })();
 </script>
 <style>.nex-bm-hidden{display:none!important}</style>
