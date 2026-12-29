@@ -59,8 +59,8 @@
    if(mpTab==='overview'){
     const col=mpRole==='seller'?'marketplaceProducts':'marketplaceEnquiries',field=mpRole==='seller'?'sellerUid':'buyerUid';
     const snap=await db.collection(col).where(field,'==',u.uid).limit(100).get();
-    const rfq=await db.collection('marketplaceRfqs').where('buyerUid','==',u.uid).limit(100).get();
-    panel.innerHTML='<h2>'+ (mpRole==='seller'?'Seller Overview':'Buyer Overview')+'</h2><div class="mp-stat-grid"><div class="mp-stat"><b>'+snap.size+'</b><span>'+(mpRole==='seller'?'My products':'My enquiries')+'</span></div><div class="mp-stat"><b>'+rfq.size+'</b><span>'+(mpRole==='seller'?'Buyer RFQs (open requests)':'My RFQs')+'</span></div><div class="mp-stat"><b>0</b><span>Orders recorded</span></div></div><p>Use the left menu to manage your '+mpRole==='seller'?'store and buyer requests.':'buying enquiries and requests.'+'</p>';
+    const rfq=mpRole==='seller'?await db.collection('marketplaceRfqs').where('status','==','open').limit(100).get():await db.collection('marketplaceRfqs').where('buyerUid','==',u.uid).limit(100).get();
+    panel.innerHTML='<h2>'+ (mpRole==='seller'?'Seller Overview':'Buyer Overview')+'</h2><div class="mp-stat-grid"><div class="mp-stat"><b>'+snap.size+'</b><span>'+(mpRole==='seller'?'My products':'My enquiries')+'</span></div><div class="mp-stat"><b>'+rfq.size+'</b><span>'+(mpRole==='seller'?'Buyer RFQs (open requests)':'My RFQs')+'</span></div><div class="mp-stat"><b>0</b><span>Orders recorded</span></div></div><p>Use the left menu to manage your '+(mpRole==='seller'?'store and buyer requests.':'buying enquiries and requests.')+'</p>';
    }else if(mpTab==='browse'){leaveDashboard();$('products').scrollIntoView({behavior:'smooth'});return}
    else if(mpTab==='add'){modal('productModal');return}
    else if(mpTab==='products'){
@@ -92,15 +92,9 @@
  document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open')));
  document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
  function showAuth(signup=false,role='buyer'){modal('authModal');$('accountType').value=role;$('authToggle').textContent=signup?'Sign in':'Create account';$('authTitle').textContent=signup?'Create marketplace account':'Sign in';$('signupName').classList.toggle('hidden',!signup);$('authSubmit').textContent=signup?'Create account':'Sign in';$('authStatus').textContent='';window.marketSignup=signup}
- $('loginOpen').onclick=()=>showAuth(false);$('buyerHero').onclick=()=>showAuth(false,'buyer');$('sellerHero').onclick=()=>showAuth(false,'seller');$('sellOpen').onclick=$('sellSide').onclick=()=>{if(auth?.currentUser)modal('productModal');else showAuth(false,'seller')};
+ $('loginOpen').onclick=()=>{if(auth?.currentUser&&mpRole)enterDashboard(mpRole,mpProfile);else showAuth(false)};$('buyerHero').onclick=()=>showAuth(false,'buyer');$('sellerHero').onclick=()=>showAuth(false,'seller');$('sellOpen').onclick=$('sellSide').onclick=()=>{if(auth?.currentUser)modal('productModal');else showAuth(false,'seller')};
  $('authToggle').onclick=()=>showAuth(!window.marketSignup,$('accountType').value);
- $('authSubmit').onclick=async()=>{
-  if(!auth||!db){$('authStatus').textContent='Firebase connection unavailable. Please try again later.';return}
-  const email=$('authEmail').value.trim(),password=$('authPassword').value,role=$('accountType').value;
-  try{
-   
-  }catch(e){$('authStatus').textContent=e.message||'Sign in failed.'}
- };
+
  function updateAuth(){const u=auth?.currentUser;$('loginOpen').textContent=u?'My account':'Sign in';$('sellOpen').textContent=u?'Sell a product':'Sell on NEXVADORAQ'}
  auth?.onAuthStateChanged(updateAuth);
  function render(){
