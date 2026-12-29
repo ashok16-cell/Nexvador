@@ -43,7 +43,7 @@
 <script>
 (function(){
  const $=id=>document.getElementById(id);let db=null,auth=null,items=[],filter='all',search='';
- try{if(window.firebase&&firebase.apps.length){db=firebase.firestore();auth=firebase.auth()}}catch(e){}
+ try{if(window.firebase){if(!firebase.apps.length&&window.NEXVADORAQ_FIREBASE){firebase.initializeApp(window.NEXVADORAQ_FIREBASE)}if(firebase.apps.length){db=firebase.firestore();auth=firebase.auth()}}}catch(e){console.error('Marketplace Firebase initialization failed:',e)}
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function modal(id,open=true){$(id).classList.toggle('open',open)}
  document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open')));
