@@ -2553,4 +2553,68 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !window.Capac
  #landing.portal-home .portal-role button,#landing.portal-home .portal-role button.primary{font-size:11px!important;padding:9px 5px!important}
 }
 </style>
+
+<!-- NEXVADORAQ Business Marketplace: standalone public division; existing HireHub flows untouched -->
+<style id="nex-business-marketplace-style">
+#nex-bm-launch{display:block;margin:18px 0;padding:18px;border-radius:16px;background:linear-gradient(120deg,#10283f,#087f8c);color:#fff;text-decoration:none;box-shadow:0 8px 22px #10283f20}
+#nex-bm-launch strong{display:block;font-size:19px;margin-bottom:5px}#nex-bm-launch span{font-size:13px;color:#e0f5f4}
+#nex-bm-page{font:inherit;color:#173744;max-width:1180px;margin:18px auto;padding:20px;background:#f6f9fc;border-radius:18px;display:none}
+#nex-bm-page *{box-sizing:border-box}#nex-bm-page .bm-head{background:#10283f;color:#fff;border-radius:14px;padding:20px;margin-bottom:16px}
+#nex-bm-page .bm-head h2{font-size:26px;margin:0 0 6px;color:#fff}#nex-bm-page .bm-muted{color:#60758a;font-size:13px}
+#nex-bm-page .bm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#nex-bm-page .bm-card{background:#fff;border:1px solid #dce6ee;border-radius:13px;padding:15px;min-width:0}
+#nex-bm-page button,#nex-bm-page input,#nex-bm-page select{font:inherit}#nex-bm-page button{border:0;border-radius:9px;padding:11px 14px;background:#087f8c;color:#fff;font-weight:700;cursor:pointer}
+#nex-bm-page button.secondary{background:#e8f0f5;color:#173744}#nex-bm-page input,#nex-bm-page select{width:100%;padding:11px;border:1px solid #cddae4;border-radius:9px;background:#fff;margin:5px 0 10px}
+#nex-bm-page .bm-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+#nex-bm-page .bm-price{font-size:20px;font-weight:800;color:#087f69;margin:7px 0}
+#nex-bm-page .bm-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#nex-bm-page .bm-notice{padding:12px;background:#e8f5ef;border-radius:9px;margin-top:12px;font-size:13px}
+@media(max-width:600px){#nex-bm-page{padding:12px;margin:12px auto}#nex-bm-page .bm-grid,#nex-bm-page .bm-products{grid-template-columns:1fr}#nex-bm-page .bm-head h2{font-size:22px}}
+</style>
+<a id="nex-bm-launch" href="#business-marketplace" onclick="return nexBmOpen()"><strong>▦ Business Marketplace</strong><span>Agriculture · MSME · Import & Export · Buy & Sell</span></a>
+<section id="nex-bm-page" aria-label="Business Marketplace">
+ <div class="bm-head"><div style="font-size:12px;letter-spacing:1px;color:#b9e6e5;font-weight:700">NEXVADORAQ HIREHUB</div><h2>Business Marketplace</h2><div style="color:#e1eff5;font-size:14px">One marketplace for buyers and sellers. Discover products, connect with suppliers and grow your business.</div></div>
+ <div class="bm-card">
+  <b>Choose your business mode</b>
+  <div class="bm-actions"><button type="button" onclick="nexBmMode('buyer')">Buyer</button><button type="button" class="secondary" onclick="nexBmMode('seller')">Seller</button></div>
+  <div id="nex-bm-mode-label" class="bm-muted" style="margin-top:8px">Buyer and Seller access in one marketplace.</div>
+ </div>
+ <div class="bm-grid" style="margin-top:12px">
+  <div class="bm-card"><b>🌾 Agriculture</b><p class="bm-muted">Grains, millets, pulses, fruits, vegetables, spices and farm machinery.</p></div>
+  <div class="bm-card"><b>🏭 MSME & Manufacturing</b><p class="bm-muted">Machinery, tools, raw materials, components and industrial products.</p></div>
+  <div class="bm-card"><b>🌐 Import & Export</b><p class="bm-muted">Domestic and international trade enquiries.</p></div>
+  <div class="bm-card"><b>🚚 Logistics</b><p class="bm-muted">Transport enquiries, shipment and delivery coordination.</p></div>
+ </div>
+ <div class="bm-card" style="margin-top:12px">
+  <b>Search products and suppliers</b><input id="nex-bm-search" placeholder="Search ragi, spices, machinery..." oninput="nexBmRender()">
+  <select id="nex-bm-category" onchange="nexBmRender()"><option value="all">All categories</option><option value="Agriculture">Agriculture</option><option value="MSME">MSME & Industry</option></select>
+  <div class="bm-products" id="nex-bm-products"></div>
+ </div>
+ <div class="bm-grid" style="margin-top:12px">
+  <div class="bm-card"><b>Post a Request for Quotation (RFQ)</b><p class="bm-muted">Describe your required product and quantity to invite supplier quotations.</p><input id="nex-bm-rfq-product" placeholder="Product name"><input id="nex-bm-rfq-qty" placeholder="Required quantity"><input id="nex-bm-rfq-location" placeholder="Delivery location"><button type="button" onclick="nexBmRfq()">Prepare RFQ</button></div>
+  <div class="bm-card"><b>Seller product listing</b><p class="bm-muted">Prepare a product listing. Publishing requires a connected seller account and backend.</p><input id="nex-bm-sell-name" placeholder="Product name"><input id="nex-bm-sell-price" placeholder="Price and unit"><input id="nex-bm-sell-qty" placeholder="Available quantity"><button type="button" onclick="nexBmSell()">Preview listing</button></div>
+ </div>
+ <div id="nex-bm-notice" class="bm-notice" role="status" aria-live="polite" style="display:none"></div>
+ <div class="bm-actions" style="margin-top:14px"><button type="button" class="secondary" onclick="nexBmClose()">Back to HireHub</button></div>
+ <p class="bm-muted" style="margin-top:14px">Preview listings are sample data. Supplier verification, AI matching, payment processing, live logistics and order fulfilment require backend services and provider integrations.</p>
+</section>
+<script id="nex-business-marketplace-script">
+(function(){
+const products=[
+{name:'Premium Ragi',category:'Agriculture',price:'Indicative price: ₹45/kg',supplier:'Sample FPO',location:'Karnataka',quantity:'5,000 kg'},
+{name:'Red Chilli Powder',category:'Agriculture',price:'Indicative price: ₹180/kg',supplier:'Sample Spice Supplier',location:'Andhra Pradesh',quantity:'1,000 kg'},
+{name:'Industrial Electric Motor',category:'MSME',price:'Indicative price: ₹8,500/unit',supplier:'Sample Manufacturer',location:'Bengaluru',quantity:'100 units'},
+{name:'Packaging Machine',category:'MSME',price:'Indicative price: ₹1,25,000/unit',supplier:'Sample Machinery Supplier',location:'Coimbatore',quantity:'10 units'}
+];
+window.nexBmOpen=function(){const page=document.getElementById('nex-bm-page'),launch=document.getElementById('nex-bm-launch');if(!page)return false;page.style.display='block';launch.style.display='none';document.getElementById('landing')?.classList.add('nex-bm-hidden');document.getElementById('dash')?.classList.add('nex-bm-hidden');window.scrollTo({top:0,behavior:'smooth'});nexBmRender();return false};
+window.nexBmClose=function(){document.getElementById('nex-bm-page').style.display='none';document.getElementById('nex-bm-launch').style.display='block';document.getElementById('landing')?.classList.remove('nex-bm-hidden');document.getElementById('dash')?.classList.remove('nex-bm-hidden');window.scrollTo({top:0,behavior:'smooth'})};
+window.nexBmMode=function(m){document.getElementById('nex-bm-mode-label').textContent=m==='buyer'?'Buyer mode: browse products, send enquiries and prepare RFQs.':'Seller mode: prepare listings and manage supplier enquiries.';window.nexBmCurrentMode=m;nexBmNotice('Mode preview changed to '+m.toUpperCase()+'. Live role permissions require backend configuration.')};
+window.nexBmRender=function(){const q=(document.getElementById('nex-bm-search')?.value||'').toLowerCase(),cat=document.getElementById('nex-bm-category')?.value||'all';const arr=products.filter(p=>(cat==='all'||p.category===cat)&&(p.name+' '+p.supplier+' '+p.location).toLowerCase().includes(q));document.getElementById('nex-bm-products').innerHTML=arr.length?arr.map(p=>'<article class="bm-card"><div class="bm-muted">'+p.category+' · Sample listing</div><b>'+p.name+'</b><div class="bm-price">'+p.price+'</div><div class="bm-muted">'+p.supplier+' · '+p.location+'</div><div class="bm-muted">Quantity: '+p.quantity+'</div><div class="bm-actions"><button type="button" onclick="nexBmNotice(\'Enquiry preview only. Supplier contact and order are not connected yet.\')">Send enquiry</button></div></article>').join(''):'<p class="bm-muted">No matching sample products.</p>'};
+window.nexBmNotice=function(m){const n=document.getElementById('nex-bm-notice');n.style.display='block';n.textContent=m};
+window.nexBmRfq=function(){const p=document.getElementById('nex-bm-rfq-product').value.trim(),q=document.getElementById('nex-bm-rfq-qty').value.trim(),l=document.getElementById('nex-bm-rfq-location').value.trim();if(!p||!q||!l){nexBmNotice('Please enter product, quantity and delivery location.');return}nexBmNotice('RFQ preview prepared for '+p+' | '+q+' | '+l+'. No supplier notification has been sent.')};
+window.nexBmSell=function(){const p=document.getElementById('nex-bm-sell-name').value.trim(),price=document.getElementById('nex-bm-sell-price').value.trim(),qty=document.getElementById('nex-bm-sell-qty').value.trim();if(!p||!price||!qty){nexBmNotice('Please enter product, price and quantity.');return}nexBmNotice('Listing preview prepared for '+p+'. Product is not published and no live seller account is connected.')};
+document.addEventListener('DOMContentLoaded',function(){const landing=document.getElementById('landing');if(landing&&document.getElementById('nex-bm-launch'))landing.insertAdjacentElement('afterend',document.getElementById('nex-bm-page'));});
+})();
+</script>
+<style>.nex-bm-hidden{display:none!important}</style>
 </body></html>
