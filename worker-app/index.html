@@ -25,7 +25,7 @@
 <header class="top"><div class="wrap toprow">
 <a class="logo" href="/">NEXVADOR<span>AQ</span></a>
 <form class="search desktop" id="topSearch"><input id="searchInput" placeholder="Search products, suppliers and manufacturers" aria-label="Search"><select id="searchCat"><option value="all">All categories</option><option>Agriculture</option><option>MSME</option></select><button>Search</button></form>
-<nav class="navlinks"><a href="#categories">Categories</a><a href="#products">Products</a><a href="#how">How it works</a><button id="loginOpen">Sign in</button><button class="primary" id="sellOpen">Sell on NEXVADORAQ</button></nav>
+<nav class="navlinks"><a href="#categories">Categories</a><a href="#products">Products</a><a href="#how">How it works</a><button id="buyerNav">Buyer</button><button id="sellerNav">Seller</button><button class="primary" id="loginOpen">Dashboard</button></nav>
 <form class="search mobile-search" id="mobileSearch"><input id="mobileSearchInput" placeholder="Search products and suppliers"><button>Search</button></form>
 </div></header>
 <main class="wrap">
@@ -92,10 +92,10 @@
  document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open')));
  document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
  function showAuth(signup=false,role='buyer'){modal('authModal');$('accountType').value=role;$('authToggle').textContent=signup?'Sign in':'Create account';$('authTitle').textContent=signup?'Create marketplace account':'Sign in';$('signupName').classList.toggle('hidden',!signup);$('authSubmit').textContent=signup?'Create account':'Sign in';$('authStatus').textContent='';window.marketSignup=signup}
- $('loginOpen').onclick=()=>{if(auth?.currentUser&&mpRole)enterDashboard(mpRole,mpProfile);else showAuth(false)};$('buyerHero').onclick=()=>showAuth(false,'buyer');$('sellerHero').onclick=()=>showAuth(false,'seller');$('sellOpen').onclick=$('sellSide').onclick=()=>{if(auth?.currentUser)modal('productModal');else showAuth(false,'seller')};
+ $('buyerNav').onclick=()=>{if(auth?.currentUser&&mpRole==='buyer'){enterDashboard('buyer',mpProfile)}else showAuth(false,'buyer')};$('sellerNav').onclick=()=>{if(auth?.currentUser&&mpRole==='seller'){enterDashboard('seller',mpProfile)}else showAuth(false,'seller')};$('loginOpen').onclick=()=>{if(auth?.currentUser&&mpRole){enterDashboard(mpRole,mpProfile)}else showAuth(false)};$('buyerHero').onclick=()=>showAuth(false,'buyer');$('sellerHero').onclick=()=>showAuth(false,'seller');$('sellSide').onclick=()=>{if(auth?.currentUser&&mpRole==='seller')modal('productModal');else showAuth(false,'seller')};
  $('authToggle').onclick=()=>showAuth(!window.marketSignup,$('accountType').value);
 
- function updateAuth(){const u=auth?.currentUser;$('loginOpen').textContent=u?'My account':'Sign in';$('sellOpen').textContent=u?'Sell a product':'Sell on NEXVADORAQ'}
+ function updateAuth(){const u=auth?.currentUser;$('loginOpen').textContent=u?'Dashboard':'Sign in';$('buyerNav').textContent='Buyer';$('sellerNav').textContent='Seller'}
  auth?.onAuthStateChanged(updateAuth);
  function render(){
   const arr=items.filter(p=>(filter==='all'||p.category===filter)&&((p.name+' '+p.supplierName+' '+p.location+' '+(p.description||'')).toLowerCase().includes(search)));
