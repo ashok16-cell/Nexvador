@@ -2600,20 +2600,55 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !window.Capac
 </section>
 <script id="nex-business-marketplace-script">
 (function(){
-const products=[
-{name:'Premium Ragi',category:'Agriculture',price:'Indicative price: ₹45/kg',supplier:'Sample FPO',location:'Karnataka',quantity:'5,000 kg'},
-{name:'Red Chilli Powder',category:'Agriculture',price:'Indicative price: ₹180/kg',supplier:'Sample Spice Supplier',location:'Andhra Pradesh',quantity:'1,000 kg'},
-{name:'Industrial Electric Motor',category:'MSME',price:'Indicative price: ₹8,500/unit',supplier:'Sample Manufacturer',location:'Bengaluru',quantity:'100 units'},
-{name:'Packaging Machine',category:'MSME',price:'Indicative price: ₹1,25,000/unit',supplier:'Sample Machinery Supplier',location:'Coimbatore',quantity:'10 units'}
-];
-window.nexBmOpen=function(){const page=document.getElementById('nex-bm-page'),launch=document.getElementById('nex-bm-launch');if(!page)return false;page.style.display='block';launch.style.display='none';document.getElementById('landing')?.classList.add('nex-bm-hidden');document.getElementById('dash')?.classList.add('nex-bm-hidden');window.scrollTo({top:0,behavior:'smooth'});nexBmRender();return false};
-window.nexBmClose=function(){document.getElementById('nex-bm-page').style.display='none';document.getElementById('nex-bm-launch').style.display='block';document.getElementById('landing')?.classList.remove('nex-bm-hidden');document.getElementById('dash')?.classList.remove('nex-bm-hidden');window.scrollTo({top:0,behavior:'smooth'})};
-window.nexBmMode=function(m){document.getElementById('nex-bm-mode-label').textContent=m==='buyer'?'Buyer mode: browse products, send enquiries and prepare RFQs.':'Seller mode: prepare listings and manage supplier enquiries.';window.nexBmCurrentMode=m;nexBmNotice('Mode preview changed to '+m.toUpperCase()+'. Live role permissions require backend configuration.')};
-window.nexBmRender=function(){const q=(document.getElementById('nex-bm-search')?.value||'').toLowerCase(),cat=document.getElementById('nex-bm-category')?.value||'all';const arr=products.filter(p=>(cat==='all'||p.category===cat)&&(p.name+' '+p.supplier+' '+p.location).toLowerCase().includes(q));document.getElementById('nex-bm-products').innerHTML=arr.length?arr.map(p=>'<article class="bm-card"><div class="bm-muted">'+p.category+' · Sample listing</div><b>'+p.name+'</b><div class="bm-price">'+p.price+'</div><div class="bm-muted">'+p.supplier+' · '+p.location+'</div><div class="bm-muted">Quantity: '+p.quantity+'</div><div class="bm-actions"><button type="button" onclick="nexBmNotice(\'Enquiry preview only. Supplier contact and order are not connected yet.\')">Send enquiry</button></div></article>').join(''):'<p class="bm-muted">No matching sample products.</p>'};
-window.nexBmNotice=function(m){const n=document.getElementById('nex-bm-notice');n.style.display='block';n.textContent=m};
-window.nexBmRfq=function(){const p=document.getElementById('nex-bm-rfq-product').value.trim(),q=document.getElementById('nex-bm-rfq-qty').value.trim(),l=document.getElementById('nex-bm-rfq-location').value.trim();if(!p||!q||!l){nexBmNotice('Please enter product, quantity and delivery location.');return}nexBmNotice('RFQ preview prepared for '+p+' | '+q+' | '+l+'. No supplier notification has been sent.')};
-window.nexBmSell=function(){const p=document.getElementById('nex-bm-sell-name').value.trim(),price=document.getElementById('nex-bm-sell-price').value.trim(),qty=document.getElementById('nex-bm-sell-qty').value.trim();if(!p||!price||!qty){nexBmNotice('Please enter product, price and quantity.');return}nexBmNotice('Listing preview prepared for '+p+'. Product is not published and no live seller account is connected.')};
-document.addEventListener('DOMContentLoaded',function(){const landing=document.getElementById('landing');if(landing&&document.getElementById('nex-bm-launch'))landing.insertAdjacentElement('afterend',document.getElementById('nex-bm-page'));});
+ const db=()=>window.firebase&&firebase.firestore?firebase.firestore():null;
+ const user=()=>window.firebase&&firebase.auth?firebase.auth().currentUser:null;
+ const escBm=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ let products=[];
+ const demo=[];
+ window.nexBmOpen=function(){const page=document.getElementById('nex-bm-page'),launch=document.getElementById('nex-bm-launch');if(!page)return false;page.style.display='block';launch.style.display='none';document.getElementById('landing')?.classList.add('nex-bm-hidden');document.getElementById('dash')?.classList.add('nex-bm-hidden');window.scrollTo({top:0,behavior:'smooth'});nexBmRender();nexBmLoad();return false};
+ window.nexBmClose=function(){document.getElementById('nex-bm-page').style.display='none';document.getElementById('nex-bm-launch').style.display='block';document.getElementById('landing')?.classList.remove('nex-bm-hidden');document.getElementById('dash')?.classList.remove('nex-bm-hidden');window.scrollTo({top:0,behavior:'smooth'})};
+ window.nexBmMode=function(m){document.getElementById('nex-bm-mode-label').textContent=m==='buyer'?'Buyer mode: browse live products and send enquiries.':'Seller mode: publish products to the live marketplace.';window.nexBmCurrentMode=m;nexBmNotice('Selected '+m.toUpperCase()+' mode.')};
+ window.nexBmNotice=function(m){const n=document.getElementById('nex-bm-notice');if(n){n.style.display='block';n.textContent=m}};
+ window.nexBmRender=function(){
+  const q=(document.getElementById('nex-bm-search')?.value||'').toLowerCase(),cat=document.getElementById('nex-bm-category')?.value||'all';
+  const rows=products.filter(p=>(cat==='all'||p.category===cat)&&((p.name+' '+p.supplierName+' '+p.location).toLowerCase().includes(q)));
+  const target=document.getElementById('nex-bm-products');if(!target)return;
+  target.innerHTML=rows.length?rows.map(p=>'<article class="bm-card"><div class="bm-muted">'+escBm(p.category)+' · '+(p.status==='active'?'Live listing':'Pending')+'</div><b>'+escBm(p.name)+'</b><div class="bm-price">'+escBm(p.priceText||'Price on enquiry')+'</div><div class="bm-muted">'+escBm(p.supplierName||'Seller')+' · '+escBm(p.location||'Location not provided')+'</div><div class="bm-muted">Quantity: '+escBm(p.quantity||'On request')+'</div><div class="bm-actions"><button type="button" onclick="nexBmEnquire('+JSON.stringify(p.id)+')">Send enquiry</button></div></article>').join(''):'<p class="bm-muted">No live listings found. Sellers can publish the first listing after signing in.</p>';
+ };
+ window.nexBmLoad=async function(){
+  const d=db();if(!d){nexBmNotice('Marketplace database is not connected in this browser.');return}
+  const target=document.getElementById('nex-bm-products');if(target)target.innerHTML='<p class="bm-muted">Loading live products…</p>';
+  try{const snap=await d.collection('marketplaceProducts').where('status','==','active').limit(100).get();products=snap.docs.map(x=>({id:x.id,...x.data()}));nexBmRender();if(!products.length)nexBmNotice('Marketplace is live. No seller products have been published yet.')}
+  catch(e){products=[];nexBmRender();nexBmNotice('Products could not load: '+(e.code||e.message)+'. Sign in and check Firestore permissions.')}
+ };
+ window.nexBmEnquire=async function(productId){
+  const u=user(),d=db();if(!u){nexBmNotice('Buyer enquiryಗಾಗಿ ಮೊದಲು HireHub account ಮೂಲಕ sign in ಮಾಡಿ.');return}
+  const p=products.find(x=>x.id===productId);if(!p)return;
+  const message=prompt('Enter your requirement / quantity for '+p.name+':');if(!message||!message.trim())return;
+  try{await d.collection('marketplaceEnquiries').add({productId:p.id,productName:p.name,sellerUid:p.sellerUid,buyerUid:u.uid,message:message.trim().slice(0,1000),status:'new',createdAt:firebase.firestore.FieldValue.serverTimestamp()});nexBmNotice('Your enquiry has been sent to the seller.')}
+  catch(e){nexBmNotice('Enquiry could not be sent: '+(e.code||e.message))}
+ };
+ window.nexBmRfq=async function(){
+  const u=user(),d=db(),p=document.getElementById('nex-bm-rfq-product').value.trim(),q=document.getElementById('nex-bm-rfq-qty').value.trim(),l=document.getElementById('nex-bm-rfq-location').value.trim();
+  if(!p||!q||!l){nexBmNotice('Please enter product, quantity and delivery location.');return}
+  if(!u){nexBmNotice('RFQ submit ಮಾಡಲು HireHub account ಮೂಲಕ sign in ಮಾಡಿ.');return}
+  try{await d.collection('marketplaceRfqs').add({buyerUid:u.uid,product:p,quantity:q,deliveryLocation:l,status:'open',createdAt:firebase.firestore.FieldValue.serverTimestamp()});nexBmNotice('RFQ submitted successfully. Sellers can view the open request.')}
+  catch(e){nexBmNotice('RFQ submit failed: '+(e.code||e.message))}
+ };
+ window.nexBmSell=async function(){
+  const u=user(),d=db(),p=document.getElementById('nex-bm-sell-name').value.trim(),price=document.getElementById('nex-bm-sell-price').value.trim(),qty=document.getElementById('nex-bm-sell-qty').value.trim();
+  if(!p||!price||!qty){nexBmNotice('Please enter product, price and quantity.');return}
+  if(!u){nexBmNotice('Product publish ಮಾಡಲು HireHub account ಮೂಲಕ sign in ಮಾಡಿ.');return}
+  const category=prompt('Category: Agriculture or MSME','Agriculture');if(!category||!['agriculture','msme'].includes(category.toLowerCase())){nexBmNotice('Choose Agriculture or MSME.');return}
+  const location=prompt('Seller location / city:');if(!location||!location.trim())return;
+  try{
+   const profile=await d.collection('users').doc(u.uid).get(),name=profile.exists?(profile.data().name||'Seller'):'Seller';
+   const ref=await d.collection('marketplaceProducts').add({sellerUid:u.uid,supplierName:name,name:p.slice(0,120),category:category.toLowerCase()==='agriculture'?'Agriculture':'MSME',priceText:price.slice(0,80),quantity:qty.slice(0,80),location:location.trim().slice(0,120),status:'active',createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   document.getElementById('nex-bm-sell-name').value='';document.getElementById('nex-bm-sell-price').value='';document.getElementById('nex-bm-sell-qty').value='';
+   nexBmNotice('Product published to the live marketplace. Listing ID: '+ref.id);await nexBmLoad();
+  }catch(e){nexBmNotice('Product publish failed: '+(e.code||e.message))}
+ };
+ document.addEventListener('DOMContentLoaded',function(){const landing=document.getElementById('landing');if(landing&&document.getElementById('nex-bm-launch'))landing.insertAdjacentElement('afterend',document.getElementById('nex-bm-page'))});
 })();
 </script>
 <style>.nex-bm-hidden{display:none!important}</style>
