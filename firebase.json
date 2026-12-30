@@ -41,7 +41,7 @@
     "rewrites": [
       {
         "source": "/admin-login",
-        "destination": "/index.html"
+        "destination": "/hirehub.html"
       }
     ]
   },
