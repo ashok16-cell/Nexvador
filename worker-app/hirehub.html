@@ -2322,7 +2322,7 @@ window.authOpen=authOpen;window.authOpenAdmin=authOpenAdmin;window.closeAuth=clo
 const superAdminButton=document.querySelector('.portal-admin button[aria-label="Super Admin Login"]');
 if(superAdminButton&&!superAdminButton.dataset.bound){superAdminButton.dataset.bound='1';superAdminButton.addEventListener('click',function(e){e.preventDefault();authOpenAdmin();document.getElementById('auth').scrollIntoView({behavior:'smooth',block:'start'});});}
 // Private Super Admin entry. Public landing page does not expose this login.
-if(location.pathname.replace(/\/+$/,'')==='/admin-login'){authOpenAdmin();}
+if(location.pathname.replace(/\/+$/,'')==='/admin-login'||new URLSearchParams(location.search).get('admin-login')==='1'){authOpenAdmin();}
 publicRender();
 [['openCustomerAuth','customer'],['openWorkerAuth','worker'],['openCompanyAuth','company']].forEach(([id,r])=>{const el=document.getElementById(id);if(el&&!el.dataset.bound){el.dataset.bound='1';el.addEventListener('click',e=>{e.preventDefault();authOpen(r);document.getElementById('auth').scrollIntoView({behavior:'smooth',block:'start'})})}});
 // Website keeps its offline service worker. The Android APK uses its freshly bundled website files directly, avoiding stale WebView service-worker caches after an app update.
