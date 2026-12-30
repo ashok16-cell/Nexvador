@@ -1061,6 +1061,8 @@ async function startCloudSync(){cloudUnsubs.forEach(fn=>fn());cloudUnsubs=[];if(
 }
 function saveLocal(d){localStorage.setItem(KEY,JSON.stringify(d))}function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function authOpenAdmin(){role='admin';mode='login';document.getElementById('landing').classList.add('hidden');document.getElementById('dash').classList.add('hidden');document.getElementById('auth').classList.remove('hidden');authSync();document.getElementById('authTitle').textContent='NEXVADORAQ Admin Login';document.getElementById('accountRoleLabel').textContent='Restricted admin access';document.getElementById('reg').classList.add('hidden');document.getElementById('regFields').classList.add('hidden');document.getElementById('submitAuth').textContent='Secure Admin Login';document.getElementById('authMsg').textContent='Admin accounts cannot be created publicly.';}
+// Open the restricted login as soon as its handler is defined; do not wait for later dashboard scripts.
+
 // Publish this handler immediately so the landing-page button works even if later optional scripts fail.
 window.authOpenAdmin=authOpenAdmin;
 function authOpen(r){role=['company','customer'].includes(r)?r:'worker';mode='register';document.getElementById('landing').classList.add('hidden');document.getElementById('dash').classList.add('hidden');document.getElementById('auth').classList.remove('hidden');authSync();}
