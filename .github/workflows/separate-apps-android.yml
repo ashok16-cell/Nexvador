@@ -38,7 +38,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
-          html=Path("index.html").read_text()
+          html=Path("hirehub.html").read_text()
           scripts=re.findall(r"<script>(.*?)</script>", html, re.S)
           inline=[x for x in scripts if x.strip()]
           if not inline:
