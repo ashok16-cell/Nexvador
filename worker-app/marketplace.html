@@ -443,4 +443,25 @@
  form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;say(q,'user');input.value='';say('ಈ Guided Preview‌ನಲ್ಲಿ ಸಾಮಾನ್ಯ Buyer/Seller ಹಂತಗಳನ್ನು ಮಾತ್ರ ತೋರಿಸಬಹುದು. ನಿಮ್ಮ ಪ್ರಶ್ನೆಗೆ ನೈಜ, ಸಂದರ್ಭಾನುಸಾರ AI ಉತ್ತರ ನೀಡಲು secure AI backend ಸಂಪರ್ಕಿಸಬೇಕಾಗಿದೆ. ಈಗ Buyer ಅಥವಾ Seller ಆಯ್ಕೆಮಾಡಿ, ನಾನು ಸಂಬಂಧಿಸಿದ ಹಂತಗಳನ್ನು ತೋರಿಸುತ್ತೇನೆ.','bot');choices([['Buyer ಮಾರ್ಗದರ್ಶನ','buyer'],['Seller ಮಾರ್ಗದರ್ಶನ','seller'],['Import / Export','trade']]);});
 })();
 </script>
+
+<style id="final-mobile-four-column-product-override">
+@media screen and (max-width:700px){
+ body main#main #products #productGrid,
+ body #products #productGrid.products,
+ #products .layout .panel #productGrid.products{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:5px!important;
+  width:100%!important;
+ }
+ #products #productGrid .product{width:100%!important;min-width:0!important;max-width:100%!important;border-radius:6px!important}
+ #products #productGrid .product-visual{height:48px!important;min-height:48px!important;max-height:48px!important;font-size:16px!important}
+ #products #productGrid .product-body{padding:3px!important}
+ #products #productGrid .product-body h3{font-size:8px!important;line-height:1.1!important;overflow-wrap:anywhere!important}
+ #products #productGrid .price{font-size:9px!important;line-height:1.1!important;overflow-wrap:anywhere!important}
+ #products #productGrid .meta{font-size:7px!important;line-height:1.1!important;overflow-wrap:anywhere!important;margin-top:2px!important}
+ #products #productGrid .product-actions{margin-top:3px!important}
+ #products #productGrid .product-actions button{font-size:7px!important;padding:4px 1px!important;min-height:20px!important;white-space:normal!important}
+}
+</style>
 </body></html>
