@@ -97,6 +97,7 @@
 .portal-role p{font-size:13px;color:#6d7d8c;margin:0;line-height:1.55;min-height:40px}
 .portal-role button{width:100%;margin-top:auto;border-radius:9px;padding:12px 10px;font-size:13px}
 .portal-admin{text-align:right;margin:12px 2px 24px}
+.portal-admin a[role="button"]{display:inline-block;cursor:pointer;text-decoration:underline;border:1px solid #d9c8ef;border-radius:12px;background:#fff;color:#6425a5;padding:10px 15px;font-weight:700;font-size:14px}.portal-admin a[role="button"]:focus{outline:3px solid #8b5cf6;outline-offset:3px}
 .portal-admin button{background:transparent;border:0;color:#63758a;font-size:12px;text-decoration:underline;padding:7px}
 .portal-jobs{margin-top:25px}
 .portal-jobs>h2{font-size:20px;color:#17364c;margin:0 0 12px}
@@ -906,7 +907,7 @@ body.customer-mode #panel .customer-map-banner>button{background:linear-gradient
   <article class="portal-role"><div class="portal-icon">▦</div><div><h2>Company / HR</h2><p>Post jobs and manage hiring</p></div><button class="primary" type="button" onclick="window.authOpen('company')">Company Login / Join</button></article>
   <article class="portal-role"><div class="portal-icon">🚚</div><div><h2>Logistics Partner</h2><p>Manage transport requests, drivers and vehicles.</p></div><button class="primary" type="button" onclick="document.getElementById('logisticsDemo').classList.remove('hidden');document.getElementById('landing').classList.add('hidden')">Logistics Partner Login / Join</button></article>
  </div>
- <div class="portal-admin"><button type="button" onclick="window.authOpenAdmin()" aria-label="Super Admin Login">Super Admin Login</button></div>
+ <div class="portal-admin"><a href="./hirehub.html?admin-login=1" role="button" aria-label="Super Admin Login">Super Admin Login</a></div>
 
  <section class="portal-jobs"><h2>Latest Job Opportunities <span>/ Latest Jobs</span></h2><div id="publicJobs" class="grid"></div></section>
 
