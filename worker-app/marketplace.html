@@ -424,6 +424,49 @@
  <div class="seller-slide" id="sellerSlide"><div class="seller-slide-media" id="sellerSlideMedia"><div class="seller-slide-placeholder">🌾</div></div><div class="seller-slide-info"><div class="seller-slide-tag" id="sellerSlideCategory">AGRICULTURE & FOOD</div><h3 id="sellerSlideName">Seller products appear here</h3><div class="seller-slide-price" id="sellerSlidePrice">Browse latest listings</div><div class="seller-slide-meta" id="sellerSlideSeller">Seller name</div><div class="seller-slide-meta" id="sellerSlideLocation">Seller location</div><div class="seller-slide-actions"><button type="button" id="sellerSlideView">View Product</button></div></div></div>
  <div class="seller-slide-controls"><button type="button" id="sellerSlidePrev">← Previous</button><div class="seller-slide-dots" id="sellerSlideDots" aria-label="Choose product slide"></div><button type="button" id="sellerSlideNext">Next →</button></div>
 </section>
+
+<style id="nex-india-agri-trade-styles">
+.nex-india-agri{margin:18px 0 24px;padding:17px;border:1px solid #dce8df;border-radius:17px;background:#f7faf7}
+.nex-india-agri-head h2{margin:4px 0;color:#173d30;font-size:clamp(19px,3vw,25px)}
+.nex-india-agri-head p{margin:0 0 13px;color:#68796f;font-size:12px}
+.nex-india-agri-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nex-india-agri-card{background:#fff;border:1px solid #e0e9e2;border-radius:13px;padding:13px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0}
+.nex-india-agri-card .nex-agri-icon{font-size:25px}
+.nex-india-agri-card h3{margin:0;color:#173d30;font-size:14px}
+.nex-india-agri-card p{margin:0;color:#65756b;font-size:11px;line-height:1.45;flex:1}
+.nex-india-agri-card a,.nex-india-agri-card button{border:0;border-radius:8px;background:#176b50;color:#fff;text-decoration:none;font-size:11px;font-weight:800;padding:9px 11px;cursor:pointer}
+.nex-apmc-form{display:grid;grid-template-columns:1fr 1fr;gap:7px;width:100%;margin-top:3px}
+.nex-apmc-form input,.nex-apmc-form select{min-width:0;width:100%;padding:9px;border:1px solid #d4e0d6;border-radius:8px;background:#fff;color:#263b30;font-size:11px}
+.nex-apmc-status{font-size:10px;color:#876323;line-height:1.4;margin-top:2px}
+@media(max-width:600px){.nex-india-agri{padding:12px}.nex-india-agri-grid{gap:7px}.nex-india-agri-card{padding:9px;gap:5px}.nex-india-agri-card h3{font-size:12px}.nex-india-agri-card p{font-size:10px}.nex-india-agri-card a,.nex-india-agri-card button{font-size:10px;padding:7px 8px}.nex-apmc-form{grid-template-columns:1fr}}
+</style>
+<section class="nex-india-agri" id="nexIndiaAgriTrade">
+ <div class="nex-india-agri-head"><span class="badge">🇮🇳 INDIA-WIDE AGRI TRADE</span><h2>India Agriculture & Bulk Trade</h2><p>Market information, bulk procurement, export connections and agricultural input stores.</p></div>
+ <div class="nex-india-agri-grid">
+  <article class="nex-india-agri-card" id="nexApmcPrices">
+   <span class="nex-agri-icon">📊</span><h3>State & District-wise APMC Prices</h3>
+   <p>Find mandi price information by state, district, market, commodity and date.</p>
+   <div class="nex-apmc-form">
+    <select id="nexApmcState" aria-label="Select state"><option value="">Select state / UT</option><option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option><option>Bihar</option><option>Chhattisgarh</option><option>Goa</option><option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option><option>Jharkhand</option><option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Manipur</option><option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option><option>Odisha</option><option>Punjab</option><option>Rajasthan</option><option>Sikkim</option><option>Tamil Nadu</option><option>Telangana</option><option>Tripura</option><option>Uttar Pradesh</option><option>Uttarakhand</option><option>West Bengal</option><option>Andaman and Nicobar Islands</option><option>Chandigarh</option><option>Dadra and Nagar Haveli and Daman and Diu</option><option>Delhi</option><option>Jammu and Kashmir</option><option>Ladakh</option><option>Lakshadweep</option><option>Puducherry</option></select>
+    <input id="nexApmcDistrict" type="text" placeholder="Enter district" aria-label="Enter district">
+   </div>
+   <div class="nex-apmc-status" id="nexApmcStatus">Live APMC price feed is not connected yet. No prices are displayed until a verified data source is connected.</div>
+   <button type="button" id="nexApmcCheck">Check market prices</button>
+  </article>
+  <article class="nex-india-agri-card"><span class="nex-agri-icon">📦</span><h3>Bulk Order Management</h3><p>Organise large quantity requirements, supplier quotations, order discussions and purchase requests.</p><a href="#rfqSide">Create bulk buying request</a></article>
+  <article class="nex-india-agri-card"><span class="nex-agri-icon">🌍</span><h3>Export Buyer Connection</h3><p>Prepare export product details, quantity and destination requirements for buyer outreach.</p><button type="button" data-agri-ai="export">Open export assistant</button></article>
+  <article class="nex-india-agri-card"><span class="nex-agri-icon">🌱</span><h3>Seeds, Fertilizers & Agro Stores</h3><p>Discover agricultural inputs, seed suppliers, fertilizer dealers and nearby agro stores.</p><a href="#categories">Explore agriculture categories</a></article>
+ </div>
+</section>
+<script id="nex-india-agri-trade-actions">
+(function(){
+ const btn=document.getElementById('nexApmcCheck'),status=document.getElementById('nexApmcStatus');
+ btn?.addEventListener('click',()=>{
+  const state=document.getElementById('nexApmcState')?.value||'',district=document.getElementById('nexApmcDistrict')?.value.trim()||'';
+  status.textContent=state&&district?'Selected: '+state+' · '+district+'. Live APMC prices cannot be fetched until the verified government market-data API is connected.':'Please select a state and enter a district. Live price feed connection is pending.';
+ });
+})();
+</script>
 <section class="section" id="products"><div class="section-head"><div><h2>Products from Sellers</h2><p>Live listings published by marketplace sellers.</p></div><button class="outline" id="refreshProducts">Refresh listings</button></div>
 <div class="layout"><div class="panel"><div class="filters"><button class="active" data-filter="all">All products</button><button data-filter="Agriculture">Agriculture</button><button data-filter="MSME">MSME & Industry</button></div><div class="products" id="productGrid" style="margin-top:13px"><div class="empty">Loading marketplace listings…</div></div></div>
 <aside><div class="side-card"><h3>Post a buying request</h3><p>Tell suppliers what you need and receive enquiries.</p><button class="primary" id="rfqSide">Post RFQ</button></div><div class="side-card"><h3>Become a Seller</h3><p>Publish your products and receive buyer enquiries.</p><button class="outline" id="sellSide">Start Selling</button></div><div class="side-card"><h3>Trade categories</h3><p>Agriculture · Food processing · Machinery · Industrial goods · Raw materials · Packaging</p></div></aside></div></section>
