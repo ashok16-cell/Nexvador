@@ -302,7 +302,7 @@
   <article class="nex-agri-card"><span>🧮</span><h3>10. Agriculture Profit Calculator</h3><p>Calculate estimated cultivation cost, revenue and profit from entered figures.</p><button type="button" data-agri-ai="profit">Explore feature</button></article>
  </div>
  <div class="nex-agri-result" id="nexAgriAiResult" aria-live="polite"><strong>Choose an AI Agriculture feature</strong><p>Select any feature above to view its purpose and required inputs.</p></div>
- <p class="nex-agri-disclaimer">Preview only: these feature cards are a user interface. Live disease screening, price feeds, recommendations and AI-generated results require verified data sources and secure backend/model integration. Image screening is not a certified lab test or a substitute for an agriculture expert.</p>
+ <p class="nex-agri-disclaimer">Gemini AI text assistance requires Marketplace sign-in and Firebase Secret configuration. Live mandi prices, photo-based screening and automatic live buyer–seller listing search are not connected yet. AI output is advisory; verify important crop and export decisions with qualified local or official sources.</p>
 </section>
 <style id="nex-ai-agriculture-styles">
 .nex-agri-ai{padding-top:24px;padding-bottom:26px}.nex-agri-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.nex-agri-card{min-width:0;border:1px solid #dce9df;background:#fff;border-radius:13px;padding:13px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}.nex-agri-card>span{font-size:23px}.nex-agri-card h3{font-size:13px;line-height:1.3;margin:0;color:#173d30}.nex-agri-card p{font-size:11px;line-height:1.45;color:#637368;margin:0;flex:1}.nex-agri-card button{border:0;border-radius:8px;background:#176b50;color:#fff;padding:7px 9px;font-size:10px;font-weight:750;margin-top:4px}.nex-agri-result{margin-top:13px;padding:14px;border:1px solid #dce9df;border-radius:12px;background:#f5faf6;color:#214333;font-size:13px}.nex-agri-result p{margin:5px 0 0;color:#627368;line-height:1.5}.nex-agri-disclaimer{font-size:10px;line-height:1.5;color:#77847a;margin:10px 2px 0}
@@ -313,22 +313,42 @@
 (function(){
  const result=document.getElementById('nexAgriAiResult');if(!result)return;
  const info={
- disease:['Crop Disease Detection','Upload clear photos of affected leaves and healthy plants. The tool can screen for possible symptoms; confirm the cause with a KVK or agriculture officer before treatment.'],
- quality:['Product Quality Test','Choose a commodity and provide clear photos plus grade details. Photo screening can flag visible defects, but moisture, purity and grade certification need proper instruments or a lab.'],
- moisture:['Moisture Analysis','Enter readings from a calibrated moisture meter or connected sensor, along with crop type and storage stage. A photo alone cannot reliably measure moisture.'],
- price:['Market Price Analysis','Choose commodity, market and date range. Live analysis needs a verified mandi/market price feed; compare grade, unit and transport costs.'],
- export:['Export Assistant','Enter product and destination country. The assistant can guide research on HS code and documents, but verify current rules with DGFT, customs and relevant authorities.'],
- crop:['Crop Recommendation','Enter district/taluk, soil test, soil depth, water source, season and acreage. Recommendations must consider local weather and drainage too.'],
- yield:['Yield Estimation','Enter crop variety, acreage, sowing date, crop stage and field observations. Output should be an estimate range, not a guaranteed yield.'],
- matching:['Buyer–Seller Matching','Enter product, grade, available/required quantity, target price and location to find suitable marketplace matches.'],
- description:['Product Description Generator','Enter product name, variety, grade, packaging, quantity, origin and certifications to prepare a B2B listing description.'],
- profit:['Agriculture Profit Calculator','Enter seed, fertilizer, labour, irrigation, machinery, transport and expected selling price to calculate estimated cost, revenue and profit.']
+ disease:['Crop Disease Detection','Describe crop, district, affected plant part and symptoms. This text-only version does not analyse uploaded photos.'],
+ quality:['Product Quality Test','Enter commodity, claimed grade and visible defects. This is not certified grading or lab testing.'],
+ moisture:['Moisture Analysis','Enter crop and calibrated moisture-meter reading (%). A photo cannot measure moisture.'],
+ price:['Market Price Analysis','Enter commodity, market, date, price, unit and grade. Live mandi feed is not connected yet.'],
+ export:['Export Assistant','Enter product, origin, destination country, quantity and packaging. Verify current legal requirements with official authorities.'],
+ crop:['Crop Recommendation','Enter district/taluk, soil test, water source, season, acreage and drainage.'],
+ yield:['Yield Estimation','Enter crop variety, acreage, sowing date, crop stage and field observations.'],
+ matching:['Buyer–Seller Matching','Enter product, grade, quantity, target price and location. Live listing search is not connected yet.'],
+ description:['Product Description Generator','Enter product, variety, grade, packaging, quantity, origin and verified certifications.'],
+ profit:['Agriculture Profit Calculator','Enter acreage, input costs, labour, irrigation, transport, expected yield and selling price.']
  };
- document.querySelectorAll('[data-agri-ai]').forEach(button=>button.addEventListener('click',()=>{
-  const item=info[button.dataset.agriAi];if(!item)return;
-  result.innerHTML='<strong>'+item[0]+'</strong><p>'+item[1]+'</p>';
+ let selected='',busy=false;
+ function show(key){
+  selected=key;const item=info[key];if(!item)return;
+  result.innerHTML='<strong>'+item[0]+'</strong><p>'+item[1]+'</p><label for="nexAgriInput" style="display:block;font-weight:700;margin:10px 0 5px">Enter details</label><textarea id="nexAgriInput" rows="4" maxlength="1800" placeholder="Type your details..." style="width:100%;padding:10px;border:1px solid #cbd9cf;border-radius:8px;resize:vertical"></textarea><button type="button" id="nexAgriRun" style="margin-top:9px;background:#176b50;color:#fff;border:0;border-radius:8px;padding:10px 15px;font-weight:750">Ask Gemini AI</button><div id="nexAgriAnswer" aria-live="polite" style="white-space:pre-wrap;margin-top:12px"></div>';
+  document.getElementById('nexAgriRun').addEventListener('click',run);
   result.scrollIntoView({behavior:'smooth',block:'nearest'});
- }));
+ }
+ async function run(){
+  if(busy)return;
+  const input=document.getElementById('nexAgriInput')?.value.trim(),out=document.getElementById('nexAgriAnswer');
+  if(!input||input.length<5){out.textContent='Please enter at least 5 characters.';return;}
+  if(!window.firebase?.auth||!firebase.auth().currentUser){out.textContent='Please sign in to your Marketplace account.';return;}
+  if(!window.firebase.functions){out.textContent='AI connection is not loaded. Refresh and try again.';return;}
+  busy=true;const btn=document.getElementById('nexAgriRun');btn.disabled=true;btn.textContent='Analysing…';out.textContent='Please wait…';
+  try{
+   const call=firebase.app().functions('asia-south1').httpsCallable('runMarketplaceAgricultureAI');
+   const res=await call({feature:selected,input});
+   out.textContent=res.data?.answer||'No response received.';
+  }catch(e){
+   console.error('Gemini AI error',e);
+   const code=e?.code||'';
+   out.textContent=code.includes('unauthenticated')?'Please sign in again.':code.includes('failed-precondition')?'Gemini Secret is not configured in Firebase yet.':'AI request failed. Please retry.';
+  }finally{busy=false;const b=document.getElementById('nexAgriRun');if(b){b.disabled=false;b.textContent='Ask Gemini AI';}}
+ }
+ document.querySelectorAll('[data-agri-ai]').forEach(btn=>btn.addEventListener('click',()=>show(btn.dataset.agriAi)));
 })();
 </script>
 
@@ -338,7 +358,7 @@
 <div class="modal" id="authModal"><section class="dialog"><h2 id="authTitle">Sign in</h2><p>Use your NEXVADORAQ marketplace account.</p><div class="field"><label>Account type</label><select id="accountType"><option value="buyer">Buyer</option><option value="seller">Seller</option><option value="both">Both — Buyer &amp; Seller</option></select></div><div id="signupName" class="field hidden"><label>Name / Business name</label><input id="authName" autocomplete="name"></div><div class="field"><label>Email</label><input id="authEmail" type="email" autocomplete="email"></div><div class="field"><label>Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6"></div><div class="status" id="authStatus"></div><div class="dialog-actions"><button class="outline" id="authToggle">Create account</button><button class="primary" id="authSubmit">Sign in</button><button class="outline" data-close>Close</button></div></section></div>
 <div class="modal" id="rfqModal"><section class="dialog"><h2>Post a buying request (RFQ)</h2><p>Share your product requirement with marketplace sellers.</p><div class="field"><label>Product required</label><input id="rfqProduct" placeholder="e.g. Ragi, chilli powder, industrial motor"></div><div class="field"><label>Quantity</label><input id="rfqQuantity" placeholder="e.g. 2,000 kg"></div><div class="field"><label>Delivery location</label><input id="rfqLocation" placeholder="City, state, country"></div><div class="field"><label>Additional details</label><textarea id="rfqDetails" placeholder="Grade, specification, packaging or delivery needs"></textarea></div><div class="status" id="rfqStatus"></div><div class="dialog-actions"><button class="outline" data-close>Cancel</button><button class="primary" id="rfqSubmit">Submit RFQ</button></div></section></div>
 <div class="modal" id="productModal"><section class="dialog"><h2>Publish a product</h2><p>Provide accurate details. Only genuine products should be listed.</p><div class="field"><label>Product name</label><input id="pName" placeholder="Product name"></div><div class="field"><label>Category</label><select id="pCategory"><option value="Agriculture">Agriculture</option><option value="MSME">MSME &amp; Industry</option></select><div class="field"><label>Product subcategory</label><select id="pSubcategory"><option>Grains &amp; Millets</option><option>Spices &amp; Condiments</option><option>Pulses &amp; Oilseeds</option><option>Fruits &amp; Vegetables</option><option>Processed &amp; Packaged Food</option><option>Dairy &amp; Food Ingredients</option><option>Organic &amp; Natural Products</option><option>Farm Machinery &amp; Inputs</option><option>Manufacturing</option><option>Machinery &amp; Tools</option><option>Packaging</option><option>Electrical &amp; Parts</option></select></div></div><div class="field"><label>Price and unit</label><input id="pPrice" placeholder="e.g. ₹45/kg or Price on enquiry"></div><div class="field"><label>Available quantity</label><input id="pQty" placeholder="e.g. 5,000 kg"></div><div class="field"><label>Seller location</label><input id="pLocation" placeholder="City, state"></div><div class="field"><label>Grade / Quality</label><input id="pGrade" placeholder="e.g. FAQ, A-grade, premium quality"></div><div class="field"><label>Moisture / Key specification (optional)</label><input id="pMoisture" placeholder="e.g. moisture 10%, size, purity or model"></div><div class="field"><label>Origin / Crop season (optional)</label><input id="pOrigin" placeholder="e.g. Karnataka, 2026 harvest"></div><div class="field"><label>Packaging (optional)</label><input id="pPackaging" placeholder="e.g. 25 kg bags, bulk or carton"></div><div class="field"><label>Product photo URL (optional)</label><input id="pImageUrl" type="url" placeholder="https://..."></div><div class="field"><label>Product description</label><textarea id="pDesc" placeholder="Quality, specifications, packaging and delivery details"></textarea></div><div class="status" id="pStatus"></div><div class="dialog-actions"><button class="outline" data-close>Cancel</button><button class="primary" id="publishProduct">Publish product</button></div></section></div>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="./firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script><script src="./firebase-config.js"></script>
 <script>
 (function(){
  const $=id=>document.getElementById(id);let db=null,auth=null,items=[],filter='all',search='';
