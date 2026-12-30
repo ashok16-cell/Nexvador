@@ -338,6 +338,25 @@
  #products #productGrid .product-actions button{font-size:7px!important;line-height:1.1!important;padding:4px 2px!important;min-height:22px!important;overflow-wrap:anywhere!important}
 }
 </style>
+
+<style id="nex-voice-image-marketplace">
+.nex-voice-market{margin:18px 0 22px;padding:18px;border:1px solid #dce9df;border-radius:18px;background:linear-gradient(135deg,#eff8f1,#fff);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(220px,.9fr);gap:18px;align-items:center}
+.nex-voice-copy h2{margin:0 0 5px;color:#123d30;font-size:clamp(20px,3vw,27px)}
+.nex-voice-copy p{margin:0;color:#60766a;font-size:13px}
+.nex-voice-action{display:flex;align-items:center;gap:12px;margin-top:13px;flex-wrap:wrap}
+.nex-mic{width:62px;height:62px;border-radius:50%;background:#176b50;color:#fff;display:grid;place-items:center;font-size:27px;box-shadow:0 5px 16px #176b5030}
+.nex-mic.listening{background:#d97706;animation:nexPulse 1s infinite}
+.nex-mic-label{font-size:13px;font-weight:800;color:#176b50}
+.nex-voice-hint{font-size:11px;color:#74847a;margin-top:5px}
+.nex-voice-status{font-size:12px;color:#176b50;min-height:18px;margin-top:5px}
+.nex-image-cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0 20px}
+.nex-image-cat{min-width:0;border:1px solid #e0e9e2;border-radius:13px;background:#fff;padding:10px 5px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;color:#1d4032}
+.nex-image-cat .nex-cat-art{width:100%;height:68px;border-radius:9px;display:grid;place-items:center;font-size:35px;background:linear-gradient(145deg,#e5f1e8,#f8f4e8)}
+.nex-image-cat b{font-size:11px;line-height:1.25}
+.nex-image-cat:active{transform:scale(.98)}
+@keyframes nexPulse{50%{box-shadow:0 0 0 8px #d9770625}}
+@media(max-width:600px){.nex-voice-market{grid-template-columns:1fr;padding:15px;gap:12px;margin:13px 0 17px}.nex-voice-copy p{font-size:12px}.nex-voice-action{margin-top:10px}.nex-mic{width:58px;height:58px}.nex-image-cats{gap:7px}.nex-image-cat{padding:7px 4px}.nex-image-cat .nex-cat-art{height:58px;font-size:30px}.nex-image-cat b{font-size:10px}}
+</style>
 </head><body>
 <header class="top"><div class="wrap toprow">
 <a class="logo" href="/">NEXVADOR<span>AQ</span></a>
@@ -347,6 +366,18 @@
 </div></header>
 <main class="wrap">
 <section class="hero"><div class="hero-inner"><div class="eyebrow">AGRICULTURE • INDUSTRY • GLOBAL TRADE</div><h1>Source products.<br>Connect businesses. Grow globally.</h1><p>Discover agricultural products, industrial supplies and manufacturers. Connect directly with business sellers and send purchase enquiries.</p><div class="hero-actions"><button class="primary" id="buyerHero">I'm a Buyer</button><button class="outline" id="sellerHero">I'm a Seller</button><button class="outline" id="rfqHero">Post a Buying Request</button></div></div></section>
+
+<section class="nex-voice-market" id="nexVoiceMarketplace" aria-label="Voice search marketplace">
+ <div class="nex-voice-copy"><div class="eyebrow" style="color:#438064">EASY MARKETPLACE</div><h2>ಏನು ಬೇಕು ಹೇಳಿ, ಸುಲಭವಾಗಿ ಹುಡುಕಿ!</h2><p>ಮೈಕ್ ಒತ್ತಿ ಮಾತನಾಡಿ ಅಥವಾ ಕೆಳಗಿನ ಚಿತ್ರಗಳನ್ನು ಆಯ್ಕೆ ಮಾಡಿ.</p>
+  <div class="nex-voice-action"><button class="nex-mic" id="nexMarketplaceMic" type="button" aria-label="ಧ್ವನಿ ಮೂಲಕ ಹುಡುಕಿ">🎙️</button><div><div class="nex-mic-label">ಮಾತನಾಡಲು ಒತ್ತಿ</div><div class="nex-voice-hint">ಉದಾ: ನನಗೆ ರಾಗಿ ಬೇಕು</div><div class="nex-voice-status" id="nexVoiceStatus" aria-live="polite">ಧ್ವನಿ ಹುಡುಕಾಟಕ್ಕೆ ಮೈಕ್ ಒತ್ತಿ</div></div></div>
+ </div>
+ <div><div style="font-weight:800;color:#214a38;font-size:13px;margin-bottom:8px">ಚಿತ್ರ ನೋಡಿ ಆಯ್ಕೆ ಮಾಡಿ</div><div class="nex-image-cats">
+  <button class="nex-image-cat" type="button" data-nex-search="ರಾಗಿ"><span class="nex-cat-art">🌾</span><b>ಕೃಷಿ ಉತ್ಪನ್ನಗಳು</b></button>
+  <button class="nex-image-cat" type="button" data-nex-search="ಯಂತ್ರೋಪಕರಣಗಳು"><span class="nex-cat-art">⚙️</span><b>ಯಂತ್ರೋಪಕರಣಗಳು</b></button>
+  <button class="nex-image-cat" type="button" data-nex-search="ಆಹಾರ ಉತ್ಪನ್ನಗಳು"><span class="nex-cat-art">🥫</span><b>ಆಹಾರ ಉತ್ಪನ್ನಗಳು</b></button>
+  <button class="nex-image-cat" type="button" data-nex-search="ಬಟ್ಟೆ"><span class="nex-cat-art">🧵</span><b>ಬಟ್ಟೆ ಮತ್ತು ವಸ್ತ್ರ</b></button>
+ </div></div>
+</section>
 <div class="quick"><a href="#categories">Browse Categories</a><a href="#products">Find Products</a><a href="#how">How it works</a><a href="/">NEXVADORAQ Home</a></div>
 <section class="section" id="categories"><div class="section-head"><div><h2>Explore business categories</h2><p>Find products and suppliers across major industries.</p></div></div><div class="categories">
 <button class="cat" data-cat="Agriculture"><span class="emoji">🌾</span><b>Grains & Millets</b></button><button class="cat" data-cat="Agriculture"><span class="emoji">🌶️</span><b>Spices & Condiments</b></button><button class="cat" data-cat="Agriculture"><span class="emoji">🥜</span><b>Pulses & Oilseeds</b></button><button class="cat" data-cat="Agriculture"><span class="emoji">🥬</span><b>Fruits & Vegetables</b></button><button class="cat" data-cat="Agriculture"><span class="emoji">🥫</span><b>Processed & Packaged Food</b></button><button class="cat" data-cat="Agriculture"><span class="emoji">🥛</span><b>Dairy & Food Ingredients</b></button><button class="cat" data-cat="Agriculture"><span class="emoji">🌱</span><b>Organic & Natural Products</b></button><button class="cat" data-cat="Agriculture"><span class="emoji">🚜</span><b>Farm Machinery & Inputs</b></button><button class="cat" data-cat="MSME"><span class="emoji">🏭</span><b>Manufacturing</b></button><button class="cat" data-cat="MSME"><span class="emoji">⚙️</span><b>Machinery & Tools</b></button><button class="cat" data-cat="MSME"><span class="emoji">📦</span><b>Packaging</b></button><button class="cat" data-cat="MSME"><span class="emoji">🔌</span><b>Electrical & Parts</b></button>
@@ -684,6 +715,23 @@
  const mo=new MutationObserver(records=>{const lang=select.value;if(lang==='en')return;const map=dict[lang]||{};records.forEach(rec=>rec.addedNodes.forEach(node=>{if(node.nodeType===Node.TEXT_NODE){const v=node.nodeValue.trim();if(map[v])node.nodeValue=node.nodeValue.replace(v,map[v])}else if(node.nodeType===Node.ELEMENT_NODE){const w=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);while(w.nextNode()){const t=w.currentNode,v=t.nodeValue.trim();if(map[v])t.nodeValue=t.nodeValue.replace(v,map[v])}}}))});
  mo.observe(document.body,{childList:true,subtree:true});
  apply(saved);
+})();
+</script>
+
+<script id="nex-voice-image-marketplace-script">
+(function(){
+ const mic=document.getElementById('nexMarketplaceMic'),status=document.getElementById('nexVoiceStatus');
+ if(!mic||!status)return;
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Speech){mic.title='Voice search is not supported in this browser';status.textContent='ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಹುಡುಕಾಟ ಲಭ್ಯವಿಲ್ಲ. ಟೈಪ್ ಮಾಡಿ ಹುಡುಕಿ.';}
+ else{
+  const recognition=new Speech();recognition.lang='kn-IN';recognition.interimResults=false;recognition.maxAlternatives=1;
+  mic.addEventListener('click',()=>{try{status.textContent='ಕೇಳುತ್ತಿದ್ದೇವೆ… ಮಾತನಾಡಿ';mic.classList.add('listening');recognition.start();}catch(e){status.textContent='ಮೈಕ್ ಮತ್ತೆ ಒತ್ತಿ ಪ್ರಯತ್ನಿಸಿ.';}});
+  recognition.onresult=e=>{const spoken=e.results[0][0].transcript;const input=document.getElementById('searchInput')||document.getElementById('mobileSearchInput');if(input){input.value=spoken;input.dispatchEvent(new Event('input',{bubbles:true}));const form=input.closest('form');if(form)form.requestSubmit();}status.textContent='ಹುಡುಕಲಾಗುತ್ತಿದೆ: '+spoken;};
+  recognition.onerror=e=>{status.textContent=e.error==='not-allowed'?'ಮೈಕ್ ಅನುಮತಿ ನೀಡಿ.':'ಮತ್ತೊಮ್ಮೆ ಮಾತನಾಡಿ ಪ್ರಯತ್ನಿಸಿ.';};
+  recognition.onend=()=>mic.classList.remove('listening');
+ }
+ document.querySelectorAll('[data-nex-search]').forEach(btn=>btn.addEventListener('click',()=>{const input=document.getElementById('searchInput')||document.getElementById('mobileSearchInput');if(input){input.value=btn.dataset.nexSearch;const form=input.closest('form');if(form)form.requestSubmit();}}));
 })();
 </script>
 </body></html>
