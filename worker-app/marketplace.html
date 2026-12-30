@@ -733,9 +733,9 @@
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!Speech){mic.title='Voice search is not supported in this browser';status.textContent='Voice search is not available in this browser. Please type to search.';}
  else{
-  const recognition=new Speech();recognition.lang='kn-IN';recognition.interimResults=false;recognition.maxAlternatives=1;
+  const recognition=new Speech();const languageSelect=document.getElementById('siteLanguage');const speechLocales={en:'en-IN',kn:'kn-IN',hi:'hi-IN',ta:'ta-IN',te:'te-IN'};const searchingLabels={en:'Searching for: ',kn:'ಹುಡುಕಲಾಗುತ್ತಿದೆ: ',hi:'खोज रहे हैं: ',ta:'தேடுகிறது: ',te:'వెతుకుతోంది: '};recognition.lang=speechLocales[languageSelect?.value||'en']||'en-IN';recognition.interimResults=false;recognition.maxAlternatives=1;
   mic.addEventListener('click',()=>{try{status.textContent='Listening… please speak';mic.classList.add('listening');recognition.start();}catch(e){status.textContent='Please tap the microphone and try again.';}});
-  recognition.onresult=e=>{const spoken=e.results[0][0].transcript;const input=document.getElementById('searchInput')||document.getElementById('mobileSearchInput');if(input){input.value=spoken;input.dispatchEvent(new Event('input',{bubbles:true}));const form=input.closest('form');if(form)form.requestSubmit();}status.textContent='ಹುಡುಕಲಾಗುತ್ತಿದೆ: '+spoken;};
+  recognition.onresult=e=>{const spoken=e.results[0][0].transcript;const input=document.getElementById('searchInput')||document.getElementById('mobileSearchInput');if(input){input.value=spoken;input.dispatchEvent(new Event('input',{bubbles:true}));const form=input.closest('form');if(form)form.requestSubmit();}status.textContent=(searchingLabels[languageSelect?.value||'en']||searchingLabels.en)+spoken;};
   recognition.onerror=e=>{status.textContent=e.error==='not-allowed'?'Please allow microphone access.':'Please try speaking again.';};
   recognition.onend=()=>mic.classList.remove('listening');
  }
