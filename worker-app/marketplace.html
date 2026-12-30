@@ -226,6 +226,21 @@
  #products #refreshProducts{font-size:10px!important;padding:7px 9px!important}
 }
 </style>
+
+<style id="ultra-compact-supplier-product-cards">
+@media(max-width:700px){
+ #products #productGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+ #products #productGrid .product{width:100%!important;max-width:100%!important;min-width:0!important;border-radius:7px!important}
+ #products #productGrid .product-visual{height:62px!important;min-height:62px!important;max-height:62px!important;font-size:21px!important}
+ #products #productGrid .product-visual img{width:100%!important;height:100%!important;object-fit:contain!important}
+ #products #productGrid .product-body{padding:5px!important}
+ #products #productGrid .product-body h3{font-size:10px!important;line-height:1.15!important;margin:0 0 2px!important}
+ #products #productGrid .price{font-size:11px!important;line-height:1.15!important}
+ #products #productGrid .meta{font-size:8px!important;line-height:1.15!important;margin-top:2px!important}
+ #products #productGrid .product-actions{margin-top:4px!important;gap:3px!important}
+ #products #productGrid .product-actions button{font-size:8px!important;line-height:1.1!important;padding:5px 3px!important;min-height:24px!important}
+}
+</style>
 </head><body>
 <header class="top"><div class="wrap toprow">
 <a class="logo" href="/">NEXVADOR<span>AQ</span></a>
