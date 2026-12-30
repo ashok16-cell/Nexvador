@@ -451,6 +451,54 @@
     <input id="nexApmcDistrict" type="text" placeholder="Enter district" aria-label="Enter district">
    </div>
    <div class="nex-apmc-status" id="nexApmcStatus">Live APMC price feed is not connected yet. No prices are displayed until a verified data source is connected.</div>
+
+<style id="nex-apmc-admin-style">
+.nex-apmc-admin{margin-top:12px;padding:12px;border:1px dashed #a8c7b1;border-radius:11px;background:#f6fbf7}.nex-apmc-admin[hidden]{display:none}.nex-apmc-admin h4{margin:0 0 8px;color:#174a35}.nex-apmc-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.nex-apmc-admin input,.nex-apmc-admin select{width:100%;min-width:0;padding:9px;border:1px solid #d1dfd4;border-radius:8px;background:white;font-size:11px}.nex-apmc-admin button{margin-top:8px;background:#176b50;color:white;border:0;border-radius:8px;padding:9px 12px;font-weight:800}.nex-apmc-rate-results{margin-top:12px;overflow:auto}.nex-apmc-rate-results table{width:100%;border-collapse:collapse;min-width:500px;background:#fff}.nex-apmc-rate-results th,.nex-apmc-rate-results td{padding:8px;border-bottom:1px solid #e2eae4;text-align:left;font-size:11px}.nex-apmc-rate-results th{background:#edf5ef;color:#214b37}@media(max-width:600px){.nex-apmc-admin-grid{grid-template-columns:1fr 1fr}}
+</style>
+<div class="nex-apmc-rate-results" id="nexApmcRateResults">Published APMC rates will appear here.</div>
+<div class="nex-apmc-admin" id="nexApmcAdminPanel" hidden>
+<h4>Admin · Publish APMC Market Rate</h4>
+<div class="nex-apmc-admin-grid">
+<select id="nexRateState"><option value="">Select state</option><option>Andhra Pradesh</option><option>Assam</option><option>Bihar</option><option>Chhattisgarh</option><option>Delhi</option><option>Gujarat</option><option>Haryana</option><option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Odisha</option><option>Punjab</option><option>Rajasthan</option><option>Tamil Nadu</option><option>Telangana</option><option>Uttar Pradesh</option><option>West Bengal</option></select>
+<input id="nexRateDistrict" placeholder="District"><input id="nexRateMarket" placeholder="APMC market"><input id="nexRateCommodity" placeholder="Commodity / variety">
+<input id="nexRateMin" type="number" min="0" step="0.01" placeholder="Min ₹ / quintal"><input id="nexRateMax" type="number" min="0" step="0.01" placeholder="Max ₹ / quintal"><input id="nexRateModal" type="number" min="0" step="0.01" placeholder="Modal ₹ / quintal"><input id="nexRateDate" type="date">
+</div><button type="button" id="nexRatePublish">Publish rate for everyone</button><p id="nexRateAdminStatus">Only authorised Super Admin can publish rates.</p>
+</div>
+<script id="nex-apmc-admin-script">
+window.addEventListener('DOMContentLoaded',function(){
+ const el=id=>document.getElementById(id),out=el('nexApmcRateResults'),admin=el('nexApmcAdminPanel'),msg=el('nexRateAdminStatus');
+ const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const db=window.firebase?.apps?.length?firebase.firestore():null,auth=window.firebase?.apps?.length?firebase.auth():null;
+ if(!db||!auth){out.textContent='APMC service unavailable. Refresh the page.';return;}
+ let isAdmin=false;
+ async function load(){
+  out.textContent='Loading published rates…';
+  try{
+   const snap=await db.collection('apmcMarketRates').orderBy('marketDate','desc').limit(300).get();
+   const state=el('nexApmcState').value,district=el('nexApmcDistrict').value.trim().toLowerCase();
+   const rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>(!state||x.state===state)&&(!district||String(x.district).toLowerCase().includes(district)));
+   if(!rows.length){out.textContent='No APMC rates published for this selection yet.';return;}
+   out.innerHTML='<table><thead><tr><th>State / District</th><th>Market / Product</th><th>Min ₹</th><th>Max ₹</th><th>Modal ₹</th><th>Date</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.state)+' / '+esc(x.district)+'</td><td>'+esc(x.market)+'<br>'+esc(x.commodity)+'</td><td>'+Number(x.minPrice).toLocaleString('en-IN')+'</td><td>'+Number(x.maxPrice).toLocaleString('en-IN')+'</td><td><b>'+Number(x.modalPrice).toLocaleString('en-IN')+'</b></td><td>'+esc(x.marketDate)+'</td></tr>').join('')+'</tbody></table>';
+  }catch(e){out.textContent='Could not load rates: '+(e.code||e.message);}
+ }
+ auth.onAuthStateChanged(async user=>{
+  isAdmin=false;
+  if(user){try{const p=await db.collection('users').doc(user.uid).get(),d=p.data()||{};isAdmin=d.role==='admin'&&d.adminLevel==='super'&&d.active!==false;}catch(e){console.warn(e);}}
+  admin.hidden=!isAdmin;await load();
+ });
+ el('nexApmcCheck')?.addEventListener('click',load);
+ ['nexApmcState','nexApmcDistrict'].forEach(id=>el(id)?.addEventListener('change',load));
+ el('nexRatePublish')?.addEventListener('click',async()=>{
+  if(!isAdmin||!auth.currentUser){msg.textContent='Only authorised Super Admin can publish.';return;}
+  const v={state:el('nexRateState').value,district:el('nexRateDistrict').value.trim(),market:el('nexRateMarket').value.trim(),commodity:el('nexRateCommodity').value.trim(),minPrice:Number(el('nexRateMin').value),maxPrice:Number(el('nexRateMax').value),modalPrice:Number(el('nexRateModal').value),marketDate:el('nexRateDate').value,createdBy:auth.currentUser.uid};
+  if(!v.state||!v.district||!v.market||!v.commodity||!v.marketDate||![v.minPrice,v.maxPrice,v.modalPrice].every(Number.isFinite)||v.minPrice<0||v.maxPrice<v.minPrice||v.modalPrice<v.minPrice||v.modalPrice>v.maxPrice){msg.textContent='Complete all fields. Modal price must be between Min and Max.';return;}
+  const b=el('nexRatePublish');b.disabled=true;msg.textContent='Publishing…';
+  try{await db.collection('apmcMarketRates').add({...v,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});msg.textContent='Published and visible to everyone.';await load();}
+  catch(e){msg.textContent='Publish failed: '+(e.code||e.message);}
+  finally{b.disabled=false;}
+ });
+});
+</script>
    <button type="button" id="nexApmcCheck">Check market prices</button>
   </article>
   <article class="nex-india-agri-card"><span class="nex-agri-icon">📦</span><h3>Bulk Order Management</h3><p>Organise large quantity requirements, supplier quotations, order discussions and purchase requests.</p><a href="#rfqSide">Create bulk buying request</a></article>
