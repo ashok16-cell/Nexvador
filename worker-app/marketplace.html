@@ -448,7 +448,7 @@
    <p>Find mandi price information by state, district, market, commodity and date.</p>
    <div class="nex-apmc-form">
     <select id="nexApmcState" aria-label="Select state"><option value="">Select state / UT</option><option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option><option>Bihar</option><option>Chhattisgarh</option><option>Goa</option><option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option><option>Jharkhand</option><option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Manipur</option><option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option><option>Odisha</option><option>Punjab</option><option>Rajasthan</option><option>Sikkim</option><option>Tamil Nadu</option><option>Telangana</option><option>Tripura</option><option>Uttar Pradesh</option><option>Uttarakhand</option><option>West Bengal</option><option>Andaman and Nicobar Islands</option><option>Chandigarh</option><option>Dadra and Nagar Haveli and Daman and Diu</option><option>Delhi</option><option>Jammu and Kashmir</option><option>Ladakh</option><option>Lakshadweep</option><option>Puducherry</option></select>
-    <input id="nexApmcDistrict" type="text" placeholder="Enter district" aria-label="Enter district">
+    <input id="nexApmcDistrict" type="text" placeholder="Search by district (e.g. Tumakuru)" aria-label="Search by district"><input id="nexApmcMarketSearch" type="search" placeholder="Search APMC market (e.g. Gubbi APMC)" aria-label="Search APMC market">
    </div>
    <div class="nex-apmc-status" id="nexApmcStatus">Live APMC price feed is not connected yet. No prices are displayed until a verified data source is connected.</div>
 
@@ -475,8 +475,8 @@ window.addEventListener('DOMContentLoaded',function(){
   out.textContent='Loading published rates…';
   try{
    const snap=await db.collection('apmcMarketRates').orderBy('marketDate','desc').limit(300).get();
-   const state=el('nexApmcState').value,district=el('nexApmcDistrict').value.trim().toLowerCase();
-   const rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>(!state||x.state===state)&&(!district||String(x.district).toLowerCase().includes(district)));
+   const state=el('nexApmcState').value,district=el('nexApmcDistrict').value.trim().toLowerCase(),market=el('nexApmcMarketSearch').value.trim().toLowerCase();
+   const rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>(!state||x.state===state)&&(!district||String(x.district).toLowerCase().includes(district))&&(!market||String(x.market).toLowerCase().includes(market)));
    if(!rows.length){out.textContent='No APMC rates published for this selection yet.';return;}
    out.innerHTML='<table><thead><tr><th>State / District</th><th>Market / Product</th><th>Min ₹</th><th>Max ₹</th><th>Modal ₹</th><th>Date</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.state)+' / '+esc(x.district)+'</td><td>'+esc(x.market)+'<br>'+esc(x.commodity)+'</td><td>'+Number(x.minPrice).toLocaleString('en-IN')+'</td><td>'+Number(x.maxPrice).toLocaleString('en-IN')+'</td><td><b>'+Number(x.modalPrice).toLocaleString('en-IN')+'</b></td><td>'+esc(x.marketDate)+'</td></tr>').join('')+'</tbody></table>';
   }catch(e){out.textContent='Could not load rates: '+(e.code||e.message);}
@@ -487,7 +487,7 @@ window.addEventListener('DOMContentLoaded',function(){
   admin.hidden=!isAdmin;await load();
  });
  el('nexApmcCheck')?.addEventListener('click',load);
- ['nexApmcState','nexApmcDistrict'].forEach(id=>el(id)?.addEventListener('change',load));
+ ['nexApmcState','nexApmcDistrict','nexApmcMarketSearch'].forEach(id=>{const node=el(id);node?.addEventListener('change',load);node?.addEventListener('input',()=>{clearTimeout(node._apmcTimer);node._apmcTimer=setTimeout(load,250);});});
  el('nexRatePublish')?.addEventListener('click',async()=>{
   if(!isAdmin||!auth.currentUser){msg.textContent='Only authorised Super Admin can publish.';return;}
   const v={state:el('nexRateState').value,district:el('nexRateDistrict').value.trim(),market:el('nexRateMarket').value.trim(),commodity:el('nexRateCommodity').value.trim(),minPrice:Number(el('nexRateMin').value),maxPrice:Number(el('nexRateMax').value),modalPrice:Number(el('nexRateModal').value),marketDate:el('nexRateDate').value,createdBy:auth.currentUser.uid};
@@ -510,8 +510,7 @@ window.addEventListener('DOMContentLoaded',function(){
 (function(){
  const btn=document.getElementById('nexApmcCheck'),status=document.getElementById('nexApmcStatus');
  btn?.addEventListener('click',()=>{
-  const state=document.getElementById('nexApmcState')?.value||'',district=document.getElementById('nexApmcDistrict')?.value.trim()||'';
-  status.textContent=state&&district?'Selected: '+state+' · '+district+'. Live APMC prices cannot be fetched until the verified government market-data API is connected.':'Please select a state and enter a district. Live price feed connection is pending.';
+  status.textContent='Showing published APMC rates matching your search. If no results appear, no rate has been published for that selection yet.';
  });
 })();
 </script>
