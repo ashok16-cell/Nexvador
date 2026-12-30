@@ -241,6 +241,21 @@
  #products #productGrid .product-actions button{font-size:8px!important;line-height:1.1!important;padding:5px 3px!important;min-height:24px!important}
 }
 </style>
+
+<style id="four-column-mobile-supplier-product-grid">
+@media(max-width:700px){
+ #products #productGrid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important}
+ #products #productGrid .product{min-width:0!important;width:100%!important;border-radius:6px!important}
+ #products #productGrid .product-visual{height:54px!important;min-height:54px!important;max-height:54px!important;font-size:18px!important}
+ #products #productGrid .product-visual img{width:100%!important;height:100%!important;object-fit:contain!important}
+ #products #productGrid .product-body{padding:4px!important;min-width:0!important}
+ #products #productGrid .product-body h3{font-size:9px!important;line-height:1.12!important;overflow-wrap:anywhere!important;margin:0 0 2px!important}
+ #products #productGrid .price{font-size:10px!important;line-height:1.1!important;overflow-wrap:anywhere!important}
+ #products #productGrid .meta{font-size:7px!important;line-height:1.12!important;margin-top:2px!important;overflow-wrap:anywhere!important}
+ #products #productGrid .product-actions{margin-top:4px!important;gap:2px!important}
+ #products #productGrid .product-actions button{font-size:7px!important;line-height:1.1!important;padding:4px 2px!important;min-height:22px!important;overflow-wrap:anywhere!important}
+}
+</style>
 </head><body>
 <header class="top"><div class="wrap toprow">
 <a class="logo" href="/">NEXVADOR<span>AQ</span></a>
