@@ -2348,7 +2348,7 @@ function openHireHubAdmin(){
  catch(error){console.error('Super Admin login form could not open:',error);alert('Super Admin login form could not open. Please refresh and try again.');}
 }
 document.querySelectorAll('.portal-admin a[aria-label="Super Admin Login"],.portal-admin button[aria-label="Super Admin Login"]').forEach(el=>{el.addEventListener('click',e=>{e.preventDefault();openHireHubAdmin();});});
-// Keep the previously working inline login entry points; window.authOpen is exposed above.
+[['openCustomerAuth','customer'],['openWorkerAuth','worker'],['openCompanyAuth','company']].forEach(([id,r])=>{const el=document.getElementById(id);if(el&&!el.dataset.bound){el.dataset.bound='1';el.addEventListener('click',e=>{e.preventDefault();authOpen(r);document.getElementById('auth').scrollIntoView({behavior:'smooth',block:'start'})})}});
 window.openHireHubAuth=openHireHubAuth;window.openHireHubAdmin=openHireHubAdmin;
 if(location.pathname.replace(/\/+$/,'')==='/admin-login'||new URLSearchParams(location.search).get('admin-login')==='1'){openHireHubAdmin();}
 publicRender();
