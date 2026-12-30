@@ -144,6 +144,18 @@
  #products #refreshProducts{font-size:12px!important;padding:8px 11px!important}
 }
 </style>
+
+<style id="responsive-product-card-grid">
+/* Responsive product card grid: preserves existing product data and actions */
+#products .products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+#products .product{min-width:0;height:100%;display:flex;flex-direction:column}
+#products .product-visual{width:100%;overflow:hidden}
+#products .product-visual img{width:100%;height:100%;object-fit:contain}
+#products .product-body{display:flex;flex:1;flex-direction:column;min-width:0}
+#products .product-actions{margin-top:auto}
+@media(max-width:1000px){#products .products{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){#products .products{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}}
+</style>
 </head><body>
 <header class="top"><div class="wrap toprow">
 <a class="logo" href="/">NEXVADOR<span>AQ</span></a>
