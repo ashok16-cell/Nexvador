@@ -633,7 +633,19 @@ window.addEventListener('DOMContentLoaded',function(){
    else if(mpTab==='products'){
     const s=await db.collection('marketplaceProducts').where('sellerUid','==',u.uid).limit(100).get();panel.innerHTML='<h2>My Products</h2>'+ (s.empty?'<div class="mp-empty">You have not published any products yet.</div>':'<div class="mp-dash-list">'+s.docs.map(d=>{const p=d.data();return '<article class="mp-dash-item"><b>'+esc(p.name)+'</b><small>'+esc(p.category)+' · '+esc(p.priceText)+' · '+esc(p.quantity)+' · '+esc(p.location)+'</small></article>'}).join('')+'</div>');
    }else if(mpTab==='enquiries'){
-    const field=mpRole==='seller'?'sellerUid':'buyerUid',s=await db.collection('marketplaceEnquiries').where(field,'==',u.uid).limit(100).get();panel.innerHTML='<h2>'+(mpRole==='seller'?'Buyer Enquiries':'My Enquiries')+'</h2>'+(s.empty?'<div class="mp-empty">No enquiries yet.</div>':'<div class="mp-dash-list">'+s.docs.map(d=>{const x=d.data();return '<article class="mp-dash-item"><b>'+esc(x.productName||'Product enquiry')+'</b><small>'+esc(x.message)+' · Status: '+esc(x.status||'new')+'</small></article>'}).join('')+'</div>');
+    const field=mpRole==='seller'?'sellerUid':'buyerUid',s=await db.collection('marketplaceEnquiries').where(field,'==',u.uid).limit(100).get();
+    const enquiryCards=await Promise.all(s.docs.map(async d=>{
+     const x=d.data();let buyerName='Buyer name unavailable',businessName='Business name not provided',buyerLocation='Location not provided';
+     if(mpRole==='seller'&&x.buyerUid){
+      try{
+       const buyerSnap=await db.collection('users').doc(x.buyerUid).get();
+       if(buyerSnap.exists){const b=buyerSnap.data();buyerName=b.name||b.displayName||buyerName;businessName=b.businessName||b.companyName||b.organizationName||businessName;buyerLocation=b.location||b.city||b.address||buyerLocation;}
+       try{const storeSnap=await db.collection('marketplaceStores').doc(x.buyerUid).get();if(storeSnap.exists){const st=storeSnap.data();businessName=st.businessName||businessName;buyerLocation=st.location||buyerLocation;}}catch(storeErr){console.warn('Buyer storefront details unavailable',storeErr)}
+      }catch(profileErr){console.warn('Buyer profile unavailable',profileErr)}
+     }
+     return '<article class="mp-dash-item"><b>'+esc(x.productName||'Product enquiry')+'</b><small><strong>Buyer:</strong> '+esc(buyerName)+'<br><strong>Business:</strong> '+esc(businessName)+'<br><strong>Location:</strong> '+esc(buyerLocation)+'<br><strong>Requirement:</strong> '+esc(x.message||'Not provided')+'<br><strong>Status:</strong> '+esc(x.status||'new')+'</small></article>';
+    }));
+    panel.innerHTML='<h2>'+(mpRole==='seller'?'Buyer Enquiries':'My Enquiries')+'</h2>'+(s.empty?'<div class="mp-empty">No enquiries yet.</div>':'<div class="mp-dash-list">'+enquiryCards.join('')+'</div>');
    }else if(mpTab==='rfqs'){
     const query=mpRole==='seller'?db.collection('marketplaceRfqs').where('status','==','open'):db.collection('marketplaceRfqs').where('buyerUid','==',u.uid);
     const s=await query.limit(100).get();
