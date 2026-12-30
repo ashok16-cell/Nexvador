@@ -822,3 +822,4 @@ exports.runMarketplaceAgricultureAI = onCall(
  }
 );
 // Deployment trigger: Marketplace Gemini callable is included in the Firebase deploy allowlist.
+// Deployment trigger: Secret Manager API enablement is handled by Firebase deploy workflow.
