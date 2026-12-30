@@ -5,6 +5,8 @@ const { getFirestore } = require("firebase-admin/firestore");
 const { getMessaging } = require("firebase-admin/messaging");
 const { getAuth } = require("firebase-admin/auth");
 const { getStorage } = require("firebase-admin/storage");
+const { defineSecret } = require("firebase-functions/params");
+const GEMINI_API_KEY = defineSecret("GEMINI_API_KEY");
 
 initializeApp();
 
@@ -759,3 +761,63 @@ exports.adminReviewHireHubPayout=onCall({region:"asia-south1"},async request=>{
  await db.runTransaction(async tx=>{const s=await tx.get(ref);if(!s.exists||s.data()?.status!=="pending")throw new HttpsError("failed-precondition","Payout is not pending.");const p=s.data(),wallet=db.collection("hireHubReferralWallets").doc(String(p.uid)),w=await tx.get(wallet),v=w.data()||{available:0,pending:0,paid:0};const pending=Math.max(0,Number(v.pending||0)-Number(p.amount||0));tx.set(wallet,{available:Number(v.available||0)+(decision==="rejected"?Number(p.amount||0):0),pending,paid:Number(v.paid||0)+(decision==="paid"?Number(p.amount||0):0),updatedAt:require("firebase-admin/firestore").FieldValue.serverTimestamp()},{merge:true});tx.update(ref,{status:decision,utr:decision==="paid"?utr:"",reviewNote:decision==="rejected"?note:"",reviewedBy:uid,reviewedAt:require("firebase-admin/firestore").FieldValue.serverTimestamp()});});
  return {status:decision};
 });
+
+
+// NEXVADORAQ Marketplace Gemini AI Agriculture callable.
+const marketplaceAiPrompts = {
+ disease: "Screen crop symptoms for possible causes. Give cautious possibilities and safe next steps; do not prescribe pesticide dosage. Recommend local KVK/agriculture officer confirmation.",
+ quality: "Review supplied commodity details for visible quality concerns. Clearly state this is not certified grading or laboratory testing.",
+ moisture: "Interpret calibrated moisture-meter readings and storage context. Never infer moisture from an image.",
+ price: "Compare only supplied market prices, dates, grades and units. Never invent live mandi prices; disclose when no verified live data is provided.",
+ export: "Give a preliminary export checklist for the product and destination. Ask the user to verify current rules with DGFT, customs and destination authorities.",
+ crop: "Give cautious crop suitability guidance from soil, water, season and location inputs. State missing information and recommend local agronomy verification.",
+ yield: "Give a rough yield estimate range from supplied field inputs, stating assumptions and uncertainty. Never guarantee yield.",
+ matching: "Analyse buyer-seller match criteria only from supplied details. Do not claim to have searched live listings.",
+ description: "Write a factual B2B product description using only supplied information. Never invent certifications, origin, grade or stock.",
+ profit: "Calculate estimated cultivation cost, revenue and profit from supplied figures. Show assumptions and arithmetic; do not invent missing values."
+};
+exports.runMarketplaceAgricultureAI = onCall(
+ { region: "asia-south1", memory: "256MiB", timeoutSeconds: 60, secrets: [GEMINI_API_KEY], enforceAppCheck: true },
+ async (request) => {
+  if (!request.auth?.uid) throw new HttpsError("unauthenticated", "Please sign in.");
+  const feature = String(request.data?.feature || "");
+  const input = String(request.data?.input || "").trim();
+  if (!Object.prototype.hasOwnProperty.call(marketplaceAiPrompts, feature)) throw new HttpsError("invalid-argument", "Invalid AI feature.");
+  if (input.length < 5 || input.length > 1800) throw new HttpsError("invalid-argument", "Enter 5 to 1,800 characters.");
+  const db = getFirestore(), uid = request.auth.uid, day = new Date().toISOString().slice(0,10);
+  const usageRef = db.collection("marketplaceAiUsage").doc(uid + "_" + day);
+  await db.runTransaction(async tx => {
+   const snap = await tx.get(usageRef), count = Number(snap.data()?.count || 0);
+   if (count >= 20) throw new HttpsError("resource-exhausted", "Daily AI limit reached.");
+   tx.set(usageRef, { uid, day, count: count + 1, updatedAt: require("firebase-admin/firestore").FieldValue.serverTimestamp() }, { merge: true });
+  });
+  const key = GEMINI_API_KEY.value();
+  if (!key) throw new HttpsError("failed-precondition", "Gemini API secret is not configured.");
+  const prompt = marketplaceAiPrompts[feature] + "\n\nUser details:\n" + input + "\n\nRespond clearly and practically. Separate facts from assumptions. Do not fabricate live data or official approvals.";
+  let response;
+  try {
+   response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+    body: JSON.stringify({ model: "gemini-4-hydrogen", input: prompt, store: false })
+   });
+  } catch (e) {
+   console.error("Gemini network error", e?.message);
+   throw new HttpsError("unavailable", "Gemini service unavailable.");
+  }
+  if (!response.ok) {
+   const detail = (await response.text()).slice(0,400);
+   console.error("Gemini API returned", response.status, detail);
+   if (response.status === 401 || response.status === 403) throw new HttpsError("failed-precondition", "Gemini API credentials or project access need attention.");
+   if (response.status === 429) throw new HttpsError("resource-exhausted", "Gemini quota reached.");
+   throw new HttpsError("unavailable", "Gemini request failed.");
+  }
+  const data = await response.json(), parts = [];
+  for (const step of (Array.isArray(data.steps) ? data.steps : [])) {
+   for (const part of (Array.isArray(step.content) ? step.content : [])) if (typeof part.text === "string") parts.push(part.text);
+  }
+  const answer = String(data.output_text || parts.join("\n")).trim();
+  if (!answer) throw new HttpsError("internal", "Gemini returned an empty response.");
+  return { answer: answer.slice(0,8000), model: "gemini-4-hydrogen" };
+ }
+);
