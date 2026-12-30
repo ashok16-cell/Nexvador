@@ -228,6 +228,12 @@ match /workerBookings/{id}{
   }
   // Deletion requests are created only by the authenticated callable using Admin SDK.
   // Only administrators can review them; users cannot read or modify this queue directly.
+  match /apmcMarketRates/{rateId}{
+   allow read:if true;
+   allow create:if admin()&&request.resource.data.createdBy==request.auth.uid&&request.resource.data.state is string&&request.resource.data.district is string&&request.resource.data.market is string&&request.resource.data.commodity is string&&request.resource.data.minPrice is number&&request.resource.data.maxPrice is number&&request.resource.data.modalPrice is number&&request.resource.data.minPrice>=0&&request.resource.data.maxPrice>=request.resource.data.minPrice&&request.resource.data.modalPrice>=request.resource.data.minPrice&&request.resource.data.modalPrice<=request.resource.data.maxPrice&&request.resource.data.marketDate is string;
+   allow update:if admin()&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state','district','market','commodity','minPrice','maxPrice','modalPrice','marketDate','updatedAt']);
+   allow delete:if admin();
+  }
   match /accountDeletionRequests/{uid}{
    allow read:if admin()||staffCan('users');
    allow create,update,delete:if false;
