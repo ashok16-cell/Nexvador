@@ -107,7 +107,24 @@
  .nex-ai-launcher{right:12px;bottom:12px;padding:8px 11px;font-size:11px}
  .nex-ai-panel{right:10px;bottom:57px;width:min(320px,calc(100vw - 24px));height:min(410px,calc(100dvh - 130px))}
 }
-</style><style id="agri-food-category-layout">.categories{grid-template-columns:repeat(6,minmax(0,1fr))}.cat{min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}.cat b{max-width:145px}@media(max-width:900px){.categories{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:560px){.categories{grid-template-columns:repeat(2,minmax(0,1fr))}.cat{min-height:95px}}</style><style id="marketplace-buyer-seller-both">.mp-dash-head-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mp-dash-head-actions button{white-space:normal}@media(max-width:600px){.mp-dash-head-actions{width:100%}.mp-dash-head-actions button{flex:1}}</style></head><body>
+</style><style id="agri-food-category-layout">.categories{grid-template-columns:repeat(6,minmax(0,1fr))}.cat{min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}.cat b{max-width:145px}@media(max-width:900px){.categories{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:560px){.categories{grid-template-columns:repeat(2,minmax(0,1fr))}.cat{min-height:95px}}</style><style id="marketplace-buyer-seller-both">.mp-dash-head-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mp-dash-head-actions button{white-space:normal}@media(max-width:600px){.mp-dash-head-actions{width:100%}.mp-dash-head-actions button{flex:1}}</style><style id="marketplace-compact-mobile-hero">
+@media(max-width:600px){
+ .hero{margin:10px auto 12px!important;border-radius:14px!important;min-height:0!important}
+ .hero-inner{padding:17px 15px!important}
+ .hero .eyebrow{font-size:9px!important;letter-spacing:1px!important}
+ .hero h1{font-size:clamp(22px,6vw,27px)!important;line-height:1.13!important;letter-spacing:-.5px!important;margin:8px 0!important}
+ .hero p{font-size:12px!important;line-height:1.45!important;margin:0 0 13px!important}
+ .hero-actions{gap:7px!important}
+ .hero-actions a,.hero-actions button{font-size:11px!important;padding:8px 10px!important;border-radius:7px!important}
+ .quick{margin:10px 0 16px!important;gap:6px!important}
+ .quick a{font-size:10px!important;padding:7px 9px!important;border-radius:7px!important}
+ #categories.section{margin-top:17px!important}
+ #categories .section-head{margin-bottom:9px!important}
+ #categories .section h2{font-size:18px!important}
+ #categories .section-head p{font-size:12px!important}
+}
+</style>
+</head><body>
 <header class="top"><div class="wrap toprow">
 <a class="logo" href="/">NEXVADOR<span>AQ</span></a>
 <form class="search desktop" id="topSearch"><input id="searchInput" placeholder="Search products, suppliers and manufacturers" aria-label="Search"><select id="searchCat" aria-label="Choose product category"><option value="all">All categories</option><optgroup label="Agriculture"><option value="Grains & Millets">Grains &amp; Millets</option><option value="Spices & Condiments">Spices &amp; Condiments</option><option value="Pulses & Oilseeds">Pulses &amp; Oilseeds</option><option value="Fruits & Vegetables">Fruits &amp; Vegetables</option><option value="Processed & Packaged Food">Processed &amp; Packaged Food</option><option value="Dairy & Food Ingredients">Dairy &amp; Food Ingredients</option><option value="Organic & Natural Products">Organic &amp; Natural Products</option><option value="Farm Machinery & Inputs">Farm Machinery &amp; Inputs</option></optgroup><optgroup label="MSME & Industry"><option value="Manufacturing">Manufacturing</option><option value="Machinery & Tools">Machinery &amp; Tools</option><option value="Packaging">Packaging</option><option value="Electrical & Parts">Electrical &amp; Parts</option></optgroup></select><button>Search</button></form>
