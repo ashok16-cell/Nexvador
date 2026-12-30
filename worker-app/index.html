@@ -13,14 +13,52 @@ header{height:72px;background:#fff;border-bottom:1px solid var(--line);display:f
 main{padding:48px 0 64px}.intro{text-align:center;max-width:690px;margin:0 auto 30px}.intro h1{font-size:clamp(30px,5vw,48px);line-height:1.13;letter-spacing:-1.3px;margin:10px 0;color:#173d30}.intro p{color:var(--muted);margin:0;font-size:15px}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.card{display:flex;flex-direction:column;min-height:390px;border:1px solid var(--line);border-radius:22px;padding:28px;background:linear-gradient(145deg,#fff,#eff6f0);box-shadow:0 10px 30px #173d3010;transition:.2s}.card:hover{transform:translateY(-4px);box-shadow:0 18px 36px #173d3018}.card.hire{background:linear-gradient(145deg,#fff,#eef4fa);border-color:#dce7ef}.icon{width:58px;height:58px;border-radius:17px;display:grid;place-items:center;background:#e4f1e8;font-size:30px;margin-bottom:25px}.hire .icon{background:#e4edf7}.kicker{font-size:11px;letter-spacing:1.7px;font-weight:850;color:#6b8275}.hire .kicker{color:#58748c}.card h2{font-size:29px;letter-spacing:-.7px;margin:8px 0;color:#173d30}.hire h2{color:#163e59}.card p{color:#617269;margin:0;max-width:450px}.features{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}.features span{font-size:11px;font-weight:750;border-radius:30px;padding:7px 10px;background:#e8f2eb;color:#365d48}.hire .features span{background:#e7eff6;color:#3d5e79}.go{margin-top:auto;padding-top:18px;border-top:1px solid #dce8e2;display:flex;justify-content:space-between;align-items:center;font-weight:850;color:var(--green)}.hire .go{color:var(--blue);border-color:#d9e5ee}.go b{font-size:23px}.foot{text-align:center;color:#839087;font-size:12px;padding:0 0 28px}
 @media(max-width:650px){header{height:62px}.wrap{padding-left:15px;padding-right:15px}main{padding:34px 0 42px}.intro{text-align:left;margin-bottom:20px}.cards{grid-template-columns:1fr;gap:13px}.card{min-height:300px;padding:22px}.card h2{font-size:25px}.icon{margin-bottom:18px}}
+
+/* Photo-led division cards: marketplace + workforce */
+.card{padding:0;overflow:hidden;min-height:0}
+.card-body{display:flex;flex-direction:column;padding:22px 25px 24px;flex:1}
+.card-photo{display:grid;height:190px;overflow:hidden;background:#e8f2eb}
+.marketplace-photo{grid-template-columns:1fr 1fr}
+.card-photo figure{margin:0;position:relative;min-width:0;overflow:hidden}
+.card-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.card-photo figure+figure{border-left:3px solid #fff}
+.photo-label{position:absolute;left:10px;bottom:10px;padding:7px 10px;border-radius:9px;background:#0b603fdf;color:white;font-size:12px;font-weight:850;line-height:1.15;box-shadow:0 2px 9px #0003}
+.photo-label.orange{background:#b94b12eF}
+.hire-photo{height:190px}
+.hire-photo img{object-position:center 38%}
+.card .icon{display:none}
+.card .kicker{font-size:11px}
+.card h2{font-size:27px}
+.card .features span{font-size:11px}
+.card .go{margin:0 25px;padding:16px 0 0}
+@media(max-width:650px){
+ .card-photo{height:174px}
+ .hire-photo{height:174px}
+ .card-body{padding:17px 18px 19px}
+ .card h2{font-size:24px}
+ .card .features{margin:14px 0}
+ .card .go{margin:0 18px;padding-top:13px}
+ .photo-label{left:7px;bottom:7px;padding:6px 7px;font-size:10px}
+}
 </style></head>
 <body>
 <header><div class="wrap bar"><a class="brand" href="/">NEXVADOR<span>AQ</span></a><span class="tag">BUSINESS PLATFORM</span></div></header>
 <main class="wrap">
 <section class="intro"><div class="tag">WELCOME TO NEXVADORAQ</div><h1>One Platform. Two Business Divisions.</h1><p>Choose the platform you need. Each division has its own services, pages and account dashboard.</p></section>
 <section class="cards" aria-label="Choose a business division">
-<a class="card" href="./marketplace.html"><div class="icon">🌐</div><div class="kicker">BUSINESS & TRADE</div><h2>B2B Marketplace</h2><p>Discover products, connect with suppliers and grow your business across markets.</p><div class="features"><span>Buyers & Sellers</span><span>Products & RFQs</span><span>Supplier Network</span></div><div class="go"><span>Explore Marketplace</span><b>→</b></div></a>
-<a class="card hire" href="./hirehub.html"><div class="icon">👥</div><div class="kicker">JOBS & WORKFORCE</div><h2>HireHub</h2><p>Book workers, discover job opportunities and connect companies with talent.</p><div class="features"><span>Worker Booking</span><span>Jobs & Hiring</span><span>Company & HR</span></div><div class="go"><span>Explore HireHub</span><b>→</b></div></a>
+<a class="card" href="./marketplace.html">
+ <div class="card-photo marketplace-photo" aria-label="Farmers and MSME businesses buying and selling">
+  <figure><img src="https://bharatgraminvikasmission.org/assets/farmer-D9reZd-7.jpg" alt="Farmer in an agricultural field"><span class="photo-label">Farmers Buy & Sell</span></figure>
+  <figure><img src="https://bkallied.in/uploads/2025/12/thumbnail-what-are-the-characteristics-of-a-small-scale-industry.webp" alt="Small business manufacturing workshop"><span class="photo-label orange">MSME Buy & Sell</span></figure>
+ </div>
+ <div class="card-body"><div class="kicker">BUSINESS & TRADE</div><h2>B2B Marketplace</h2><p>Buy, sell and trade products across agriculture, MSME, manufacturing, wholesale, retail and global markets.</p><div class="features"><span>Farmers Buy & Sell</span><span>MSME Buy & Sell</span><span>Products & RFQs</span><span>Import & Export</span></div></div>
+ <div class="go"><span>Explore Marketplace</span><b>→</b></div>
+</a>
+<a class="card hire" href="./hirehub.html">
+ <div class="card-photo hire-photo"><img src="https://labour.company/airo-assets/images/pages/home/hero" alt="Indian workers and workforce team"></div>
+ <div class="card-body"><div class="kicker">JOBS & WORKFORCE</div><h2>HireHub</h2><p>Book workers, discover job opportunities and connect companies with talent.</p><div class="features"><span>Worker Booking</span><span>Jobs & Hiring</span><span>Company & HR</span></div></div>
+ <div class="go"><span>Explore HireHub</span><b>→</b></div>
+</a>
 </section></main>
 <footer class="wrap foot">A NEXVADORAQ Company · Connecting Businesses & People</footer>
 </body></html>
