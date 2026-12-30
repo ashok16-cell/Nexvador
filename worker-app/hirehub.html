@@ -1046,6 +1046,32 @@ body.customer-mode #panel .customer-map-banner>button{background:linear-gradient
     if(login)login.classList.add('active');
     window.scrollTo({top:0,behavior:'smooth'});
   };
+  window.openHireHubAdmin=function(){
+    if(typeof window.authOpenAdmin==='function'){
+      try{window.authOpenAdmin();return;}catch(e){console.error('Admin login handler fallback:',e);}
+    }
+    var landing=document.getElementById('landing');
+    var dash=document.getElementById('dash');
+    var auth=document.getElementById('auth');
+    if(landing)landing.classList.add('hidden');
+    if(dash)dash.classList.add('hidden');
+    if(auth)auth.classList.remove('hidden');
+    var title=document.getElementById('authTitle');
+    var label=document.getElementById('accountRoleLabel');
+    var reg=document.getElementById('reg');
+    var fields=document.getElementById('regFields');
+    var login=document.getElementById('log');
+    var submit=document.getElementById('submitAuth');
+    var msg=document.getElementById('authMsg');
+    if(title)title.textContent='NEXVADORAQ Admin Login';
+    if(label)label.textContent='Restricted admin access';
+    if(reg)reg.classList.add('hidden');
+    if(fields)fields.classList.add('hidden');
+    if(login)login.classList.add('active');
+    if(submit)submit.textContent='Secure Admin Login';
+    if(msg)msg.textContent='Admin accounts cannot be created publicly.';
+    auth.scrollIntoView({behavior:'smooth',block:'start'});
+  };
   window.openHireHubLogin=function(r){
     r=(r==='customer'||r==='company')?r:'worker';
     if(typeof window.authOpen==='function'){
