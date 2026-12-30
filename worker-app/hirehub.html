@@ -924,7 +924,7 @@ body.customer-mode #panel .customer-map-banner>button{background:linear-gradient
   <article class="portal-role"><div class="portal-icon">▦</div><div><h2>Company / HR</h2><p>Post jobs and manage hiring</p></div><button id="openCompanyAuth" class="primary" type="button" onclick="window.openHireHubLogin('company')">Company Login / Join</button></article>
   <article class="portal-role"><div class="portal-icon">🚚</div><div><h2>Logistics Partner</h2><p>Manage transport requests, drivers and vehicles.</p></div><button class="primary" type="button" onclick="document.getElementById('logisticsDemo').classList.remove('hidden');document.getElementById('landing').classList.add('hidden')">Logistics Partner Login / Join</button></article>
  </div>
- <div class="portal-admin"><a href="./hirehub.html?admin-login=1" role="button" aria-label="Super Admin Login">Super Admin Login</a></div>
+ <div class="portal-admin"><a href="./hirehub.html?admin-login=1" role="button" aria-label="Super Admin Login" onclick="event.preventDefault();window.openHireHubAdmin()">Super Admin Login</a></div>
 
  <section class="portal-jobs"><h2>Latest Job Opportunities <span>/ Latest Jobs</span></h2><div id="publicJobs" class="grid"></div></section>
 
@@ -1020,6 +1020,32 @@ body.customer-mode #panel .customer-map-banner>button{background:linear-gradient
     if(landing)landing.classList.remove('hidden');
     window.scrollTo({top:0,behavior:'smooth'});
   };
+  window.openHireHubAdmin=function(){
+    if(typeof window.authOpenAdmin==='function'){
+      try{window.authOpenAdmin();return;}catch(e){console.error('Admin login handler fallback:',e);}
+    }
+    var landing=document.getElementById('landing');
+    var dash=document.getElementById('dash');
+    var auth=document.getElementById('auth');
+    if(landing)landing.classList.add('hidden');
+    if(dash)dash.classList.add('hidden');
+    if(auth)auth.classList.remove('hidden');
+    var title=document.getElementById('authTitle');
+    var roleLabel=document.getElementById('accountRoleLabel');
+    var reg=document.getElementById('reg');
+    var fields=document.getElementById('regFields');
+    var submit=document.getElementById('submitAuth');
+    var msg=document.getElementById('authMsg');
+    if(title)title.textContent='NEXVADORAQ Admin Login';
+    if(roleLabel)roleLabel.textContent='Restricted admin access';
+    if(reg)reg.classList.add('hidden');
+    if(fields)fields.classList.add('hidden');
+    if(submit)submit.textContent='Secure Admin Login';
+    if(msg)msg.textContent='Admin accounts cannot be created publicly.';
+    var login=document.getElementById('log');
+    if(login)login.classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
   window.openHireHubLogin=function(r){
     r=(r==='customer'||r==='company')?r:'worker';
     if(typeof window.authOpen==='function'){
@@ -1042,6 +1068,15 @@ body.customer-mode #panel .customer-map-banner>button{background:linear-gradient
     if(fields)fields.classList.remove('hidden');
     if(submit)submit.textContent='Continue';
   };
+})();
+</script>
+<script id="hirehub-admin-query-open">
+(function(){
+  function openAdminFromQuery(){
+    if(new URLSearchParams(window.location.search).get('admin-login')==='1' && typeof window.openHireHubAdmin==='function') window.openHireHubAdmin();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',openAdminFromQuery);
+  else openAdminFromQuery();
 })();
 </script>
 <script>
