@@ -55,6 +55,9 @@ jobs:
           create_credentials_file: true
           export_environment_variables: true
 
+      - name: Enable Secret Manager API for Gemini callable
+        run: gcloud services enable secretmanager.googleapis.com --project=nexvadoraq
+
       - name: Report deploy service account identity
         shell: bash
         run: |
