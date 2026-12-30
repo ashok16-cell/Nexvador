@@ -16,6 +16,25 @@
 .footer{margin-top:40px;background:#123b32;color:#d9e9df;padding:30px 0}.footgrid{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.footer p{font-size:12px;color:#b6cfc0}.footer a{margin-right:14px;font-size:13px}
 .modal{position:fixed;inset:0;background:#0b211bcc;display:none;align-items:center;justify-content:center;padding:15px;z-index:60}.modal.open{display:flex}.dialog{width:min(520px,100%);max-height:90vh;overflow:auto;background:white;border-radius:15px;padding:22px;box-shadow:0 20px 60px #0003}
 /* Compact mobile sign-in dialog */
+
+/* Extra-small sign-in dialog */
+#authModal .dialog{width:min(330px,calc(100vw - 52px));max-height:68vh;padding:12px 13px;border-radius:15px}
+#authModal .dialog h2{font-size:20px;line-height:1.1;margin:0 0 3px}
+#authModal .dialog>p{font-size:10px;line-height:1.35;margin:3px 0 9px}
+#authModal .field{margin:5px 0}
+#authModal .field label{font-size:10px;margin-bottom:3px}
+#authModal .field input,#authModal .field select{font-size:12px;min-height:32px;padding:6px 8px;border-radius:7px}
+#authModal .dialog-actions{gap:5px;margin-top:7px}
+#authModal .dialog-actions button{font-size:11px;min-height:32px;padding:6px 8px;border-radius:7px}
+#authModal .status{font-size:10px;min-height:10px}
+@media(max-width:600px){
+ #authModal{padding:10px}
+ #authModal .dialog{width:min(310px,calc(100vw - 56px));max-height:66vh;padding:11px 12px;border-radius:14px}
+ #authModal .dialog h2{font-size:19px}
+ #authModal .dialog>p{font-size:10px}
+ #authModal .field input,#authModal .field select{min-height:30px;padding:5px 7px}
+ #authModal .dialog-actions button{min-height:30px;font-size:10px;padding:5px 6px}
+}
 #authModal .dialog{width:min(410px,calc(100vw - 36px));max-height:78vh;padding:17px 18px;border-radius:18px}
 #authModal .dialog h2{font-size:25px;line-height:1.15;margin-bottom:4px}
 #authModal .dialog>p{font-size:12px;margin:5px 0 13px}
