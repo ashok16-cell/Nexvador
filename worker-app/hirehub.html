@@ -896,7 +896,24 @@ body.customer-mode #panel .customer-map-banner>button{background:linear-gradient
 .home-return{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;padding:9px 14px;border:1px solid rgba(255,255,255,.45);border-radius:10px;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;font-size:13px;font-weight:800;white-space:nowrap;transition:background .18s ease}
 .home-return:hover{background:rgba(255,255,255,.22)}
 @media(max-width:520px){.top{padding:10px 12px}.top .row{gap:8px}.home-return{padding:8px 10px;font-size:12px}.home-return span{display:inline}}
-</style></head><body><header class="top"><div class="row" style="margin:0"><div class="brand"><img src="./icons/brand-logo.svg" alt="NEXVADOR HIREHUB" style="display:block;width:min(260px,58vw);height:auto;max-height:66px;object-fit:contain;object-position:left center"></div><div class="language-control" style="display:flex;align-items:center;gap:7px;color:#fff;font-size:13px;font-weight:700"><label for="appLanguage">Language</label><select id="appLanguage" aria-label="Select language" onchange="setAppLanguage(this.value)" style="padding:9px 10px;border-radius:9px;border:1px solid #b7d1d8;background:#fff;color:#173744;font:inherit"><option value="en">English</option><option value="kn">ಕನ್ನಡ</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option></select></div><a class="home-return" href="/" aria-label="Back to NEXVADORAQ Home">⌂ <span>Home</span></a></div></header><main class="wrap">
+</style><style id="nexvadoraq-mobile-vertical-role-layout-v2">
+@media(max-width:760px){
+ #landing.portal-home .portal-roles{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
+ #landing.portal-home .portal-roles>.portal-role{display:grid!important;grid-template-columns:58px minmax(0,1fr) minmax(112px,30%)!important;grid-template-rows:auto!important;align-items:center!important;gap:10px!important;min-height:112px!important;padding:14px!important}
+ #landing.portal-home .portal-role .portal-icon{grid-column:1!important;grid-row:1!important;width:54px!important;height:54px!important}
+ #landing.portal-home .portal-role>div:nth-child(2){grid-column:2!important;grid-row:1!important;min-width:0!important}
+ #landing.portal-home .portal-role h2{font-size:17px!important;line-height:1.25!important}
+ #landing.portal-home .portal-role p{min-height:0!important;font-size:12px!important;line-height:1.4!important}
+ #landing.portal-home .portal-role button,#landing.portal-home .portal-role button.primary{grid-column:3!important;grid-row:1!important;width:100%!important;margin:0!important;padding:11px 7px!important;font-size:12px!important;line-height:1.35!important}
+}
+@media(max-width:390px){
+ #landing.portal-home .portal-roles>.portal-role{grid-template-columns:48px minmax(0,1fr) 104px!important;gap:8px!important;padding:11px!important}
+ #landing.portal-home .portal-role .portal-icon{width:46px!important;height:46px!important}
+ #landing.portal-home .portal-role h2{font-size:15px!important}
+ #landing.portal-home .portal-role button,#landing.portal-home .portal-role button.primary{font-size:11px!important;padding:9px 5px!important}
+}
+</style>
+</head><body><header class="top"><div class="row" style="margin:0"><div class="brand"><img src="./icons/brand-logo.svg" alt="NEXVADOR HIREHUB" style="display:block;width:min(260px,58vw);height:auto;max-height:66px;object-fit:contain;object-position:left center"></div><div class="language-control" style="display:flex;align-items:center;gap:7px;color:#fff;font-size:13px;font-weight:700"><label for="appLanguage">Language</label><select id="appLanguage" aria-label="Select language" onchange="setAppLanguage(this.value)" style="padding:9px 10px;border-radius:9px;border:1px solid #b7d1d8;background:#fff;color:#173744;font:inherit"><option value="en">English</option><option value="kn">ಕನ್ನಡ</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option></select></div><a class="home-return" href="/" aria-label="Back to NEXVADORAQ Home">⌂ <span>Home</span></a></div></header><main class="wrap">
 <section id="landing" class="portal-home">
  <div class="portal-heading"><div><h1>NEXVADORAQ <span>HIREHUB</span></h1><p>Select your account to continue</p></div></div>
  <div class="portal-promo"><div class="promo-copy"><span class="promo-kicker">JOBS · WORKERS · HIRING SOLUTIONS</span><h2>On-Demand <span>Workforce Platform</span></h2><p>Hire skilled workers, find jobs and manage hiring — all in one place.</p><div class="promo-points"><span>✓ Verified Workers</span><span>◆ Trusted & Secure</span><span>⚡ Quick Hiring</span></div></div><div class="promo-art" aria-hidden="true"><div class="art-orbit"></div><div class="art-person person-one">●</div><div class="art-person person-two">●</div><div class="art-person person-three">●</div><div class="art-caption">WORKFORCE<br/>READY</div></div></div>
@@ -2553,24 +2570,5 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !window.Capac
  }
 })();
 </script>
-
-<style id="nexvadoraq-mobile-vertical-role-layout-v2">
-@media(max-width:760px){
- #landing.portal-home .portal-roles{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
- #landing.portal-home .portal-roles>.portal-role{display:grid!important;grid-template-columns:58px minmax(0,1fr) minmax(112px,30%)!important;grid-template-rows:auto!important;align-items:center!important;gap:10px!important;min-height:112px!important;padding:14px!important}
- #landing.portal-home .portal-role .portal-icon{grid-column:1!important;grid-row:1!important;width:54px!important;height:54px!important}
- #landing.portal-home .portal-role>div:nth-child(2){grid-column:2!important;grid-row:1!important;min-width:0!important}
- #landing.portal-home .portal-role h2{font-size:17px!important;line-height:1.25!important}
- #landing.portal-home .portal-role p{min-height:0!important;font-size:12px!important;line-height:1.4!important}
- #landing.portal-home .portal-role button,#landing.portal-home .portal-role button.primary{grid-column:3!important;grid-row:1!important;width:100%!important;margin:0!important;padding:11px 7px!important;font-size:12px!important;line-height:1.35!important}
-}
-@media(max-width:390px){
- #landing.portal-home .portal-roles>.portal-role{grid-template-columns:48px minmax(0,1fr) 104px!important;gap:8px!important;padding:11px!important}
- #landing.portal-home .portal-role .portal-icon{width:46px!important;height:46px!important}
- #landing.portal-home .portal-role h2{font-size:15px!important}
- #landing.portal-home .portal-role button,#landing.portal-home .portal-role button.primary{font-size:11px!important;padding:9px 5px!important}
-}
-</style>
-
 
 </body></html>
