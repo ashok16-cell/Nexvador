@@ -919,9 +919,9 @@ body.customer-mode #panel .customer-map-banner>button{background:linear-gradient
  <div class="portal-promo"><div class="promo-copy"><span class="promo-kicker">JOBS · WORKERS · HIRING SOLUTIONS</span><h2>On-Demand <span>Workforce Platform</span></h2><p>Hire skilled workers, find jobs and manage hiring — all in one place.</p><div class="promo-points"><span>✓ Verified Workers</span><span>◆ Trusted & Secure</span><span>⚡ Quick Hiring</span></div></div><div class="promo-art" aria-hidden="true"><div class="art-orbit"></div><div class="art-person person-one">●</div><div class="art-person person-two">●</div><div class="art-person person-three">●</div><div class="art-caption">WORKFORCE<br/>READY</div></div></div>
  <div class="portal-shortcuts" aria-label="HireHub service categories"><div><b>▣</b><span>Daily<br/>Hiring</span></div><div><b>◷</b><span>Hourly<br/>Hiring</span></div><div><b>▦</b><span>Monthly<br/>Hiring</span></div><div><b>⌖</b><span>Near Me<br/>Workers</span></div><div><b>✓</b><span>Verified<br/>Workers</span></div></div>
  <div class="portal-roles">
-  <article class="portal-role"><div class="portal-icon">⌂</div><div><h2>Customer</h2><p>Book workers for your requirements.</p></div><button id="openCustomerAuth" class="primary" type="button" onclick="window.authOpen('customer')">Book a Instant Worker</button></article>
-  <article class="portal-role"><div class="portal-icon">⚒</div><div><h2>Job Seeker</h2><p>Find work opportunities and apply.</p></div><button id="openWorkerAuth" class="primary" type="button" onclick="window.authOpen('worker')">Job Seeker Login / Join</button></article>
-  <article class="portal-role"><div class="portal-icon">▦</div><div><h2>Company / HR</h2><p>Post jobs and manage hiring</p></div><button id="openCompanyAuth" class="primary" type="button" onclick="window.authOpen('company')">Company Login / Join</button></article>
+  <article class="portal-role"><div class="portal-icon">⌂</div><div><h2>Customer</h2><p>Book workers for your requirements.</p></div><button id="openCustomerAuth" class="primary" type="button" onclick="window.openHireHubLogin('customer')">Book a Instant Worker</button></article>
+  <article class="portal-role"><div class="portal-icon">⚒</div><div><h2>Job Seeker</h2><p>Find work opportunities and apply.</p></div><button id="openWorkerAuth" class="primary" type="button" onclick="window.openHireHubLogin('worker')">Job Seeker Login / Join</button></article>
+  <article class="portal-role"><div class="portal-icon">▦</div><div><h2>Company / HR</h2><p>Post jobs and manage hiring</p></div><button id="openCompanyAuth" class="primary" type="button" onclick="window.openHireHubLogin('company')">Company Login / Join</button></article>
   <article class="portal-role"><div class="portal-icon">🚚</div><div><h2>Logistics Partner</h2><p>Manage transport requests, drivers and vehicles.</p></div><button class="primary" type="button" onclick="document.getElementById('logisticsDemo').classList.remove('hidden');document.getElementById('landing').classList.add('hidden')">Logistics Partner Login / Join</button></article>
  </div>
  <div class="portal-admin"><a href="./hirehub.html?admin-login=1" role="button" aria-label="Super Admin Login">Super Admin Login</a></div>
@@ -1007,6 +1007,32 @@ body.customer-mode #panel .customer-map-banner>button{background:linear-gradient
   }
   window.addEventListener('hashchange',syncWhatsAppVisibility);
   window.addEventListener('pageshow',syncWhatsAppVisibility);
+})();
+</script>
+<script id="hirehub-login-bootstrap">
+(function(){
+  window.openHireHubLogin=function(r){
+    r=(r==='customer'||r==='company')?r:'worker';
+    if(typeof window.authOpen==='function'){
+      try{window.authOpen(r);return;}catch(e){console.error('HireHub login handler fallback:',e);}
+    }
+    var landing=document.getElementById('landing');
+    var dash=document.getElementById('dash');
+    var auth=document.getElementById('auth');
+    if(landing)landing.classList.add('hidden');
+    if(dash)dash.classList.add('hidden');
+    if(auth)auth.classList.remove('hidden');
+    var title=document.getElementById('authTitle');
+    var roleLabel=document.getElementById('accountRoleLabel');
+    var reg=document.getElementById('reg');
+    var fields=document.getElementById('regFields');
+    var submit=document.getElementById('submitAuth');
+    if(title)title.textContent=r==='customer'?'Customer / Local Booking Account':r==='company'?'HR / Company Account':'Job Seeker Account';
+    if(roleLabel)roleLabel.textContent=r==='customer'?'Customer':r==='company'?'Company / HR':'Job Seeker';
+    if(reg)reg.classList.remove('hidden');
+    if(fields)fields.classList.remove('hidden');
+    if(submit)submit.textContent='Continue';
+  };
 })();
 </script>
 <script>
