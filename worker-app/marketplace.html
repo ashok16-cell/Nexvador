@@ -156,6 +156,16 @@
 @media(max-width:1000px){#products .products{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){#products .products{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}}
 </style>
+
+<style id="compact-business-category-cards">
+/* Compact two-column category cards on mobile; preserve category links and behavior */
+@media(max-width:560px){
+ #categories .categories{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ #categories .cat{min-height:104px!important;height:104px!important;padding:10px 7px!important;border-radius:13px!important;gap:4px!important}
+ #categories .cat .emoji{font-size:25px!important;line-height:1.1!important;margin:0 0 3px!important}
+ #categories .cat b{font-size:11px!important;line-height:1.25!important;max-width:100%!important}
+}
+</style>
 </head><body>
 <header class="top"><div class="wrap toprow">
 <a class="logo" href="/">NEXVADOR<span>AQ</span></a>
