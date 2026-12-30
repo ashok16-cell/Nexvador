@@ -18,6 +18,23 @@
 /* Compact mobile sign-in dialog */
 
 /* Extra-small sign-in dialog */
+
+/* Final compact mobile sign-in layout */
+#authModal .dialog{width:min(290px,calc(100vw - 64px));max-height:62vh;padding:10px 11px}
+#authModal .dialog-actions{display:flex;flex-direction:column;gap:5px}
+#authModal .dialog-actions button,
+#authModal .dialog-actions #authToggle{width:100%;grid-column:auto;min-height:29px;padding:5px 8px;font-size:10px}
+#authModal .field{margin:4px 0}
+#authModal .field label{font-size:9px}
+#authModal .field input,#authModal .field select{min-height:28px;padding:4px 7px;font-size:11px}
+#authModal .dialog h2{font-size:18px}
+#authModal .dialog>p{font-size:9px;margin:2px 0 7px}
+#authModal .dialog-actions{margin-top:6px}
+@media(max-width:600px){
+ #authModal .dialog{width:min(280px,calc(100vw - 70px));max-height:60vh;padding:9px 10px}
+ #authModal .dialog-actions button,
+ #authModal .dialog-actions #authToggle{min-height:28px;font-size:10px}
+}
 #authModal .dialog{width:min(330px,calc(100vw - 52px));max-height:68vh;padding:12px 13px;border-radius:15px}
 #authModal .dialog h2{font-size:20px;line-height:1.1;margin:0 0 3px}
 #authModal .dialog>p{font-size:10px;line-height:1.35;margin:3px 0 9px}
