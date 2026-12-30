@@ -285,6 +285,53 @@
 <section class="section" id="products"><div class="section-head"><div><h2>Products from Sellers</h2><p>Live listings published by marketplace sellers.</p></div><button class="outline" id="refreshProducts">Refresh listings</button></div>
 <div class="layout"><div class="panel"><div class="filters"><button class="active" data-filter="all">All products</button><button data-filter="Agriculture">Agriculture</button><button data-filter="MSME">MSME & Industry</button></div><div class="products" id="productGrid" style="margin-top:13px"><div class="empty">Loading marketplace listings…</div></div></div>
 <aside><div class="side-card"><h3>Post a buying request</h3><p>Tell suppliers what you need and receive enquiries.</p><button class="primary" id="rfqSide">Post RFQ</button></div><div class="side-card"><h3>Become a Seller</h3><p>Publish your products and receive buyer enquiries.</p><button class="outline" id="sellSide">Start Selling</button></div><div class="side-card"><h3>Trade categories</h3><p>Agriculture · Food processing · Machinery · Industrial goods · Raw materials · Packaging</p></div></aside></div></section>
+
+<!-- NEXVADORAQ AI Agriculture: 10 feature dashboard (guided preview; live AI requires backend/model integrations) -->
+<section class="section nex-agri-ai" id="aiAgriculture">
+ <div class="section-head"><div><span class="badge">✦ AI AGRICULTURE</span><h2>AI Agriculture Assistant</h2><p>Smart tools for farmers, agriculture buyers and sellers.</p></div></div>
+ <div class="nex-agri-grid">
+  <article class="nex-agri-card"><span>🌿</span><h3>1. Crop Disease Detection</h3><p>Upload crop and leaf photos to screen for possible disease symptoms.</p><button type="button" data-agri-ai="disease">Explore feature</button></article>
+  <article class="nex-agri-card"><span>🌾</span><h3>2. Product Quality Test</h3><p>Visual screening of grains, millets, groundnut and spices for visible defects.</p><button type="button" data-agri-ai="quality">Explore feature</button></article>
+  <article class="nex-agri-card"><span>💧</span><h3>3. Moisture Analysis</h3><p>Interpret moisture-meter or sensor readings for stored and harvested crops.</p><button type="button" data-agri-ai="moisture">Explore feature</button></article>
+  <article class="nex-agri-card"><span>📈</span><h3>4. Market Price Analysis</h3><p>Compare market prices and view price trends for selected products.</p><button type="button" data-agri-ai="price">Explore feature</button></article>
+  <article class="nex-agri-card"><span>🌍</span><h3>5. Export Assistant</h3><p>Guidance on HS codes, export documents and destination-market requirements.</p><button type="button" data-agri-ai="export">Explore feature</button></article>
+  <article class="nex-agri-card"><span>🌱</span><h3>6. Crop Recommendation</h3><p>Suggest suitable crops using soil, water, season and location information.</p><button type="button" data-agri-ai="crop">Explore feature</button></article>
+  <article class="nex-agri-card"><span>🧺</span><h3>7. Yield Estimation</h3><p>Estimate a possible yield range from crop, acreage and field details.</p><button type="button" data-agri-ai="yield">Explore feature</button></article>
+  <article class="nex-agri-card"><span>🤝</span><h3>8. Buyer–Seller Matching</h3><p>Find potential trade matches by product, quantity, price and location.</p><button type="button" data-agri-ai="matching">Explore feature</button></article>
+  <article class="nex-agri-card"><span>✍️</span><h3>9. Product Description Generator</h3><p>Create clear B2B product descriptions for agriculture listings.</p><button type="button" data-agri-ai="description">Explore feature</button></article>
+  <article class="nex-agri-card"><span>🧮</span><h3>10. Agriculture Profit Calculator</h3><p>Calculate estimated cultivation cost, revenue and profit from entered figures.</p><button type="button" data-agri-ai="profit">Explore feature</button></article>
+ </div>
+ <div class="nex-agri-result" id="nexAgriAiResult" aria-live="polite"><strong>Choose an AI Agriculture feature</strong><p>Select any feature above to view its purpose and required inputs.</p></div>
+ <p class="nex-agri-disclaimer">Preview only: these feature cards are a user interface. Live disease screening, price feeds, recommendations and AI-generated results require verified data sources and secure backend/model integration. Image screening is not a certified lab test or a substitute for an agriculture expert.</p>
+</section>
+<style id="nex-ai-agriculture-styles">
+.nex-agri-ai{padding-top:24px;padding-bottom:26px}.nex-agri-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.nex-agri-card{min-width:0;border:1px solid #dce9df;background:#fff;border-radius:13px;padding:13px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}.nex-agri-card>span{font-size:23px}.nex-agri-card h3{font-size:13px;line-height:1.3;margin:0;color:#173d30}.nex-agri-card p{font-size:11px;line-height:1.45;color:#637368;margin:0;flex:1}.nex-agri-card button{border:0;border-radius:8px;background:#176b50;color:#fff;padding:7px 9px;font-size:10px;font-weight:750;margin-top:4px}.nex-agri-result{margin-top:13px;padding:14px;border:1px solid #dce9df;border-radius:12px;background:#f5faf6;color:#214333;font-size:13px}.nex-agri-result p{margin:5px 0 0;color:#627368;line-height:1.5}.nex-agri-disclaimer{font-size:10px;line-height:1.5;color:#77847a;margin:10px 2px 0}
+@media(max-width:900px){.nex-agri-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.nex-agri-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.nex-agri-card{padding:9px;border-radius:10px;gap:5px}.nex-agri-card>span{font-size:20px}.nex-agri-card h3{font-size:11px}.nex-agri-card p{font-size:9px}.nex-agri-card button{font-size:9px;padding:6px 7px}.nex-agri-result{font-size:12px}}
+</style>
+<script id="nex-ai-agriculture-script">
+(function(){
+ const result=document.getElementById('nexAgriAiResult');if(!result)return;
+ const info={
+ disease:['Crop Disease Detection','Upload clear photos of affected leaves and healthy plants. The tool can screen for possible symptoms; confirm the cause with a KVK or agriculture officer before treatment.'],
+ quality:['Product Quality Test','Choose a commodity and provide clear photos plus grade details. Photo screening can flag visible defects, but moisture, purity and grade certification need proper instruments or a lab.'],
+ moisture:['Moisture Analysis','Enter readings from a calibrated moisture meter or connected sensor, along with crop type and storage stage. A photo alone cannot reliably measure moisture.'],
+ price:['Market Price Analysis','Choose commodity, market and date range. Live analysis needs a verified mandi/market price feed; compare grade, unit and transport costs.'],
+ export:['Export Assistant','Enter product and destination country. The assistant can guide research on HS code and documents, but verify current rules with DGFT, customs and relevant authorities.'],
+ crop:['Crop Recommendation','Enter district/taluk, soil test, soil depth, water source, season and acreage. Recommendations must consider local weather and drainage too.'],
+ yield:['Yield Estimation','Enter crop variety, acreage, sowing date, crop stage and field observations. Output should be an estimate range, not a guaranteed yield.'],
+ matching:['Buyer–Seller Matching','Enter product, grade, available/required quantity, target price and location to find suitable marketplace matches.'],
+ description:['Product Description Generator','Enter product name, variety, grade, packaging, quantity, origin and certifications to prepare a B2B listing description.'],
+ profit:['Agriculture Profit Calculator','Enter seed, fertilizer, labour, irrigation, machinery, transport and expected selling price to calculate estimated cost, revenue and profit.']
+ };
+ document.querySelectorAll('[data-agri-ai]').forEach(button=>button.addEventListener('click',()=>{
+  const item=info[button.dataset.agriAi];if(!item)return;
+  result.innerHTML='<strong>'+item[0]+'</strong><p>'+item[1]+'</p>';
+  result.scrollIntoView({behavior:'smooth',block:'nearest'});
+ }));
+})();
+</script>
+
 <section class="section" id="how"><div class="section-head"><div><h2>How NEXVADORAQ works</h2><p>A simple way to discover and connect with businesses.</p></div></div><div class="steps"><article class="step"><strong>01 · BUYERS</strong><h3>Search and discover</h3><p>Browse products, compare supplier details and send enquiries.</p></article><article class="step"><strong>02 · SELLERS</strong><h3>Publish products</h3><p>Create a seller account and add product details, price and available quantity.</p></article><article class="step"><strong>03 · CONNECT</strong><h3>Discuss requirements</h3><p>Buyers and sellers follow up directly to agree on specifications and trade terms.</p></article></div></section>
 </main>
 <section id="mpDashboard"><div class="wrap"><div class="mp-dash-head"><div><h1 id="mpDashTitle">Buyer Dashboard</h1><p id="mpDashWelcome">Your marketplace workspace</p></div><div class="mp-dash-head-actions"><button class="outline hidden" id="mpSwitchRole" type="button">Switch to Seller</button><button class="outline" id="mpBackHome">Marketplace Home</button></div></div><div class="mp-dash-grid"><nav class="mp-dash-nav" id="mpDashNav"></nav><section class="mp-dash-content"><div id="mpDashPanel"></div></section></div></div></section>\n<footer class="footer"><div class="wrap footgrid"><div><b>NEXVADORAQ B2B MARKETPLACE</b><p>Agriculture, MSME and business trade connections.</p></div><div><a href="./hirehub.html">HireHub Jobs & Worker Booking</a><a href="./privacy.html">Privacy</a><a href="./terms.html">Terms</a></div></div></footer>
