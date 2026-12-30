@@ -821,3 +821,4 @@ exports.runMarketplaceAgricultureAI = onCall(
   return { answer: answer.slice(0,8000), model: "gemini-4-hydrogen" };
  }
 );
+// Deployment trigger: Marketplace Gemini callable is included in the Firebase deploy allowlist.
