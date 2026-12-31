@@ -112,6 +112,7 @@ jobs:
               <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
               <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
               <uses-permission android:name="android.permission.CAMERA" />
+              <uses-permission android:name="android.permission.RECORD_AUDIO" />
               <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
           """
           for line in permissions.splitlines():
@@ -123,6 +124,7 @@ jobs:
               '    <uses-feature android:name="android.hardware.camera" android:required="false" />',
               '    <uses-feature android:name="android.hardware.camera.any" android:required="false" />',
               '    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />',
+              '    <uses-feature android:name="android.hardware.microphone" android:required="false" />',
               '    <uses-feature android:name="android.hardware.faketouch" android:required="false" />',
               '    <uses-feature android:name="android.hardware.location" android:required="false" />',
               '    <uses-feature android:name="android.hardware.location.gps" android:required="false" />',
@@ -162,6 +164,8 @@ jobs:
                       requested.add(Manifest.permission.ACCESS_FINE_LOCATION);
                   if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED)
                       requested.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+                  if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
+                      requested.add(Manifest.permission.RECORD_AUDIO);
                   if (Build.VERSION.SDK_INT >= 33 &&
                       checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
                       requested.add(Manifest.permission.POST_NOTIFICATIONS);
