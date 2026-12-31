@@ -2529,11 +2529,24 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !window.Capac
    const skills=['plumber','electrician','mason','painter','carpenter','driver','cook','cleaning','helper','welder','ac technician','excel','accounting','sales','hr','payroll'];
    const found=skills.filter(s=>txt.includes(s));out().textContent='Resume skill summary\nDetected: '+(found.join(', ')||'No listed skill detected')+'\nRequired skill: '+(req||'Not specified')+'\nMatch: '+(req?(txt.includes(req)?'Keyword found':'Keyword not found'):'Not assessed')+'\n\nಇದು basic keyword screening ಮಾತ್ರ; ಅಂತಿಮ hiring ನಿರ್ಧಾರ HR ಅವರದು.';
   };
-  const listen=document.getElementById('hh0-listen');if(listen)listen.onclick=()=>{
-   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){out().textContent='ಈ browser‌ನಲ್ಲಿ speech recognition ಬೆಂಬಲವಿಲ್ಲ. Text input ಬಳಸಿ.';return}
-   const rec=new SR();rec.lang=(document.documentElement.lang||'en')==='en'?'en-IN':'kn-IN';rec.interimResults=false;
-   rec.onresult=e=>{document.getElementById('hh0-voice-text').value=e.results[0][0].transcript;out().textContent='Voice text ಸಿದ್ಧವಾಗಿದೆ. ಪರಿಶೀಲಿಸಿ ಬಳಸಿ.'};
-   rec.onerror=e=>out().textContent='Voice input error: '+e.error;rec.start();out().textContent='ಕೇಳುತ್ತಿದ್ದೇನೆ…';
+  const listen=document.getElementById('hh0-listen');if(listen)listen.onclick=async()=>{
+   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+   if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){
+    out().textContent='Microphone access‌ಗೆ secure HTTPS browser ಅಗತ್ಯ. Text input ಬಳಸಿ.';
+    return;
+   }
+   try{
+    out().textContent='Microphone permission ಕೇಳಲಾಗುತ್ತಿದೆ…';
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    stream.getTracks().forEach(track=>track.stop());
+    if(!SR){out().textContent='Microphone permission ಸಿಕ್ಕಿದೆ. ಆದರೆ ಈ browser‌ನಲ್ಲಿ speech recognition ಬೆಂಬಲವಿಲ್ಲ. Text input ಬಳಸಿ.';return;}
+    const rec=new SR();rec.lang=(document.documentElement.lang||'en')==='en'?'en-IN':'kn-IN';rec.interimResults=false;
+    rec.onresult=e=>{document.getElementById('hh0-voice-text').value=e.results[0][0].transcript;out().textContent='Voice text ಸಿದ್ಧವಾಗಿದೆ. ಪರಿಶೀಲಿಸಿ ಬಳಸಿ.'};
+    rec.onerror=e=>out().textContent='Voice input error: '+e.error;
+    rec.start();out().textContent='ಕೇಳುತ್ತಿದ್ದೇನೆ…';
+   }catch(e){
+    out().textContent=e.name==='NotAllowedError'?'Microphone permission ನಿರಾಕರಿಸಲಾಗಿದೆ. Browser Site Settings‌ನಲ್ಲಿ Microphone Allow ಮಾಡಿ.':'Microphone ಲಭ್ಯವಿಲ್ಲ: '+(e.message||e.name);
+   }
   };
   const report=document.getElementById('hh0-report');if(report)report.onclick=()=>{
    if(!['admin'].includes(role)){out().textContent='Admin account ಮೂಲಕ sign in ಮಾಡಿದಾಗ ಮಾತ್ರ report ಬಳಸಿ.';return}
