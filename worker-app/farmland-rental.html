@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123c35">
+<meta name="description" content="Buy, sell or rent agricultural farmland through NEXVADORAQ Agriculture Marketplace. Explore land listings by district, acreage and facilities.">
+<link rel="canonical" href="https://nexvadoraq.web.app/farmland-rental.html">
+<title>Farmland Marketplace: Buy, Sell & Rent | NEXVADORAQ</title>
+<style>
+:root{--green:#176b50;--deep:#123c35;--ink:#172b25;--muted:#66766e;--line:#dfe8e2;--bg:#f6f8f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,Arial,sans-serif}a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}.wrap{max-width:1120px;margin:auto;padding:0 20px}
+header{height:68px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center}.bar{display:flex;justify-content:space-between;align-items:center;width:100%}.logo{font-size:21px;font-weight:900;color:var(--deep)}.logo span{color:#d78c1e}.back{font-size:13px;font-weight:750;color:var(--green)}
+.hero{margin:22px 0;background:linear-gradient(115deg,#123c35,#26744f);color:white;border-radius:17px;padding:30px}.eyebrow{font-size:11px;letter-spacing:1.5px;font-weight:850;color:#cde7d5}.hero h1{font-size:clamp(27px,4vw,40px);line-height:1.15;margin:8px 0}.hero p{max-width:680px;color:#e0eee5;margin:0}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:19px}.btn{display:inline-block;border:0;border-radius:8px;padding:11px 15px;font-weight:800;background:#f2a52b;color:#20382d;cursor:pointer}.btn.secondary{background:white;color:var(--green);border:1px solid #dce8e2}
+.section{margin:22px 0}.section h2{font-size:21px;color:var(--deep);margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 13px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}.mode{background:#fff;border:1px solid var(--line);border-radius:12px;padding:17px;text-align:left;cursor:pointer;color:var(--ink)}.mode.active{border:2px solid var(--green);background:#f0f7f1;padding:16px}.mode .emoji{font-size:25px}.mode b{display:block;color:var(--deep);font-size:16px;margin:4px 0}.mode small{color:var(--muted)}
+.filters,.panel,.land{background:white;border:1px solid var(--line);border-radius:13px;padding:15px}.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.field label{display:block;font-size:11px;font-weight:800;margin-bottom:5px}.field input,.field select,.field textarea{width:100%;padding:10px;border:1px solid #cbd8cf;border-radius:8px;background:#fff;min-width:0}
+.listings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.land{padding:0;overflow:hidden}.photo{height:145px;background:linear-gradient(135deg,#dcebdd,#a8cba9);display:grid;place-items:center;font-size:50px}.land-body{padding:14px}.land h3{font-size:16px;margin:0 0 4px}.meta{font-size:12px;color:var(--muted)}.price{font-size:17px;font-weight:900;color:var(--green);margin:9px 0}.tags{display:flex;gap:6px;flex-wrap:wrap}.tags span{background:#edf5ef;color:#3e654e;border-radius:20px;padding:5px 8px;font-size:10px;font-weight:750}.kind{display:inline-block;border-radius:20px;background:#e8f2eb;color:#276346;padding:4px 8px;font-size:10px;font-weight:850;margin-bottom:7px}.demo{font-size:11px;color:#86651b;background:#fff8e7;border:1px solid #f0dfb5;border-radius:8px;padding:9px;margin-top:12px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.full{grid-column:1/-1}.note{font-size:12px;color:var(--muted);margin-top:8px}
+@media(max-width:700px){.wrap{padding:0 13px}.hero{padding:23px 18px}.filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.listings{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.photo{height:105px}.land-body{padding:10px}.land h3{font-size:13px}.price{font-size:14px}.formgrid{gap:8px}.mode{padding:12px}.mode.active{padding:11px}.mode b{font-size:13px}.mode small{font-size:10px}}
+@media(max-width:420px){.listings{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.modes{gap:6px}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar"><a class="logo" href="./marketplace.html">NEXVADOR<span>AQ</span></a><a class="back" href="./marketplace.html">← Agriculture Marketplace</a></div></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">AGRICULTURE MARKETPLACE</div><h1>Farmland Marketplace</h1><p>Discover agricultural land to buy, list your farmland for sale, or find land to rent. Compare location, acreage, water facilities and land details in one place.</p><div class="actions"><a class="btn" href="#listings">Explore Land</a><a class="btn secondary" href="#post-land">+ List Your Land</a></div></section>
+<section class="section"><h2>What would you like to do?</h2><p class="sub">Choose a land transaction type to explore or post a listing.</p><div class="modes">
+<button class="mode active" type="button" data-mode="All"><span class="emoji">🏡</span><b>Buy Land</b><small>Find agricultural land for purchase</small></button>
+<button class="mode" type="button" data-mode="Sell"><span class="emoji">🤝</span><b>Sell Land</b><small>List farmland you want to sell</small></button>
+<button class="mode" type="button" data-mode="Rent"><span class="emoji">🌱</span><b>Rent Land</b><small>Lease land for cultivation</small></button>
+</div></section>
+<section class="section"><h2>Find farmland</h2><p class="sub">Filter available sample listings by district, land size and facilities.</p><div class="filters">
+<div class="field"><label for="district">District</label><select id="district"><option value="">All districts</option><option>Tumakuru</option><option>Bengaluru Rural</option><option>Bengaluru Urban</option><option>Chitradurga</option><option>Hassan</option><option>Mandya</option></select></div>
+<div class="field"><label for="acres">Land size</label><select id="acres"><option value="">Any size</option><option>1–5 acres</option><option>5–10 acres</option><option>10–25 acres</option><option>25+ acres</option></select></div>
+<div class="field"><label for="water">Water facility</label><select id="water"><option value="">Any</option><option>Available</option><option>Not available</option><option>Seasonal</option></select></div>
+<div class="field"><label for="typeFilter">Listing type</label><select id="typeFilter"><option value="">Buy, Sell & Rent</option><option value="Buy">For Sale</option><option value="Rent">For Rent</option></select></div>
+</div></section>
+<section class="section" id="listings"><h2>Farmland listings</h2><p class="sub">Sample cards for layout demonstration only. These are not real land offers.</p><div class="listings">
+<article class="land" data-kind="Buy"><div class="photo">🌾</div><div class="land-body"><span class="kind">For Sale</span><h3>Agricultural Land</h3><div class="meta">Tumakuru · 5 acres</div><div class="price">₹32 lakh / acre</div><div class="tags"><span>Water available</span><span>Road access</span></div><div class="demo">Demo listing · Ownership and documents not verified</div></div></article>
+<article class="land" data-kind="Rent"><div class="photo">🌱</div><div class="land-body"><span class="kind">For Rent</span><h3>Farm Land</h3><div class="meta">Doddaballapura · 3 acres</div><div class="price">₹40,000 / acre / year</div><div class="tags"><span>Electricity</span><span>Borewell</span></div><div class="demo">Demo listing · Owner details not verified</div></div></article>
+<article class="land" data-kind="Buy"><div class="photo">🌳</div><div class="land-body"><span class="kind">For Sale</span><h3>Open Cultivation Land</h3><div class="meta">Hassan · 8 acres</div><div class="price">Contact for price</div><div class="tags"><span>Road access</span><span>Seasonal water</span></div><div class="demo">Demo listing · Ownership and documents not verified</div></div></article>
+</div></section>
+<section class="section" id="post-land"><h2 id="formTitle">Post farmland for sale</h2><p class="sub">Land owners can submit details for a future listing workflow.</p><div class="panel"><form id="landForm"><div class="formgrid">
+<div class="field"><label for="listingType">I want to</label><select id="listingType"><option value="Sell">Sell my land</option><option value="Rent">Rent out my land</option></select></div>
+<div class="field"><label for="owner">Owner name</label><input id="owner" required placeholder="Enter owner name"></div>
+<div class="field"><label for="phone">Contact number</label><input id="phone" required inputmode="tel" placeholder="Enter phone number"></div>
+<div class="field"><label for="landDistrict">District</label><input id="landDistrict" required placeholder="e.g. Tumakuru"></div>
+<div class="field"><label for="taluk">Taluk / Village</label><input id="taluk" placeholder="Enter taluk or village"></div>
+<div class="field"><label for="size">Land size (acres)</label><input id="size" type="number" min="0.1" step="0.1" required></div>
+<div class="field"><label id="amountLabel" for="amount">Expected sale price (₹)</label><input id="amount" type="number" min="0" placeholder="Enter expected amount"></div>
+<div class="field"><label for="waterDetail">Water facility</label><select id="waterDetail"><option>Available</option><option>Not available</option><option>Seasonal</option></select></div>
+<div class="field"><label for="electricity">Electricity</label><select id="electricity"><option>Available</option><option>Not available</option></select></div>
+<div class="field full"><label for="details">Land details</label><textarea id="details" rows="3" placeholder="Soil, crops suitable, road access, survey details and other information"></textarea></div>
+<div class="field full"><button class="btn" type="submit">Submit Land Details</button><p class="note" id="formStatus">Demo only: this form does not publish data or contact a server.</p></div>
+</div></form></div></section>
+</main>
+<script>
+const modeButtons=[...document.querySelectorAll('.mode')],typeFilter=document.getElementById('typeFilter'),listingType=document.getElementById('listingType');
+function applyMode(mode){modeButtons.forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));typeFilter.value=mode==='All'?'':mode;document.querySelectorAll('.land').forEach(card=>card.hidden=!!mode&&mode!=='All'&&card.dataset.kind!==mode);if(mode==='Rent'){listingType.value='Rent'}else if(mode==='Sell'){listingType.value='Sell'}updateFormTitle();}
+function updateFormTitle(){const rent=listingType.value==='Rent';document.getElementById('formTitle').textContent=rent?'Post farmland for rent':'Post farmland for sale';document.getElementById('amountLabel').textContent=rent?'Expected rent (₹ per acre / year)':'Expected sale price (₹)';document.getElementById('amount').placeholder=rent?'Expected annual rent':'Enter expected sale price';}
+modeButtons.forEach(b=>b.addEventListener('click',()=>applyMode(b.dataset.mode)));typeFilter.addEventListener('change',()=>{const v=typeFilter.value;applyMode(v||'All')});listingType.addEventListener('change',updateFormTitle);
+document.getElementById('landForm').addEventListener('submit',e=>{e.preventDefault();document.getElementById('formStatus').textContent='Demo preview only. Connect owner identity checks, land-document verification, database storage and admin approval before accepting real listings.';});
+updateFormTitle();
+</script>
+</body></html>
