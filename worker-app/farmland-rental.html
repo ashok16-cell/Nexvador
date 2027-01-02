@@ -31,7 +31,10 @@ header{height:68px;background:white;border-bottom:1px solid var(--line);display:
 <button class="mode" type="button" data-mode="Rent"><span class="emoji">🌱</span><b>Rent Land</b><small>Lease land for cultivation</small></button>
 </div></section>
 <section class="section"><h2>Find farmland</h2><p class="sub">Filter available sample listings by district, land size and facilities.</p><div class="filters">
-<div class="field"><label for="district">District</label><select id="district"><option value="">All districts</option><option>Tumakuru</option><option>Bengaluru Rural</option><option>Bengaluru Urban</option><option>Chitradurga</option><option>Hassan</option><option>Mandya</option></select></div>
+<div class="field"><label for="searchState">State / UT</label><select id="searchState"><option value="">Loading states…</option></select></div>
+<div class="field"><label for="district">District</label><select id="district" disabled><option value="">All districts</option></select></div>
+<div class="field"><label for="subdistrict">Sub-District / Taluk</label><select id="subdistrict" disabled><option value="">All sub-districts</option></select></div>
+<div class="field"><label for="village">Village</label><select id="village" disabled><option value="">All villages</option></select></div>
 <div class="field"><label for="acres">Land size</label><select id="acres"><option value="">Any size</option><option>1–5 acres</option><option>5–10 acres</option><option>10–25 acres</option><option>25+ acres</option></select></div>
 <div class="field"><label for="water">Water facility</label><select id="water"><option value="">Any</option><option>Available</option><option>Not available</option><option>Seasonal</option></select></div>
 <div class="field"><label for="typeFilter">Listing type</label><select id="typeFilter"><option value="">Buy, Sell & Rent</option><option value="Buy">For Sale</option><option value="Rent">For Rent</option></select></div>
@@ -45,8 +48,10 @@ header{height:68px;background:white;border-bottom:1px solid var(--line);display:
 <div class="field"><label for="listingType">I want to</label><select id="listingType"><option value="Sell">Sell my land</option><option value="Rent">Rent out my land</option></select></div>
 <div class="field"><label for="owner">Owner name</label><input id="owner" required placeholder="Enter owner name"></div>
 <div class="field"><label for="phone">Contact number</label><input id="phone" required inputmode="tel" placeholder="Enter phone number"></div>
-<div class="field"><label for="landDistrict">District</label><input id="landDistrict" required placeholder="e.g. Tumakuru"></div>
-<div class="field"><label for="taluk">Taluk / Village</label><input id="taluk" placeholder="Enter taluk or village"></div>
+<div class="field"><label for="postState">State / UT</label><select id="postState" required><option value="">Loading states…</option></select></div>
+<div class="field"><label for="postDistrict">District</label><select id="postDistrict" required disabled><option value="">Select state first</option></select></div>
+<div class="field"><label for="postSubdistrict">Sub-District / Taluk</label><select id="postSubdistrict" disabled><option value="">Select district first</option></select></div>
+<div class="field"><label for="postVillage">Village</label><select id="postVillage" disabled><option value="">Select sub-district first</option></select></div>
 <div class="field"><label for="size">Land size (acres)</label><input id="size" type="number" min="0.1" step="0.1" required></div>
 <div class="field"><label id="amountLabel" for="amount">Expected sale price (₹)</label><input id="amount" type="number" min="0" placeholder="Enter expected amount"></div>
 <div class="field"><label for="waterDetail">Water facility</label><select id="waterDetail"><option>Available</option><option>Not available</option><option>Seasonal</option></select></div>
@@ -57,10 +62,25 @@ header{height:68px;background:white;border-bottom:1px solid var(--line);display:
 </main>
 <script>
 const modeButtons=[...document.querySelectorAll('.mode')],typeFilter=document.getElementById('typeFilter'),listingType=document.getElementById('listingType');
+const LGD_API='https://api.dharun.dev/v1/lgd';
+const locationFields={
+ search:{state:document.getElementById('searchState'),district:document.getElementById('district'),subdistrict:document.getElementById('subdistrict'),village:document.getElementById('village')},
+ post:{state:document.getElementById('postState'),district:document.getElementById('postDistrict'),subdistrict:document.getElementById('postSubdistrict'),village:document.getElementById('postVillage')}
+};
+function itemCode(x,level){const keys={state:['state_code','stateCode','lgd_code','lgdCode','code'],district:['district_code','districtCode','lgd_code','lgdCode','code'],subdistrict:['subdistrict_code','sub_district_code','subDistrictCode','lgd_code','lgdCode','code'],village:['village_code','villageCode','lgd_code','lgdCode','code']}[level];for(const k of keys)if(x[k]!=null)return String(x[k]);return '';}
+function itemName(x,level){const keys={state:['state_name_english','stateNameEnglish','state_name','name'],district:['district_name_english','districtNameEnglish','district_name','name'],subdistrict:['subdistrict_name_english','sub_district_name_english','subDistrictNameEnglish','subdistrict_name','name'],village:['village_name_english','villageNameEnglish','village_name','name']}[level];for(const k of keys)if(x[k])return String(x[k]);return ''; }
+async function lgd(path){const r=await fetch(LGD_API+path,{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('LGD location service unavailable ('+r.status+')');const j=await r.json();if(j.error)throw new Error(j.error.message||'LGD data error');return Array.isArray(j.data)?j.data:[];}
+function setOptions(el,items,level,placeholder){el.replaceChildren();const first=document.createElement('option');first.value='';first.textContent=placeholder;el.append(first);items.forEach(x=>{const code=itemCode(x,level),name=itemName(x,level);if(!code||!name)return;const o=document.createElement('option');o.value=code;o.textContent=name;el.append(o);});el.disabled=items.length===0;}
+async function loadStates(){try{const states=await lgd('/states');Object.values(locationFields).forEach(f=>setOptions(f.state,states,'state','Select State / UT'));}catch(e){Object.values(locationFields).forEach(f=>{f.state.replaceChildren(new Option('Location data unavailable — retry later',''));f.state.disabled=true;});document.getElementById('formStatus').textContent='LGD location data could not be loaded. Please retry later.';console.error(e);}}
+function connectLocationCascade(fields){fields.state.addEventListener('change',async()=>{setOptions(fields.district,[],'district','Loading districts…');setOptions(fields.subdistrict,[],'subdistrict','Select district first');setOptions(fields.village,[],'village','Select sub-district first');if(!fields.state.value)return;try{const rows=await lgd('/districts?state='+encodeURIComponent(fields.state.value));setOptions(fields.district,rows,'district','Select District');}catch(e){setOptions(fields.district,[],'district','Districts unavailable');console.error(e);}});
+fields.district.addEventListener('change',async()=>{setOptions(fields.subdistrict,[],'subdistrict','Loading sub-districts…');setOptions(fields.village,[],'village','Select sub-district first');if(!fields.district.value)return;try{const rows=await lgd('/subdistricts?district='+encodeURIComponent(fields.district.value));setOptions(fields.subdistrict,rows,'subdistrict','Select Sub-District / Taluk');}catch(e){setOptions(fields.subdistrict,[],'subdistrict','Sub-districts unavailable');console.error(e);}});
+fields.subdistrict.addEventListener('change',async()=>{setOptions(fields.village,[],'village','Loading villages…');if(!fields.subdistrict.value)return;try{const rows=await lgd('/villages?subdistrict='+encodeURIComponent(fields.subdistrict.value));setOptions(fields.village,rows,'village','Select Village');}catch(e){setOptions(fields.village,[],'village','Villages unavailable');console.error(e);}});
+}
+Object.values(locationFields).forEach(connectLocationCascade);
 function applyMode(mode){modeButtons.forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));typeFilter.value=mode==='All'?'':mode;document.querySelectorAll('.land').forEach(card=>card.hidden=!!mode&&mode!=='All'&&card.dataset.kind!==mode);if(mode==='Rent'){listingType.value='Rent'}else if(mode==='Sell'){listingType.value='Sell'}updateFormTitle();}
 function updateFormTitle(){const rent=listingType.value==='Rent';document.getElementById('formTitle').textContent=rent?'Post farmland for rent':'Post farmland for sale';document.getElementById('amountLabel').textContent=rent?'Expected rent (₹ per acre / year)':'Expected sale price (₹)';document.getElementById('amount').placeholder=rent?'Expected annual rent':'Enter expected sale price';}
 modeButtons.forEach(b=>b.addEventListener('click',()=>applyMode(b.dataset.mode)));typeFilter.addEventListener('change',()=>{const v=typeFilter.value;applyMode(v||'All')});listingType.addEventListener('change',updateFormTitle);
-document.getElementById('landForm').addEventListener('submit',e=>{e.preventDefault();document.getElementById('formStatus').textContent='Demo preview only. Connect owner identity checks, land-document verification, database storage and admin approval before accepting real listings.';});
-updateFormTitle();
+document.getElementById('landForm').addEventListener('submit',e=>{e.preventDefault();document.getElementById('formStatus').textContent='Demo only: location fields use LGD codes, but land listings are not saved or published yet. Connect owner verification, document checks, database storage and admin approval before accepting real listings.';});
+loadStates();updateFormTitle();
 </script>
 </body></html>
